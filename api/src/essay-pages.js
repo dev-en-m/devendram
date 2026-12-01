@@ -4,19 +4,19 @@ import { esc, page, site } from "./share-page.js";
 const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const feedLink = '<link rel="alternate" type="application/rss+xml" title="Essays" href="/essays/feed.xml">\n';
 
-export function renderEssayIndex(rows) {
+export function renderEssayIndex(rows, { owner = false } = {}) {
   const list = rows.length
     ? `<ul style="list-style:none;padding:0">\n${rows
         .map(
           (row) =>
-            `<li><a href="/essays/${esc(row.slug)}">${esc(row.title)}</a> <span class="m">${monthYear.format(row.published_at)}</span></li>`
+            `<li><a href="/essays/${esc(row.slug)}">${esc(row.title)}</a> <span class="m">${row.published_at ? monthYear.format(row.published_at) : "Draft"}</span></li>`
         )
         .join("\n")}\n</ul>`
     : "<p>Nothing here yet.</p>";
   return page({
     title: "Essays",
     head: `${feedLink}<link rel="canonical" href="${esc(site())}/essays">\n`,
-    body: `<h1>Essays</h1>\n${list}`,
+    body: `<h1>Essays</h1>\n${owner ? '<p class="m"><a href="/write.html">Write</a></p>\n' : ""}${list}`,
     index: true,
   });
 }
@@ -32,10 +32,10 @@ export function renderEssayPage(row) {
 <meta property="og:url" content="${esc(url)}">
 `;
   const body = `<h1>${esc(row.title)}</h1>
-<p class="m">${monthYear.format(row.published_at)}</p>
+<p class="m">${row.published_at ? monthYear.format(row.published_at) : "Draft"}</p>
 ${renderBody(row.body)}
 <p class="m"><a href="/essays">All essays</a></p>`;
-  return page({ title: row.title, head, body, index: true });
+  return page({ title: row.title, head, body, index: Boolean(row.published_at) });
 }
 
 export function renderFeed(rows) {

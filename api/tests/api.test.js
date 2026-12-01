@@ -426,6 +426,94 @@ describe("public essay pages", () => {
   });
 });
 
+describe("owner session cookie", () => {
+  const cookieOf = (res) => res.headers.get("set-cookie").split(";")[0];
+
+  test("starting a session needs the token and sets a cookie that hides the token", async () => {
+    expect((await call("/api/session", { method: "POST" })).status).toBe(401);
+    const res = await call("/api/session", { method: "POST", headers: auth });
+    expect(res.status).toBe(204);
+    const header = res.headers.get("set-cookie");
+    expect(header).toContain("gems_owner=");
+    expect(header).toContain("HttpOnly");
+    expect(header).toContain("SameSite=Lax");
+    expect(header).not.toContain("test-token");
+  });
+
+  test("ending a session clears the cookie", async () => {
+    const res = await call("/api/session", { method: "DELETE" });
+    expect(res.status).toBe(204);
+    expect(res.headers.get("set-cookie")).toContain("Max-Age=0");
+  });
+
+  test("CORS allows credentials for the site", async () => {
+    const res = await call("/api/session", { method: "POST", headers: { ...auth, origin: "https://site.test" } });
+    expect(res.headers.get("access-control-allow-credentials")).toBe("true");
+  });
+
+  test("the owner sees drafts on the essays list, marked as drafts, and a Write link", async () => {
+    const make = async (data, publish) => {
+      const essay = await (await call("/api/essays", { method: "POST", headers: auth, body: data })).json();
+      if (publish) await call(`/api/essays/${essay.id}/publish`, { method: "POST", headers: auth });
+      return essay;
+    };
+    await make({ title: "Public essay", body: "a" }, true);
+    await new Promise((r) => setTimeout(r, 5));
+    await make({ title: "Private draft", body: "b" }, false);
+    const cookie = cookieOf(await call("/api/session", { method: "POST", headers: auth }));
+
+    const owner = await call("/essays", { headers: { cookie } });
+    const html = await owner.text();
+    expect(html).toContain('<a href="/essays/private-draft">Private draft</a> <span class="m">Draft</span>');
+    expect(html).toMatch(/Public essay<\/a> <span class="m">[A-Z][a-z]+ \d{4}<\/span>/);
+    expect(html.indexOf("Private draft")).toBeLessThan(html.indexOf("Public essay"));
+    expect(html).toContain('<a href="/write.html">Write</a>');
+    expect(owner.headers.get("vary")).toContain("Cookie");
+    expect(owner.headers.get("cache-control")).toBe("no-store");
+
+    for (const headers of [{}, { cookie: "gems_owner=bad" }]) {
+      const visitor = await (await call("/essays", { headers })).text();
+      expect(visitor).not.toContain("Private draft");
+      expect(visitor).not.toContain("/write.html");
+      expect(visitor).toContain("Public essay");
+    }
+  });
+
+  test("the owner can open a draft, which stays out of search engines, and a visitor gets 404", async () => {
+    const essay = await (await call("/api/essays", { method: "POST", headers: auth, body: { title: "Hidden draft", body: "Secret text" } })).json();
+    const cookie = cookieOf(await call("/api/session", { method: "POST", headers: auth }));
+    const res = await call(`/essays/${essay.slug}`, { headers: { cookie } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    const html = await res.text();
+    expect(html).toContain("Secret text");
+    expect(html).toContain('<p class="m">Draft</p>');
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect((await call(`/essays/${essay.slug}`)).status).toBe(404);
+  });
+
+  test("a published essay stays indexable for the owner", async () => {
+    const essay = await (await call("/api/essays", { method: "POST", headers: auth, body: { title: "Live one", body: "x" } })).json();
+    await call(`/api/essays/${essay.id}/publish`, { method: "POST", headers: auth });
+    const cookie = cookieOf(await call("/api/session", { method: "POST", headers: auth }));
+    const res = await call(`/essays/${essay.slug}`, { headers: { cookie } });
+    expect(res.headers.get("x-robots-tag")).toBeNull();
+    expect(await res.text()).not.toContain("noindex");
+  });
+
+  test("the feed never lists drafts, even for the owner", async () => {
+    await call("/api/essays", { method: "POST", headers: auth, body: { title: "Feed draft", body: "x" } });
+    const cookie = cookieOf(await call("/api/session", { method: "POST", headers: auth }));
+    expect(await (await call("/essays/feed.xml", { headers: { cookie } })).text()).not.toContain("Feed draft");
+  });
+
+  test("a cookie does not open the owner endpoints", async () => {
+    const cookie = cookieOf(await call("/api/session", { method: "POST", headers: auth }));
+    expect((await call("/api/essays", { headers: { cookie } })).status).toBe(401);
+    expect((await call("/api/bookmarks", { method: "POST", headers: { cookie }, body: { url: "https://a.com" } })).status).toBe(401);
+  });
+});
+
 describe("server entry", () => {
   test("starts a server on the PORT env value", async () => {
     const { server: entry } = await import("../src/server.js");

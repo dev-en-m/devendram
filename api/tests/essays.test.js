@@ -5,7 +5,9 @@ import {
   deleteEssay,
   ensureEssaySchema,
   getEssay,
+  getEssayBySlug,
   getPublishedBySlug,
+  listForOwner,
   listEssays,
   listPublished,
   publishEssay,
@@ -89,5 +91,23 @@ describe("essays", () => {
     const essay = await createEssay({ title: "A", body: "x" });
     expect(await deleteEssay(essay.id)).toBe(true);
     expect(await deleteEssay(essay.id)).toBe(false);
+  });
+});
+
+describe("owner view", () => {
+  test("listForOwner has drafts too, ordered by publish date or last change", async () => {
+    const a = await createEssay({ title: "A", body: "x" });
+    await publishEssay(a.id);
+    await new Promise((r) => setTimeout(r, 5));
+    await createEssay({ title: "B draft", body: "y" });
+    expect((await listForOwner()).map((e) => e.slug)).toEqual(["b-draft", "a"]);
+    await new Promise((r) => setTimeout(r, 5));
+    await updateEssay(a.id, { body: "x2" });
+    expect((await listForOwner()).map((e) => e.slug)).toEqual(["b-draft", "a"]);
+  });
+  test("getEssayBySlug finds a draft", async () => {
+    await createEssay({ title: "Draft", body: "z" });
+    expect((await getEssayBySlug("draft")).published_at).toBeNull();
+    expect(await getEssayBySlug("missing")).toBeNull();
   });
 });
