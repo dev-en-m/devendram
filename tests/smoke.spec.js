@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const pages = ["/", "/work.html", "/gems.html", "/things.html", "/archive.html"];
+const pages = ["/", "/work.html", "/gems.html", "/things.html", "/archive.html", "/write.html"];
 
 for (const path of pages) {
   test.describe(path, () => {

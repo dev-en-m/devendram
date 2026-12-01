@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { db } from "../src/db.js";
 import { ensureSchema } from "../src/bookmarks.js";
+import { ensureEssaySchema } from "../src/essays.js";
 import { isOwner } from "../src/auth.js";
 import { start } from "../src/app.js";
 
@@ -9,6 +10,7 @@ let base;
 
 beforeAll(async () => {
   await ensureSchema();
+  await ensureEssaySchema();
   server = await start({ port: 0 });
   base = `http://localhost:${server.address().port}`;
 });
@@ -17,6 +19,7 @@ afterAll(() => server.close());
 
 beforeEach(async () => {
   await db()`truncate bookmarks restart identity`;
+  await db()`truncate essays restart identity`;
 });
 
 const auth = { authorization: "Bearer test-token" };
@@ -188,6 +191,10 @@ describe("sharing", () => {
     expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("content-security-policy")).toBe(
+      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    );
     const html = await res.text();
     expect(html).toContain("<title>Hello &amp; welcome - Devendra Mulewa</title>");
     expect(html).toContain('<meta property="og:title" content="Hello &amp; welcome">');
@@ -222,8 +229,200 @@ describe("sharing", () => {
       const res = await call(`/share/${encodeURIComponent(hash)}`);
       expect(res.status).toBe(404);
       expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+      expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
       expect(await res.text()).toContain("This link is not available.");
     }
+  });
+});
+
+describe("essay owner endpoints", () => {
+  const send = (path, { method = "GET", headers = auth, body, raw } = {}) => call(path, { method, headers, body, raw });
+  const create = async (data = { title: "First essay", body: "Hello" }) =>
+    (await send("/api/essays", { method: "POST", body: data })).json();
+
+  test("every owner endpoint needs the token", async () => {
+    for (const [method, path] of [
+      ["GET", "/api/essays"],
+      ["GET", "/api/essays/1"],
+      ["POST", "/api/essays"],
+      ["PATCH", "/api/essays/1"],
+      ["DELETE", "/api/essays/1"],
+      ["POST", "/api/essays/1/publish"],
+      ["DELETE", "/api/essays/1/publish"],
+    ]) {
+      expect((await send(path, { method, headers: {} })).status).toBe(401);
+    }
+  });
+
+  test("creates a draft", async () => {
+    const res = await send("/api/essays", { method: "POST", body: { title: " First essay ", body: "Hello" } });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ slug: "first-essay", title: "First essay", body: "Hello", published_at: null });
+  });
+
+  test("refuses bad input when creating", async () => {
+    const post = (body, raw) => send("/api/essays", { method: "POST", body, raw });
+    for (const bad of [
+      {},
+      { title: "   " },
+      { title: 5 },
+      { title: "x".repeat(201) },
+      { title: "T", body: 5 },
+      { title: "T", body: "x".repeat(200001) },
+      { title: "T", slug: "Bad Slug" },
+      { title: "T", slug: "x".repeat(81) },
+    ]) {
+      expect((await post(bad)).status).toBe(400);
+    }
+    expect((await post(undefined, "{")).status).toBe(400);
+  });
+
+  test("lists all essays without the body, and reads one with the body", async () => {
+    const essay = await create();
+    await create({ title: "Second", body: "B" });
+    const list = await (await send("/api/essays")).json();
+    expect(list.map((e) => e.slug)).toEqual(["second", "first-essay"]);
+    expect("body" in list[0]).toBe(false);
+    expect((await (await send(`/api/essays/${essay.id}`)).json()).body).toBe("Hello");
+    expect((await send("/api/essays/9999")).status).toBe(404);
+    expect((await send("/api/essays/abc")).status).toBe(400);
+  });
+
+  test("updates an essay and validates the fields", async () => {
+    const essay = await create();
+    const patch = (body, id = essay.id) => send(`/api/essays/${id}`, { method: "PATCH", body });
+    const ok = await patch({ title: "New title", body: "New body", slug: "new-slug" });
+    expect(await ok.json()).toMatchObject({ title: "New title", body: "New body", slug: "new-slug" });
+    expect((await patch({})).status).toBe(200);
+    expect((await patch({ title: "" })).status).toBe(400);
+    expect((await patch({ slug: "Bad Slug" })).status).toBe(400);
+    expect((await patch({ body: 5 })).status).toBe(400);
+    expect((await patch({ title: "x" }, 9999)).status).toBe(404);
+    expect((await patch({ title: "x" }, "abc")).status).toBe(400);
+    expect((await send(`/api/essays/${essay.id}`, { method: "PATCH", raw: "{" })).status).toBe(400);
+  });
+
+  test("a slug that is taken answers 409", async () => {
+    await create({ title: "One", body: "x" });
+    const two = await create({ title: "Two", body: "x" });
+    expect((await send(`/api/essays/${two.id}`, { method: "PATCH", body: { slug: "one" } })).status).toBe(409);
+  });
+
+  test("publish needs text, then unpublish and delete work", async () => {
+    const empty = await create({ title: "Empty", body: "  " });
+    expect((await send(`/api/essays/${empty.id}/publish`, { method: "POST" })).status).toBe(400);
+    const essay = await create();
+    const published = await (await send(`/api/essays/${essay.id}/publish`, { method: "POST" })).json();
+    expect(published.published_at).not.toBeNull();
+    expect((await send(`/api/essays/${essay.id}/publish`, { method: "DELETE" })).status).toBe(200);
+    expect((await send("/api/essays/9999/publish", { method: "POST" })).status).toBe(404);
+    expect((await send("/api/essays/9999/publish", { method: "DELETE" })).status).toBe(404);
+    expect((await send("/api/essays/abc/publish", { method: "POST" })).status).toBe(400);
+    expect((await send("/api/essays/abc/publish", { method: "DELETE" })).status).toBe(400);
+    expect((await send(`/api/essays/${essay.id}`, { method: "DELETE" })).status).toBe(204);
+    expect((await send(`/api/essays/${essay.id}`, { method: "DELETE" })).status).toBe(404);
+    expect((await send("/api/essays/abc", { method: "DELETE" })).status).toBe(400);
+  });
+});
+
+describe("public essay pages", () => {
+  const publish = async (data) => {
+    const essay = await (await call("/api/essays", { method: "POST", headers: auth, body: data })).json();
+    await call(`/api/essays/${essay.id}/publish`, { method: "POST", headers: auth });
+    return essay;
+  };
+
+  test("the index says so when there are no essays", async () => {
+    const res = await call("/essays");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("Nothing here yet.");
+  });
+
+  test("the index lists published essays newest first with month and year, and no drafts", async () => {
+    await publish({ title: "Older essay", body: "a" });
+    await new Promise((r) => setTimeout(r, 5));
+    await publish({ title: "Newer essay", body: "b" });
+    await call("/api/essays", { method: "POST", headers: auth, body: { title: "Secret draft", body: "c" } });
+    const res = await call("/essays");
+    const html = await res.text();
+    expect(html.indexOf("Newer essay")).toBeLessThan(html.indexOf("Older essay"));
+    expect(html).not.toContain("Secret draft");
+    expect(html).toContain('<a href="/essays/newer-essay">Newer essay</a>');
+    expect(html).toMatch(/[A-Z][a-z]+ \d{4}/);
+    expect(html).toContain('<link rel="alternate" type="application/rss+xml" title="Essays" href="/essays/feed.xml">');
+    expect(html).not.toContain("noindex");
+    expect(res.headers.get("x-robots-tag")).toBeNull();
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
+  });
+
+  test("an essay page shows the title, month and year, text, and preview tags", async () => {
+    await publish({ title: "On Writing", body: "First paragraph.\n\nSee https://example.com/x.\nSecond line." });
+    const res = await call("/essays/on-writing");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("<title>On Writing - Devendra Mulewa</title>");
+    expect(html).toContain("<h1>On Writing</h1>");
+    expect(html).toMatch(/<p class="m">[A-Z][a-z]+ \d{4}<\/p>/);
+    expect(html).toContain("<p>First paragraph.</p>");
+    expect(html).toContain('<a href="https://example.com/x" rel="noopener noreferrer">https://example.com/x</a>');
+    expect(html).toContain('<meta property="og:type" content="article">');
+    expect(html).toContain('<meta property="og:url" content="https://devendram.com/essays/on-writing">');
+    expect(html).toContain('<link rel="canonical" href="https://devendram.com/essays/on-writing">');
+    expect(html).toContain('<meta name="description" content="First paragraph. See https://example.com/x. Second line.">');
+    expect(html).not.toContain("noindex");
+    expect(res.headers.get("x-robots-tag")).toBeNull();
+  });
+
+  test("a draft, an unknown slug, and a bad slug answer 404", async () => {
+    await call("/api/essays", { method: "POST", headers: auth, body: { title: "Draft one", body: "x" } });
+    for (const slug of ["draft-one", "missing", "Bad%20Slug"]) {
+      const res = await call(`/essays/${slug}`);
+      expect(res.status).toBe(404);
+      expect(await res.text()).toContain("This link is not available.");
+    }
+  });
+
+  test("an unpublished essay disappears", async () => {
+    const essay = await publish({ title: "Gone soon", body: "x" });
+    expect((await call("/essays/gone-soon")).status).toBe(200);
+    await call(`/api/essays/${essay.id}/publish`, { method: "DELETE", headers: auth });
+    expect((await call("/essays/gone-soon")).status).toBe(404);
+  });
+
+  test("hostile text is escaped on the index, the page, and the feed", async () => {
+    await publish({ title: `<script>alert(1)</script> & "q"`, body: `<img src=x onerror=alert(2)>` });
+    for (const [path, slugPage] of [["/essays", false], ["/essays/script-alert-1-script-q", true], ["/essays/feed.xml", false]]) {
+      const text = await (await call(path)).text();
+      expect(text).not.toContain("<script>alert(1)");
+      expect(text).not.toContain("<img src=x");
+      expect(text).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+      if (slugPage) expect(text).toContain("&lt;img src=x onerror=alert(2)&gt;");
+    }
+  });
+
+  test("the feed is RSS with the published essays only", async () => {
+    await publish({ title: "Feed one", body: "Body one & more" });
+    await call("/api/essays", { method: "POST", headers: auth, body: { title: "Draft", body: "x" } });
+    const res = await call("/essays/feed.xml");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/rss+xml");
+    const xml = await res.text();
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain("<title>Essays - Devendra Mulewa</title>");
+    expect(xml).toContain('<atom:link href="https://devendram.com/essays/feed.xml" rel="self" type="application/rss+xml"/>');
+    expect(xml).toContain("<item>");
+    expect(xml).toContain("<link>https://devendram.com/essays/feed-one</link>");
+    expect(xml).toContain('<guid isPermaLink="true">https://devendram.com/essays/feed-one</guid>');
+    expect(xml).toMatch(/<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} /);
+    expect(xml).toContain("Body one &amp; more");
+    expect(xml).not.toContain("Draft");
+  });
+
+  test("an empty feed is still valid", async () => {
+    const xml = await (await call("/essays/feed.xml")).text();
+    expect(xml).toContain("<channel>");
+    expect(xml).not.toContain("<item>");
   });
 });
 

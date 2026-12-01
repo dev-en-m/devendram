@@ -1,5 +1,20 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { clearToken, createShare, getToken, listBookmarks, removeBookmark, setPublic, setToken, stopShare } from "../../lib/api.js";
+import {
+  clearToken,
+  createShare,
+  deleteEssay,
+  getEssay,
+  getToken,
+  listBookmarks,
+  listEssays,
+  publishEssay,
+  removeBookmark,
+  saveEssay,
+  setPublic,
+  setToken,
+  stopShare,
+  unpublishEssay,
+} from "../../lib/api.js";
 
 let calls;
 let responses;
@@ -71,6 +86,60 @@ describe("share calls", () => {
     expect(calls[0].init.method).toBe("DELETE");
     responses.push({ ok: false, status: 404 });
     expect(await stopShare("tok", 8)).toBe(false);
+  });
+});
+
+describe("essay calls", () => {
+  const ok = (data, status = 200) => ({ ok: true, status, json: async () => data });
+  const fail = (status) => ({ ok: false, status });
+
+  test("listEssays and getEssay read with the token", async () => {
+    responses.push(ok([{ id: 1 }]), ok({ id: 1, body: "x" }));
+    expect(await listEssays("tok")).toEqual([{ id: 1 }]);
+    expect(await getEssay("tok", 1)).toEqual({ id: 1, body: "x" });
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://api.devendram.com/api/essays",
+      "https://api.devendram.com/api/essays/1",
+    ]);
+    expect(calls[0].init.headers.authorization).toBe("Bearer tok");
+  });
+
+  test("saveEssay posts a new essay and patches a saved one, and skips an empty slug", async () => {
+    responses.push(ok({ id: 5 }, 201), ok({ id: 5 }));
+    await saveEssay("tok", { title: "T", body: "B", slug: "" });
+    await saveEssay("tok", { id: 5, title: "T2", body: "B2", slug: "t2" });
+    expect(calls[0].init.method).toBe("POST");
+    expect(calls[0].url).toBe("https://api.devendram.com/api/essays");
+    expect(JSON.parse(calls[0].init.body)).toEqual({ title: "T", body: "B" });
+    expect(calls[1].init.method).toBe("PATCH");
+    expect(calls[1].url).toBe("https://api.devendram.com/api/essays/5");
+    expect(JSON.parse(calls[1].init.body)).toEqual({ title: "T2", body: "B2", slug: "t2" });
+  });
+
+  test("publish, unpublish, and delete use the right paths", async () => {
+    responses.push(ok({ id: 5 }), ok({ id: 5 }), { ok: true, status: 204 });
+    await publishEssay("tok", 5);
+    await unpublishEssay("tok", 5);
+    await deleteEssay("tok", 5);
+    expect(calls.map((c) => `${c.init.method} ${c.url.replace("https://api.devendram.com", "")}`)).toEqual([
+      "POST /api/essays/5/publish",
+      "DELETE /api/essays/5/publish",
+      "DELETE /api/essays/5",
+    ]);
+  });
+
+  test("turns error statuses into short error names", async () => {
+    responses.push(fail(401), fail(409), fail(400), fail(404), fail(500));
+    await expect(listEssays("tok")).rejects.toThrow("unauthorized");
+    await expect(saveEssay("tok", { title: "T", body: "" })).rejects.toThrow("slug taken");
+    await expect(saveEssay("tok", { title: "T", body: "" })).rejects.toThrow("invalid");
+    await expect(getEssay("tok", 9)).rejects.toThrow("not found");
+    await expect(deleteEssay("tok", 9)).rejects.toThrow("failed");
+  });
+
+  test("a 400 on publish means the essay has no text", async () => {
+    responses.push(fail(400));
+    await expect(publishEssay("tok", 5)).rejects.toThrow("empty");
   });
 });
 
