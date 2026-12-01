@@ -14,3 +14,8 @@ export function groupByDay(rows) {
 export function dayLabel(day) {
   return label.format(new Date(`${day}T00:00:00Z`));
 }
+
+export function todayOnly(rows, now = new Date()) {
+  const today = dayKey.format(now);
+  return rows.filter((row) => dayKey.format(new Date(row.created_at)) === today);
+}

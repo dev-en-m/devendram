@@ -20,6 +20,8 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 - The Gems page fetches saved bookmarks from the API (`api/`, deployed on the user's server at `https://api.devendram.com`). Set `NEXT_PUBLIC_API_URL` at build time to change it.
 - Visitors see public items only. The owner logs in at `/login.html` with `API_TOKEN`. The token stays in `localStorage`.
+- The landing page shows a Today section: only gems saved on the current India day (public for visitors, plus private when logged in).
+- When logged in, the Gems page shows a filter (All, Chrome, X) by `source`. Visitors do not see it.
 - Playwright tests mock the API at `http://api.test`.
 
 ## Security headers
