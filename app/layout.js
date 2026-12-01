@@ -19,12 +19,12 @@ export const metadata = {
     title: "Devendra Mulewa - Software Engineer",
     description,
     url: site,
-    images: ["/images/devm.png"],
+    images: ["/images/og.jpg"],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: ["/images/og.jpg"] },
 };
 
-const socials = [
+export const socials = [
   ["X", "https://x.com/Devendra5101"],
   ["LinkedIn", "https://linkedin.com/in/devendramulewa"],
   ["GitHub", "https://github.com/dev-en-m"],
