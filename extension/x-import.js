@@ -3,6 +3,7 @@ import { statusUrl } from "./lib.js";
 const BATCH = 100;
 const QUIET_LIMIT = 5;
 const MAX_STEPS = 3000;
+const PAGES = ["/i/bookmarks", "/i/history"];
 const FLAG_MAX_AGE = 2 * 60 * 1000;
 
 export function collectVisible(doc) {
@@ -51,7 +52,7 @@ export async function runImport({ doc, win, send, sleep, setStatus }) {
 
 export async function maybeImport({ storage, location, now, run }) {
   const { importX } = await storage.get("importX");
-  if (importX === undefined || location.pathname !== "/i/bookmarks") return;
+  if (importX === undefined || !PAGES.includes(location.pathname)) return;
   await storage.remove("importX");
   if (now() - importX <= FLAG_MAX_AGE) await run();
 }
