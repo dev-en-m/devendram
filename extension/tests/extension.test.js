@@ -174,7 +174,7 @@ describe("handleClick", () => {
     querySelectorAll: () => hrefs.map((h) => ({ getAttribute: () => h })),
     querySelector: () => (text === undefined ? null : { textContent: text }),
   });
-  const event = (button) => ({ target: { closest: (sel) => (sel === '[data-testid="bookmark"]' ? button : null) } });
+  const event = (button, isTrusted = true) => ({ isTrusted, target: { closest: (sel) => (sel === '[data-testid="bookmark"]' ? button : null) } });
 
   test("sends the tweet when the bookmark button is clicked", () => {
     const sent = [];
@@ -187,6 +187,13 @@ describe("handleClick", () => {
     const sent = [];
     handleClick(event({ closest: () => article(["/u/status/1"]) }), (m) => sent.push(m));
     expect(sent[0].text).toBe("");
+  });
+
+  test("ignores a click that a page script created", () => {
+    const sent = [];
+    const button = { closest: () => article(["/u/status/1"], "hi") };
+    handleClick(event(button, false), (m) => sent.push(m));
+    expect(sent).toEqual([]);
   });
 
   test("ignores other clicks and buttons outside a tweet", () => {
