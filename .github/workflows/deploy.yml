@@ -1,9 +1,10 @@
-# Deploys the API on every push to main. Needs repo secrets SERVER_HOST and SERVER_SSH_KEY.
+# Deploys the API when a push to main changes the API or this workflow. Needs repo secrets SERVER_HOST and SERVER_SSH_KEY.
 name: Deploy
 
 on:
   push:
     branches: [main]
+    paths: ["api/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:   # adds a "Run workflow" button (redeploys the latest commit of a branch)
 
 permissions:
