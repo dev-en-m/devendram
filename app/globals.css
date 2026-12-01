@@ -199,7 +199,15 @@ footer ul {
   border: 0;
 }
 
+@view-transition {
+  navigation: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   a {
     transition: none;
   }
