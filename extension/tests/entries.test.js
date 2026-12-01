@@ -78,7 +78,7 @@ test("x-loader.js listens for clicks, forwards a bookmark, and starts a fresh im
     querySelectorAll: () => [{ getAttribute: () => "/u/status/5" }],
     querySelector: () => ({ textContent: "hello" }),
   };
-  handler({ target: { closest: () => ({ closest: () => article }) } });
+  handler({ isTrusted: true, target: { closest: () => ({ closest: () => article }) } });
   expect(sent.at(-1)).toEqual({ type: "x-bookmark", hrefs: ["/u/status/5"], text: "hello" });
 });
 

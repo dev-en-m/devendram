@@ -28,7 +28,7 @@ You can run the import again. A link that is already saved is not saved twice. T
 
 ### Import your X bookmarks
 
-1. In the Options, click Import X bookmarks. Chrome opens `x.com/i/bookmarks`.
+1. In the Options, click Import X bookmarks. Chrome opens `x.com/i/bookmarks`. X sends that page to `x.com/i/history`, which has the Bookmarks tab. The import works on both addresses.
 2. Keep that tab open. The page scrolls by itself. A box in the top right corner shows the progress.
 3. The box shows "Done. Imported N, skipped M." at the end.
 
