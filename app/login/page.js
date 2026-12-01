@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { listBookmarks, setToken } from "../../lib/api.js";
+import { safeNext } from "../../lib/next.js";
 
 export default function Login() {
   const [failed, setFailed] = useState(false);
@@ -12,7 +13,7 @@ export default function Login() {
     try {
       await listBookmarks(token);
       setToken(token);
-      window.location.assign("/gems.html");
+      window.location.assign(safeNext(window.location.search));
     } catch {
       setFailed(true);
     }

@@ -5,8 +5,12 @@ const cors = {
   "access-control-allow-methods": "GET, POST, PATCH, DELETE",
 };
 
-async function mockApi(page, initial) {
+const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+async function mockApi(page, initial, initialEssays = []) {
   let rows = initial;
+  let essays = initialEssays;
+  let nextId = 100;
   await page.route(`${api}/**`, async (route) => {
     const request = route.request();
     const headers = { ...cors, "content-type": "application/json" };
@@ -15,6 +19,45 @@ async function mockApi(page, initial) {
     if (bearer && bearer !== "Bearer e2e-token") return route.fulfill({ status: 401, headers, body: "{}" });
     const parts = new URL(request.url()).pathname.split("/");
     const id = Number(parts[3]);
+    if (parts[2] === "essays") {
+      const reply = (status, data) =>
+        route.fulfill({ status, headers, body: data === undefined ? "" : JSON.stringify(data) });
+      if (bearer !== "Bearer e2e-token") return reply(401, {});
+      const eid = Number(parts[3]);
+      const essay = essays.find((e) => e.id === eid);
+      const method = request.method();
+      const now = new Date().toISOString();
+      const taken = (slug, except) => essays.some((e) => e.slug === slug && e.id !== except);
+      const save = (next) => {
+        essays = essays.map((e) => (e.id === next.id ? next : e));
+        return next;
+      };
+      if (!parts[3]) {
+        if (method === "GET") return reply(200, essays.map(({ body, ...rest }) => rest));
+        const input = request.postDataJSON();
+        const slug = input.slug ?? slugOf(input.title);
+        if (taken(slug)) return reply(409, {});
+        const created = { id: nextId++, slug, title: input.title, body: input.body, published_at: null, created_at: now, updated_at: now };
+        essays = [created, ...essays];
+        return reply(201, created);
+      }
+      if (!essay) return reply(404, {});
+      if (parts[4] === "publish") {
+        if (method === "POST") {
+          if (!essay.body.trim()) return reply(400, {});
+          return reply(200, save({ ...essay, published_at: essay.published_at ?? now }));
+        }
+        return reply(200, save({ ...essay, published_at: null }));
+      }
+      if (method === "GET") return reply(200, essay);
+      if (method === "DELETE") {
+        essays = essays.filter((e) => e.id !== eid);
+        return reply(204);
+      }
+      const input = request.postDataJSON();
+      if (input.slug && taken(input.slug, eid)) return reply(409, {});
+      return reply(200, save({ ...essay, ...input, updated_at: now }));
+    }
     if (parts[4] === "share") {
       if (request.method() === "POST") {
         const share = { share_id: "abcDEF123456", share_expires_at: new Date(Date.now() + 7 * 86400000).toISOString() };

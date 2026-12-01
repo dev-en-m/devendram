@@ -41,7 +41,7 @@ test("netlify.toml defines the security headers", () => {
   expect(header("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
 });
 
-for (const path of ["/", "/work.html", "/gems.html", "/things.html", "/archive.html", "/login.html"]) {
+for (const path of ["/", "/work.html", "/gems.html", "/things.html", "/archive.html", "/login.html", "/write.html"]) {
   test(`${path} works under the policy with no violations`, async ({ page }) => {
     const violations = [];
     await withHeaders(page, violations);

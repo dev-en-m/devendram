@@ -25,6 +25,11 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - When logged in, each gem on the Gems page has Share (7 day link `/gems/<hash>`, copied to the clipboard), Copy link, and Stop sharing. The page for a link is made by the API and proxied by Netlify.
 - Playwright tests mock the API at `http://api.test`.
 
+## Essays
+
+- Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Netlify proxies those paths to the API.
+- The owner writes at `/write.html` after logging in. The page shows only a log in link to visitors. The header menu has no Essays link, on purpose.
+
 ## Security headers
 
 - `netlify.toml` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.

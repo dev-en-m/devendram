@@ -257,3 +257,30 @@ button[aria-pressed="true"] {
   color: var(--text);
   text-decoration-color: currentColor;
 }
+
+.essay-list {
+  padding: 0;
+  list-style: none;
+}
+
+.editor label {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.editor input,
+.editor textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.7;
+}
+
+.editor textarea {
+  resize: vertical;
+}
