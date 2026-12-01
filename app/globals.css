@@ -204,3 +204,43 @@ footer ul {
     transition: none;
   }
 }
+
+h3 {
+  margin: 2rem 0 0.4em;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.controls {
+  margin-left: 12px;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  color: var(--text);
+}
+
+button + button {
+  margin-left: 12px;
+}
+
+input {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}

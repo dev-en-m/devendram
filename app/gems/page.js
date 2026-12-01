@@ -1,3 +1,5 @@
+import Saved from "./Saved";
+
 export const metadata = {
   title: 'Gems - Devendra Mulewa',
   description: 'Small, useful corners of the internet worth keeping close, curated by Devendra Mulewa.',
@@ -54,6 +56,7 @@ export default function Page() {
                 </li>
             </ul>
             </section>
+      <Saved />
     </>
   );
 }

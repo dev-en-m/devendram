@@ -13,7 +13,14 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 - `bun run dev`: dev server.
 - `bun run build`: static export to `out/`.
+- `bun test`: unit tests with coverage (`lib/`, `app/gems/days.js`).
 - `bun run test:smoke`: Playwright smoke tests (separate `smoke` project). They build the site and serve `out/` on port 4173.
+
+## Gems saved list
+
+- The Gems page fetches saved bookmarks from the API (`api/`, deployed on the user's server at `https://api.devendram.com`). Set `NEXT_PUBLIC_API_URL` at build time to change it.
+- Visitors see public items only. The owner logs in at `/login.html` with `API_TOKEN`. The token stays in `localStorage`.
+- Playwright tests mock the API at `http://api.test`.
 
 ## Git workflow
 
