@@ -30,6 +30,12 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Netlify proxies those paths to the API.
 - The owner writes at `/write.html` after logging in. The page shows only a log in link to visitors. The header menu has no Essays link, on purpose. When the owner is logged in, the header shows a Write link instead. Login also asks the API for the `gems_owner` cookie (`POST /api/session`), so the API-made pages `/essays` and `/essays/<slug>` show drafts to the owner only.
 
+## MCP server
+
+- The API serves a remote MCP server (Streamable HTTP, stateless) at `https://api.devendram.com/mcp/<API_TOKEN>`. It has tools for essays and gems (`api/src/mcp.js`).
+- claude.ai custom connectors cannot send a bearer header, so the key is in the URL path. `/mcp` with `Authorization: Bearer <API_TOKEN>` also works.
+- Add it in claude.ai: Settings, Connectors, Add custom connector, and paste the URL.
+
 ## Security headers
 
 - `netlify.toml` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
