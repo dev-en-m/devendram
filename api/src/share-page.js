@@ -1,4 +1,4 @@
-const site = () => process.env.SITE_URL ?? "https://devendram.com";
+export const site = () => process.env.SITE_URL ?? "https://devendram.com";
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "Asia/Kolkata" });
 
 export const esc = (value) =>
@@ -9,14 +9,13 @@ a{color:inherit;text-underline-offset:4px}h1{font-size:1.5rem;font-weight:400;li
 .m{color:#77756e;font-size:.9rem}p{overflow-wrap:anywhere}
 @media(prefers-color-scheme:dark){body{background:#121211;color:#e8e6df}.m{color:#8d8b84}}`;
 
-function page({ title, head = "", body }) {
+export function page({ title, head = "", body, index = false }) {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>${esc(title)} - Devendra Mulewa</title>
+${index ? "" : '<meta name="robots" content="noindex, nofollow">\n'}<title>${esc(title)} - Devendra Mulewa</title>
 ${head}<style>${style}</style>
 </head>
 <body>

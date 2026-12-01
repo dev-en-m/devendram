@@ -47,4 +47,14 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `POST /api/bookmarks/:id/share` | Bearer token | Make a share link: `{ share_id, share_expires_at }`. The link lasts 7 days. An active link is returned again. |
 | `DELETE /api/bookmarks/:id/share` | Bearer token | Stop sharing. |
 | `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Netlify sends `devendram.com/gems/:hash` here. |
+| `GET /api/essays` | Bearer token | List all essays, drafts too, without the text. |
+| `GET /api/essays/:id` | Bearer token | One essay with its text. |
+| `POST /api/essays` | Bearer token | Make a draft from `{ title, body, slug }`. Only `title` is required. The slug comes from the title if you give none. |
+| `PATCH /api/essays/:id` | Bearer token | Change `title`, `body`, or `slug`. A slug that is taken answers 409. |
+| `DELETE /api/essays/:id` | Bearer token | Delete an essay. |
+| `POST /api/essays/:id/publish` | Bearer token | Publish. The essay needs text. The first publish sets the date. |
+| `DELETE /api/essays/:id/publish` | Bearer token | Unpublish. The essay becomes a draft and loses its date. |
+| `GET /essays` | none | HTML list of published essays, newest first, with month and year. |
+| `GET /essays/:slug` | none | HTML page for one published essay. Plain text, links are made clickable. |
+| `GET /essays/feed.xml` | none | RSS feed of the 50 newest essays. |
 | `GET /health` | none | Health check. |
