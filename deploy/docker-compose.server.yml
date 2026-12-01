@@ -1,0 +1,13 @@
+services:
+  app:
+    image: ghcr.io/dev-en-m/devendram:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3010:3000"
+    mem_limit: 256m
+    networks: [shared]
+
+networks:
+  shared:
+    external: true
