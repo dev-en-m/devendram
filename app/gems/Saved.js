@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { clearToken, getToken, listBookmarks, removeBookmark, setPublic } from "../../lib/api.js";
+import {
+  clearToken,
+  createShare,
+  getToken,
+  listBookmarks,
+  removeBookmark,
+  setPublic,
+  stopShare,
+} from "../../lib/api.js";
+import { expiryLabel, shareUrl } from "../../lib/share.js";
 import { dayLabel, groupByDay, todayOnly } from "./days.js";
 import { FILTERS, bySource } from "./filter.js";
 
@@ -9,6 +18,7 @@ export default function Saved({ today = false }) {
   const [token, setTokenState] = useState(null);
   const [items, setItems] = useState(null);
   const [source, setSource] = useState("all");
+  const [notice, setNotice] = useState(null);
 
   const load = useCallback(async (value) => {
     try {
@@ -37,6 +47,26 @@ export default function Saved({ today = false }) {
   const change = async (action) => {
     await action;
     load(token);
+  };
+
+  const copy = async (item, hash) => {
+    const url = shareUrl(window.location.origin, hash);
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice({ id: item.id, text: "Link copied" });
+    } catch {
+      setNotice({ id: item.id, text: url });
+    }
+  };
+
+  const share = async (item) => {
+    try {
+      const { share_id } = await createShare(token, item.id);
+      await copy(item, share_id);
+      load(token);
+    } catch {
+      setNotice({ id: item.id, text: "Could not share" });
+    }
   };
 
   return (
@@ -72,9 +102,25 @@ export default function Saved({ today = false }) {
                     <button type="button" onClick={() => change(setPublic(token, item.id, !item.is_public))}>
                       {item.is_public ? "Make private" : "Make public"}
                     </button>
+                    {item.share_id ? (
+                      <>
+                        <button type="button" onClick={() => copy(item, item.share_id)}>
+                          Copy link
+                        </button>
+                        <button type="button" onClick={() => change(stopShare(token, item.id))}>
+                          Stop sharing
+                        </button>
+                        <span className="muted">{expiryLabel(item.share_expires_at)}</span>
+                      </>
+                    ) : (
+                      <button type="button" onClick={() => share(item)}>
+                        Share
+                      </button>
+                    )}
                     <button type="button" onClick={() => change(removeBookmark(token, item.id))}>
                       Delete
                     </button>
+                    {notice?.id === item.id && <span className="muted">{notice.text}</span>}
                   </span>
                 )}
               </li>
