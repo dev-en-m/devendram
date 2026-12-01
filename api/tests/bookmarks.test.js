@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "../src/db.js";
 import {
   addBookmark,
+  importBookmarks,
+  parseDate,
   ensureSchema,
   listBookmarks,
   normalizeUrl,
@@ -82,5 +84,81 @@ describe("bookmarks", () => {
     const row = await addBookmark({ url: "https://example.com/a" });
     expect(await removeBookmark(row.id)).toBe(true);
     expect(await removeBookmark(row.id)).toBe(false);
+  });
+});
+
+describe("parseDate", () => {
+  test("accepts ISO strings and millisecond numbers", () => {
+    expect(parseDate("2020-01-02T03:04:05Z")).toEqual(new Date("2020-01-02T03:04:05Z"));
+    expect(parseDate(1577934245000)).toEqual(new Date(1577934245000));
+  });
+  test("returns null for a missing value", () => {
+    expect(parseDate(undefined)).toBeNull();
+    expect(parseDate(null)).toBeNull();
+  });
+  test("rejects a bad date and a date in the future", () => {
+    expect(() => parseDate("nope")).toThrow("invalid date");
+    expect(() => parseDate(Date.now() + 3 * 86400000)).toThrow("invalid date");
+  });
+});
+
+describe("dates on save", () => {
+  test("keeps the date that the caller gives", async () => {
+    const row = await addBookmark({ url: "https://example.com/old", createdAt: new Date("2020-05-05T00:00:00Z") });
+    expect(row.created_at).toEqual(new Date("2020-05-05T00:00:00Z"));
+  });
+  test("a repeat with an older date moves the date back, a newer date does not", async () => {
+    await addBookmark({ url: "https://example.com/a", createdAt: new Date("2021-01-01T00:00:00Z") });
+    const older = await addBookmark({ url: "https://example.com/a", createdAt: new Date("2020-01-01T00:00:00Z") });
+    expect(older.created_at).toEqual(new Date("2020-01-01T00:00:00Z"));
+    const newer = await addBookmark({ url: "https://example.com/a", createdAt: new Date("2023-01-01T00:00:00Z") });
+    expect(newer.created_at).toEqual(new Date("2020-01-01T00:00:00Z"));
+  });
+});
+
+describe("importBookmarks", () => {
+  test("saves many items with their dates, privately", async () => {
+    const result = await importBookmarks([
+      { url: "https://example.com/1", title: "One", created_at: "2019-01-01T00:00:00Z" },
+      { url: "https://example.com/2", title: "Two", source: "x", created_at: 1577934245000 },
+      { url: "https://example.com/3" },
+    ]);
+    expect(result).toEqual({ saved: 3, skipped: 0 });
+    const rows = await listBookmarks({ includePrivate: true });
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => r.is_public === false)).toBe(true);
+    expect(rows.find((r) => r.url.endsWith("/1")).created_at).toEqual(new Date("2019-01-01T00:00:00Z"));
+    expect(rows.find((r) => r.url.endsWith("/2")).source).toBe("x");
+  });
+  test("skips bad urls, bad sources, and bad dates", async () => {
+    const result = await importBookmarks([
+      { url: "javascript:alert(1)" },
+      { url: "https://example.com/a", source: "evil" },
+      { url: "https://example.com/b", created_at: "nope" },
+      { url: "https://example.com/ok" },
+    ]);
+    expect(result).toEqual({ saved: 1, skipped: 3 });
+  });
+  test("merges a repeated link inside one batch and keeps the oldest date", async () => {
+    const result = await importBookmarks([
+      { url: "https://example.com/a#x", title: "Late", created_at: "2022-01-01T00:00:00Z" },
+      { url: "https://example.com/a", title: "Early", created_at: "2020-01-01T00:00:00Z" },
+    ]);
+    expect(result).toEqual({ saved: 1, skipped: 0 });
+    const [row] = await listBookmarks({ includePrivate: true });
+    expect(row.created_at).toEqual(new Date("2020-01-01T00:00:00Z"));
+  });
+  test("running the same import twice creates no duplicates and keeps visibility", async () => {
+    const items = [{ url: "https://example.com/a", title: "A", created_at: "2020-01-01T00:00:00Z" }];
+    await importBookmarks(items);
+    const [row] = await listBookmarks({ includePrivate: true });
+    await setPublic(row.id, true);
+    await importBookmarks(items);
+    const rows = await listBookmarks({ includePrivate: true });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].is_public).toBe(true);
+  });
+  test("an empty list saves nothing", async () => {
+    expect(await importBookmarks([])).toEqual({ saved: 0, skipped: 0 });
   });
 });

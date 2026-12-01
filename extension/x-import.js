@@ -1,0 +1,76 @@
+import { statusUrl } from "./lib.js";
+
+const BATCH = 100;
+const QUIET_LIMIT = 5;
+const MAX_STEPS = 3000;
+const FLAG_MAX_AGE = 2 * 60 * 1000;
+
+export function collectVisible(doc) {
+  return [...doc.querySelectorAll("article")].flatMap((article) => {
+    if (!article.querySelector('[data-testid="removeBookmark"]')) return [];
+    const hrefs = [...article.querySelectorAll('a[href*="/status/"]')].map((a) => a.getAttribute("href"));
+    const url = statusUrl(hrefs);
+    if (!url) return [];
+    return [{ url, title: article.querySelector('[data-testid="tweetText"]')?.textContent ?? "", source: "x" }];
+  });
+}
+
+export async function runImport({ doc, win, send, sleep, setStatus }) {
+  const seen = new Set();
+  const pending = [];
+  const totals = { saved: 0, skipped: 0 };
+  const flush = async (items) => {
+    const answer = await send(items);
+    if (answer.error) throw new Error(answer.error);
+    totals.saved += answer.saved;
+    totals.skipped += answer.skipped;
+  };
+  try {
+    let quiet = 0;
+    for (let step = 0; step < MAX_STEPS && quiet < QUIET_LIMIT; step += 1) {
+      const before = seen.size;
+      for (const item of collectVisible(doc)) {
+        if (!seen.has(item.url)) {
+          seen.add(item.url);
+          pending.push(item);
+        }
+      }
+      quiet = seen.size > before ? 0 : quiet + 1;
+      setStatus(`Found ${seen.size}...`);
+      while (pending.length >= BATCH) await flush(pending.splice(0, BATCH));
+      win.scrollBy(0, win.innerHeight * 0.9);
+      await sleep(1200);
+    }
+    if (pending.length > 0) await flush(pending.splice(0));
+    setStatus(`Done. Imported ${totals.saved}, skipped ${totals.skipped}.`);
+  } catch (error) {
+    setStatus(`Import failed: ${error.message}. Imported ${totals.saved} before the error.`);
+  }
+  return totals;
+}
+
+export async function maybeImport({ storage, location, now, run }) {
+  const { importX } = await storage.get("importX");
+  if (importX === undefined || location.pathname !== "/i/bookmarks") return;
+  await storage.remove("importX");
+  if (now() - importX <= FLAG_MAX_AGE) await run();
+}
+
+export function statusBox(doc) {
+  const box = doc.createElement("div");
+  Object.assign(box.style, {
+    position: "fixed",
+    top: "16px",
+    right: "16px",
+    zIndex: "2147483647",
+    padding: "10px 14px",
+    borderRadius: "8px",
+    background: "#111",
+    color: "#fff",
+    font: "14px system-ui, sans-serif",
+  });
+  doc.body.append(box);
+  return (text) => {
+    box.textContent = text;
+  };
+}

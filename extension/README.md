@@ -17,3 +17,22 @@ Saves every Chrome bookmark and every X (Twitter) bookmark to your server.
 - If the server is not reachable, the extension keeps the link and retries every 15 minutes.
 
 The API URL is `https://api.devendram.com` by default. For local tests, use `http://localhost:<port>`. The manifest allows both.
+
+## Import your old bookmarks
+
+1. Open the extension Options. Save the API URL and the token first.
+2. Click Import Chrome bookmarks.
+3. The page shows "Imported N, skipped M". Each bookmark keeps the date you added it. Folders and non-web links are skipped.
+
+You can run the import again. A link that is already saved is not saved twice. This needs the API with the `/api/bookmarks/import` endpoint.
+
+### Import your X bookmarks
+
+1. In the Options, click Import X bookmarks. Chrome opens `x.com/i/bookmarks`.
+2. Keep that tab open. The page scrolls by itself. A box in the top right corner shows the progress.
+3. The box shows "Done. Imported N, skipped M." at the end.
+
+- The import saves only tweets that show the remove-bookmark button.
+- X does not tell the date of a bookmark. Imported X bookmarks get today's date.
+- The link is valid for 2 minutes after you click the button. If the page does not start, click the button again.
+- You can run it again. A link that is already saved is not saved twice.

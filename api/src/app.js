@@ -2,6 +2,8 @@ import express from "express";
 import {
   addBookmark,
   ensureSchema,
+  importBookmarks,
+  parseDate,
   listBookmarks,
   removeBookmark,
   setPublic,
@@ -29,7 +31,7 @@ function cors(req, res, next) {
 export function createApp() {
   const app = express();
   app.use(cors);
-  app.use(express.json());
+  app.use(express.json({ limit: "1mb" }));
 
   app.get("/health", (_req, res) => res.json({ ok: true }));
 
@@ -39,13 +41,19 @@ export function createApp() {
   });
 
   app.post("/api/bookmarks", requireOwner, async (req, res) => {
-    const { url, title, source } = req.body;
+    const { url, title, source, created_at } = req.body;
     if (source !== undefined && !SOURCES.includes(source)) return error(res, 400, "invalid source");
     try {
-      res.status(201).json(await addBookmark({ url, title, source }));
+      res.status(201).json(await addBookmark({ url, title, source, createdAt: parseDate(created_at) }));
     } catch {
-      error(res, 400, "invalid url");
+      error(res, 400, "invalid bookmark");
     }
+  });
+
+  app.post("/api/bookmarks/import", requireOwner, async (req, res) => {
+    const { items } = req.body;
+    if (!Array.isArray(items) || items.length > 500) return error(res, 400, "invalid request");
+    res.json(await importBookmarks(items));
   });
 
   app.patch("/api/bookmarks/:id", requireOwner, async (req, res) => {
@@ -61,7 +69,7 @@ export function createApp() {
     (await removeBookmark(id)) ? res.sendStatus(204) : error(res, 404, "not found");
   });
 
-  app.use((err, _req, res, _next) => error(res, 400, "invalid request"));
+  app.use((_err, _req, res, _next) => error(res, 400, "invalid request"));
 
   return app;
 }
