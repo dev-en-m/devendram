@@ -3,7 +3,7 @@ import { baseOpenGraph, openGraphFor } from "../../lib/og.js";
 
 test("base open graph has no url", () => {
   expect(baseOpenGraph.url).toBeUndefined();
-  expect(baseOpenGraph.images).toEqual(["/images/devm.png"]);
+  expect(baseOpenGraph.images).toEqual(["/images/og.jpg"]);
 });
 
 test("openGraphFor adds the page path as url", () => {
