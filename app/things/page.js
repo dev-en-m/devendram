@@ -1,55 +1,22 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta
-            name="description"
-            content="Things built and explored by Devendra Mulewa, including AI and RAG tools, workflow automation, deployment and observability projects, and open source work."
-        />
-        <link rel="canonical" href="https://devendram.com/things.html" />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="Things - Devendra Mulewa" />
-        <meta
-            property="og:description"
-            content="Experiments, prototypes, and open source projects by Devendra Mulewa."
-        />
-        <meta property="og:url" content="https://devendram.com/things.html" />
-        <meta property="og:image" content="https://devendram.com/images/devm.png" />
-        <meta property="og:site_name" content="Devendra Mulewa" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Things - Devendra Mulewa" />
-        <meta
-            name="twitter:description"
-            content="Experiments, prototypes, and open source projects by Devendra Mulewa."
-        />
-        <meta name="twitter:image" content="https://devendram.com/images/devm.png" />
-        <title>Things - Devendra Mulewa</title>
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="stylesheet" href="styles.css" />
-    </head>
-    <body>
-        <header>
-            <p class="site-title"><a href="index.html">Devendra</a></p>
-            <nav aria-label="Main navigation">
-                <ul>
-                    <li><a href="work.html">Work</a></li>
-                    <li><a href="gems.html">Gems</a></li>
-                    <li><a href="things.html" aria-current="page">Things</a></li>
-                </ul>
-            </nav>
-        </header>
-        <main>
-            <section id="work-items" aria-labelledby="things-heading">
-                <h1 id="things-heading" class="page-head">Things</h1>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-08-05">August 5, 2026</time></p>
+export const metadata = {
+  title: 'Things - Devendra Mulewa',
+  description: 'Things built and explored by Devendra Mulewa, including AI and RAG tools, workflow automation, deployment and observability projects, and open source work.',
+  alternates: { canonical: "/things.html" },
+};
+
+export default function Page() {
+  return (
+    <>
+<section id="work-items" aria-labelledby="things-heading">
+                <h1 id="things-heading" className="page-head">Things</h1>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-08-05">August 5, 2026</time></p>
                         <h2>User Core</h2>
                         <p>
                             A FastAPI service for practising observability and load testing, with Clerk auth, traces, metrics, and k6 scenarios.
                         </p>
-                        <ul class="work-tags" aria-label="User Core tags">
+                        <ul className="work-tags" aria-label="User Core tags">
                             <li>FastAPI</li>
                             <li>SQLAlchemy</li>
                             <li>PostgreSQL</li>
@@ -61,21 +28,21 @@
                             <li>k6</li>
                             <li>Docker</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/user-core" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-02-20">February 20, 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-02-20">February 20, 2026</time></p>
                         <h2>Loop</h2>
                         <p>
                             YouTube Shorts, but only tech content. It turns your subscriptions into a Shorts player and a video list, with a FastAPI and SQLite backend.
                         </p>
-                        <ul class="work-tags" aria-label="Loop tags">
+                        <ul className="work-tags" aria-label="Loop tags">
                             <li>YouTube Data API</li>
                             <li>FastAPI</li>
                             <li>SQLite</li>
@@ -84,7 +51,7 @@
                             <li>Docker</li>
                             <li>Content Curation</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://loop.devendram.com" target="_blank" rel="noopener noreferrer">
                                 Live site
                             </a>
@@ -94,14 +61,14 @@
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-10">October 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-10">October 2026</time></p>
                         <h2>Deploy Kit</h2>
                         <p>
                             A kit to host many Docker projects on one small server. It has a bootstrap script, nginx with automatic HTTPS, shared Postgres and Redis, and push-to-deploy with GitHub Actions.
                         </p>
-                        <ul class="work-tags" aria-label="Deploy Kit tags">
+                        <ul className="work-tags" aria-label="Deploy Kit tags">
                             <li>Bash</li>
                             <li>Docker Compose</li>
                             <li>nginx</li>
@@ -110,21 +77,21 @@
                             <li>GHCR</li>
                             <li>AWS</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/deployment-kit" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-11">November 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-11">November 2026</time></p>
                         <h2>Lead Flow</h2>
                         <p>
                             Lead automation for a small business. Seven n8n workflows take web-form leads into HubSpot and a Google Sheet, send follow-up emails that stop when the lead replies, and show it all in a React dashboard.
                         </p>
-                        <ul class="work-tags" aria-label="Lead Flow tags">
+                        <ul className="work-tags" aria-label="Lead Flow tags">
                             <li>n8n</li>
                             <li>PostgreSQL</li>
                             <li>HubSpot</li>
@@ -136,14 +103,14 @@
                         </ul>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-07-15">July 15, 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-07-15">July 15, 2026</time></p>
                         <h2>Profile RAG</h2>
                         <p>
                             A chat app that answers questions from uploaded text or Markdown profiles, using ChromaDB and a local Ollama model.
                         </p>
-                        <ul class="work-tags" aria-label="Profile RAG tags">
+                        <ul className="work-tags" aria-label="Profile RAG tags">
                             <li>RAG</li>
                             <li>FastAPI</li>
                             <li>ChromaDB</li>
@@ -154,21 +121,21 @@
                             <li>Vite</li>
                             <li>JavaScript</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/profile-rag" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-07-20">July 20, 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-07-20">July 20, 2026</time></p>
                         <h2>Career RAG</h2>
                         <p>
                             A local RAG app that reads CVs, recommends jobs, and explains each match with Ollama models.
                         </p>
-                        <ul class="work-tags" aria-label="Career RAG tags">
+                        <ul className="work-tags" aria-label="Career RAG tags">
                             <li>RAG</li>
                             <li>Python</li>
                             <li>Streamlit</li>
@@ -178,21 +145,21 @@
                             <li>Pydantic</li>
                             <li>Docker</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/career-rag" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-07-29">July 29, 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-07-29">July 29, 2026</time></p>
                         <h2>LLM Judge Harness</h2>
                         <p>
                             A small harness that checks if an agent answers correctly and calls the right tools, using an LLM as judge.
                         </p>
-                        <ul class="work-tags" aria-label="LLM Judge Harness tags">
+                        <ul className="work-tags" aria-label="LLM Judge Harness tags">
                             <li>LLM Evaluation</li>
                             <li>LangChain</li>
                             <li>Ollama</li>
@@ -202,47 +169,47 @@
                             <li>LLM-as-Judge</li>
                             <li>qwen3.5:4b</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/special-octa-harness" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-08-05">August 5, 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-08-05">August 5, 2026</time></p>
                         <h2>pls</h2>
                         <p>
                             A CLI that turns a plain-English request into one shell command. It prints the command, warns about risky ones, and never runs them.
                         </p>
-                        <ul class="work-tags" aria-label="pls tags">
+                        <ul className="work-tags" aria-label="pls tags">
                             <li>Node.js</li>
                             <li>JavaScript</li>
                             <li>CLI</li>
                             <li>OpenAI</li>
                             <li>npm</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/pls" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
                         </p>
                     </div>
                 </div>
-                <div class="work-item thing-card">
-                    <div class="work-item-data">
-                        <p class="thing-date"><time datetime="2026-10">October 2026</time></p>
+                <div className="work-item thing-card">
+                    <div className="work-item-data">
+                        <p className="thing-date"><time dateTime="2026-10">October 2026</time></p>
                         <h2>Interests Filter for X</h2>
                         <p>
                             A Chrome extension that hides home-timeline posts that do not match your interest list. All data stays local.
                         </p>
-                        <ul class="work-tags" aria-label="Interests Filter for X tags">
+                        <ul className="work-tags" aria-label="Interests Filter for X tags">
                             <li>Chrome Extension</li>
                             <li>JavaScript</li>
                             <li>Privacy</li>
                         </ul>
-                        <p class="work-links">
+                        <p className="work-links">
                             <a href="https://github.com/dev-en-m/x-interests-filter" target="_blank" rel="noopener noreferrer">
                                 GitHub
                             </a>
@@ -250,18 +217,6 @@
                     </div>
                 </div>
             </section>
-        </main>
-        <footer>
-            <div>
-                <p class="footer-name">Devendra Mulewa</p>
-                <p>Software engineer in India. I design and build software systems.</p>
-            </div>
-            <ul>
-                <li><a href="https://x.com/Devendra5101" target="_blank" rel="noopener noreferrer">X</a></li>
-                <li><a href="https://linkedin.com/in/devendramulewa" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-                <li><a href="https://github.com/dev-en-m" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                <li><a href="https://www.upwork.com/freelancers/~01f65a9370e897fcef?mp_source=share" target="_blank" rel="noopener noreferrer">Upwork</a></li>
-            </ul>
-        </footer>
-    </body>
-</html>
+    </>
+  );
+}
