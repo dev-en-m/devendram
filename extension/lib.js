@@ -35,7 +35,7 @@ export function createSaver({ fetch, storage, getConfig }) {
   };
 }
 
-const defaults = { apiUrl: "https://api.devendram.com", token: "" };
+export const defaults = { apiUrl: "https://api.devendram.com", token: "" };
 
 export function createExtension(chrome, fetch) {
   const saver = createSaver({
