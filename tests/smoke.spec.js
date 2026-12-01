@@ -1,0 +1,55 @@
+const { test, expect } = require("@playwright/test");
+
+const pages = ["/", "/work.html", "/gems.html", "/things.html", "/archive.html"];
+
+for (const path of pages) {
+  test.describe(path, () => {
+    test("has one h1, no images, no button style", async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expect(page.locator("img")).toHaveCount(0);
+      await expect(page.locator(".btn")).toHaveCount(0);
+    });
+
+    test("uses the Figtree font", async ({ page }) => {
+      await page.goto(path);
+      const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+      expect(font).toContain("Figtree");
+    });
+
+    test("has no horizontal scroll on mobile", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 800 });
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow).toBe(false);
+    });
+
+    test("navigation links to every page", async ({ page }) => {
+      await page.goto(path);
+      const nav = page.getByRole("navigation", { name: "Main navigation" });
+      for (const name of ["Work", "Gems", "Things"]) {
+        await expect(nav.getByRole("link", { name })).toBeVisible();
+      }
+    });
+  });
+}
+
+test("nav marks the current page", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "page");
+});
+
+test("dark color scheme changes the page background", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).not.toBe("rgb(255, 255, 255)");
+});
+
+test("static files are served", async ({ request }) => {
+  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico"]) {
+    expect((await request.get(file)).ok()).toBe(true);
+  }
+});
