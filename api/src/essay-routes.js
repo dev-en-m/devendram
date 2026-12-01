@@ -2,14 +2,17 @@ import {
   createEssay,
   deleteEssay,
   getEssay,
+  getEssayBySlug,
   getPublishedBySlug,
   listEssays,
+  listForOwner,
   listPublished,
   publishEssay,
   unpublishEssay,
   updateEssay,
 } from "./essays.js";
 import { renderEssayIndex, renderEssayPage, renderFeed } from "./essay-pages.js";
+import { hasSession } from "./session.js";
 import { renderNotFound } from "./share-page.js";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -95,8 +98,10 @@ export function essayRoutes(app, requireOwner, error) {
     withId(async (id, _req, res) => found(res, await unpublishEssay(id)))
   );
 
-  app.get("/essays", async (_req, res) => {
-    res.set(PAGE_HEADERS).type("html").send(renderEssayIndex(await listPublished()));
+  app.get("/essays", async (req, res) => {
+    const owner = hasSession(req);
+    const rows = owner ? await listForOwner() : await listPublished();
+    res.set({ ...PAGE_HEADERS, vary: "Cookie" }).type("html").send(renderEssayIndex(rows, { owner }));
   });
 
   app.get("/essays/feed.xml", async (_req, res) => {
@@ -104,9 +109,11 @@ export function essayRoutes(app, requireOwner, error) {
   });
 
   app.get("/essays/:slug", async (req, res) => {
-    res.set(PAGE_HEADERS);
-    const essay = SLUG.test(req.params.slug) ? await getPublishedBySlug(req.params.slug) : null;
+    res.set({ ...PAGE_HEADERS, vary: "Cookie" });
+    const find = hasSession(req) ? getEssayBySlug : getPublishedBySlug;
+    const essay = SLUG.test(req.params.slug) ? await find(req.params.slug) : null;
     if (!essay) return res.status(404).type("html").send(renderNotFound());
+    if (!essay.published_at) res.set("x-robots-tag", "noindex, nofollow");
     res.type("html").send(renderEssayPage(essay));
   });
 }

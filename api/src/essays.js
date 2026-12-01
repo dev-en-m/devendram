@@ -84,3 +84,14 @@ export async function getPublishedBySlug(slug) {
 export async function deleteEssay(id) {
   return (await db()`delete from essays where id = ${id} returning id`).length > 0;
 }
+
+export function listForOwner() {
+  return db()`
+    select id, slug, title, body, published_at, updated_at from essays
+    order by coalesce(published_at, updated_at) desc, id desc`;
+}
+
+export async function getEssayBySlug(slug) {
+  const [row] = await db()`select * from essays where slug = ${slug}`;
+  return row ?? null;
+}

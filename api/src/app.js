@@ -15,6 +15,7 @@ import {
 } from "./bookmarks.js";
 import { isOwner } from "./auth.js";
 import { essayRoutes } from "./essay-routes.js";
+import { cookieHeader, sessionValue } from "./session.js";
 import { ensureEssaySchema } from "./essays.js";
 import { renderNotFound, renderSharePage } from "./share-page.js";
 
@@ -29,6 +30,7 @@ function cors(req, res, next) {
       "access-control-allow-origin": req.headers.origin,
       "access-control-allow-headers": "authorization, content-type",
       "access-control-allow-methods": "GET, POST, PATCH, DELETE",
+      "access-control-allow-credentials": "true",
       vary: "Origin",
     });
   }
@@ -101,6 +103,14 @@ function createApp() {
     const row = SHARE_ID.test(req.params.hash) ? await getShared(req.params.hash) : null;
     if (!row) return res.status(404).type("html").send(renderNotFound());
     res.type("html").send(renderSharePage(row, req.params.hash));
+  });
+
+  app.post("/api/session", requireOwner, (_req, res) => {
+    res.set("set-cookie", cookieHeader(sessionValue())).sendStatus(204);
+  });
+
+  app.delete("/api/session", (_req, res) => {
+    res.set("set-cookie", cookieHeader("", 0)).sendStatus(204);
   });
 
   essayRoutes(app, requireOwner, error);
