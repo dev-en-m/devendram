@@ -37,7 +37,8 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | Method and path | Auth | What it does |
 |---|---|---|
 | `GET /api/bookmarks` | none for public items, Bearer token for all | List items, newest first. A wrong token gives 401. |
-| `POST /api/bookmarks` | Bearer token | Save `{ url, title, source }`. `source` is `chrome` or `x`. |
+| `POST /api/bookmarks` | Bearer token | Save `{ url, title, source, created_at }`. `source` is `chrome` or `x`. `created_at` is optional. |
+| `POST /api/bookmarks/import` | Bearer token | Save up to 500 items in `{ items: [...] }`. Answers `{ saved, skipped }`. A link that exists keeps its oldest date. |
 | `PATCH /api/bookmarks/:id` | Bearer token | Set `{ is_public }`. |
 | `DELETE /api/bookmarks/:id` | Bearer token | Remove an item. |
 | `GET /health` | none | Health check. |
