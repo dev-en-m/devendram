@@ -1,8 +1,6 @@
-export const metadata = {
-  title: 'Archive of Older Work by Devendra Mulewa, Software Engineer',
-  description: 'Archive of older projects, experiments, and shipped frontend work by Devendra Mulewa, a software engineer. See portfolio sites, landing pages, and small apps.',
-  alternates: { canonical: "/archive.html" },
-};
+import { pageMeta } from "../../lib/og";
+
+export const metadata = pageMeta("/archive.html", 'Archive of Older Work by Devendra Mulewa, Software Engineer', 'Archive of older projects, experiments, and shipped frontend work by Devendra Mulewa, a software engineer. See portfolio sites, landing pages, and small apps.');
 
 export default function Page() {
   return (
