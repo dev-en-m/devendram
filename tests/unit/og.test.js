@@ -14,7 +14,10 @@ test("pageMeta sets title, description, canonical, and matching open graph", () 
   const meta = pageMeta("/work.html", "T", "D");
   expect(meta.title).toBe("T");
   expect(meta.description).toBe("D");
-  expect(meta.alternates).toEqual({ canonical: "/work.html" });
+  expect(meta.alternates).toEqual({
+    canonical: "/work.html",
+    types: { "application/rss+xml": "/essays/feed.xml" },
+  });
   expect(meta.openGraph).toEqual({ ...baseOpenGraph, title: "T", description: "D", url: "/work.html" });
 });
 
