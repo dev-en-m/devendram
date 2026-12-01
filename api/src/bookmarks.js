@@ -31,14 +31,53 @@ export async function ensureSchema() {
     )`;
 }
 
-export async function addBookmark({ url, title = "", source = "chrome" }) {
+export function parseDate(value) {
+  if (value === undefined || value === null) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime()) || date.getTime() > Date.now() + 86400000) throw new Error("invalid date");
+  return date;
+}
+
+export async function addBookmark({ url, title = "", source = "chrome", createdAt }) {
   const [row] = await db()`
-    insert into bookmarks (url, title, source)
-    values (${normalizeUrl(url)}, ${title}, ${source})
+    insert into bookmarks (url, title, source, created_at)
+    values (${normalizeUrl(url)}, ${title}, ${source}, ${createdAt ?? new Date()})
     on conflict (url) do update
-      set title = coalesce(nullif(excluded.title, ''), bookmarks.title)
+      set title = coalesce(nullif(excluded.title, ''), bookmarks.title),
+          created_at = least(bookmarks.created_at, excluded.created_at)
     returning *`;
   return row;
+}
+
+export async function importBookmarks(items) {
+  const byUrl = new Map();
+  let skipped = 0;
+  for (const item of items) {
+    try {
+      const source = item.source ?? "chrome";
+      if (!SOURCES.includes(source)) throw new Error("invalid source");
+      const url = normalizeUrl(item.url);
+      const createdAt = parseDate(item.created_at) ?? new Date();
+      const previous = byUrl.get(url);
+      byUrl.set(url, {
+        url,
+        title: item.title || previous?.title || "",
+        source,
+        created_at: previous && previous.created_at < createdAt ? previous.created_at : createdAt,
+      });
+    } catch {
+      skipped += 1;
+    }
+  }
+  const rows = [...byUrl.values()];
+  if (rows.length > 0) {
+    await db()`
+      insert into bookmarks ${db()(rows, "url", "title", "source", "created_at")}
+      on conflict (url) do update
+        set title = coalesce(nullif(excluded.title, ''), bookmarks.title),
+            created_at = least(bookmarks.created_at, excluded.created_at)`;
+  }
+  return { saved: rows.length, skipped };
 }
 
 export function listBookmarks({ includePrivate }) {

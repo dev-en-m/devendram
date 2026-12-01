@@ -116,6 +116,42 @@ describe("/api/bookmarks/:id", () => {
   });
 });
 
+describe("dates on POST", () => {
+  test("saves the date from the caller and rejects a bad date", async () => {
+    const ok = await call("/api/bookmarks", {
+      method: "POST",
+      headers: auth,
+      body: { url: "https://a.com/old", created_at: "2020-05-05T00:00:00Z" },
+    });
+    expect((await ok.json()).created_at).toBe("2020-05-05T00:00:00.000Z");
+    const bad = await call("/api/bookmarks", { method: "POST", headers: auth, body: { url: "https://a.com/b", created_at: "nope" } });
+    expect(bad.status).toBe(400);
+  });
+});
+
+describe("POST /api/bookmarks/import", () => {
+  const post = (opts) => call("/api/bookmarks/import", { method: "POST", headers: auth, ...opts });
+  test("needs the token", async () => {
+    expect((await call("/api/bookmarks/import", { method: "POST", body: { items: [] } })).status).toBe(401);
+  });
+  test("saves a batch and reports the counts", async () => {
+    const res = await post({ body: { items: [{ url: "https://a.com/1" }, { url: "nope" }] } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ saved: 1, skipped: 1 });
+  });
+  test("rejects a body without items, or with too many", async () => {
+    expect((await post({ body: {} })).status).toBe(400);
+    expect((await post({ body: { items: "x" } })).status).toBe(400);
+    const many = Array.from({ length: 501 }, (_, i) => ({ url: `https://a.com/${i}` }));
+    expect((await post({ body: { items: many } })).status).toBe(400);
+    expect((await post({ raw: "{" })).status).toBe(400);
+  });
+  test("accepts 500 items with long titles", async () => {
+    const items = Array.from({ length: 500 }, (_, i) => ({ url: `https://a.com/${i}`, title: "t".repeat(300) }));
+    expect(await (await post({ body: { items } })).json()).toEqual({ saved: 500, skipped: 0 });
+  });
+});
+
 describe("server entry", () => {
   test("starts a server on the PORT env value", async () => {
     const { server: entry } = await import("../src/server.js");
