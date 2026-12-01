@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { db } from "./db.js";
 
 export const SOURCES = ["chrome", "x"];
@@ -29,6 +30,8 @@ export async function ensureSchema() {
       is_public boolean not null default false,
       created_at timestamptz not null default now()
     )`;
+  await db()`alter table bookmarks add column if not exists share_id text unique`;
+  await db()`alter table bookmarks add column if not exists share_expires_at timestamptz`;
 }
 
 export function parseDate(value) {
@@ -81,9 +84,17 @@ export async function importBookmarks(items) {
 }
 
 export function listBookmarks({ includePrivate }) {
+  if (includePrivate) {
+    return db()`
+      select id, url, title, source, is_public, created_at,
+        case when share_expires_at > now() then share_id end as share_id,
+        case when share_expires_at > now() then share_expires_at end as share_expires_at
+      from bookmarks
+      order by created_at desc, id desc`;
+  }
   return db()`
-    select * from bookmarks
-    where ${includePrivate} or is_public
+    select id, url, title, source, is_public, created_at from bookmarks
+    where is_public
     order by created_at desc, id desc`;
 }
 
@@ -95,4 +106,32 @@ export async function setPublic(id, isPublic) {
 export async function removeBookmark(id) {
   const rows = await db()`delete from bookmarks where id = ${id} returning id`;
   return rows.length > 0;
+}
+
+const SHARE_DAYS = 7;
+export const SHARE_ID = /^[A-Za-z0-9_-]{12}$/;
+
+export async function createShare(id, now = new Date()) {
+  const [row] = await db()`select share_id, share_expires_at from bookmarks where id = ${id}`;
+  if (!row) return null;
+  if (row.share_id && row.share_expires_at > now) return row;
+  const expires = new Date(now.getTime() + SHARE_DAYS * 86400000);
+  const [shared] = await db()`
+    update bookmarks set share_id = ${randomBytes(9).toString("base64url")}, share_expires_at = ${expires}
+    where id = ${id}
+    returning share_id, share_expires_at`;
+  return shared;
+}
+
+export async function stopShare(id) {
+  const rows = await db()`
+    update bookmarks set share_id = null, share_expires_at = null where id = ${id} returning id`;
+  return rows.length > 0;
+}
+
+export async function getShared(hash, now = new Date()) {
+  const [row] = await db()`
+    select url, title, source, created_at, share_expires_at from bookmarks
+    where share_id = ${hash} and share_expires_at > ${now}`;
+  return row ?? null;
 }
