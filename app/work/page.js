@@ -1,8 +1,6 @@
-export const metadata = {
-  title: 'Work - Devendra Mulewa',
-  description: 'Selected work by Devendra Mulewa, including developer tools, AI collaboration products, API tooling, QA and cross-platform engineering, and healthcare web applications.',
-  alternates: { canonical: "/work.html" },
-};
+import { pageMeta } from "../../lib/og";
+
+export const metadata = pageMeta("/work.html", 'Work by Devendra Mulewa, Software Engineer and Builder', 'Selected work by Devendra Mulewa, a software engineer. See developer tools, AI products, API tooling, QA and cross-platform apps, and a healthcare web app.');
 
 export default function Page() {
   return (

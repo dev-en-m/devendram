@@ -2,29 +2,22 @@ import { Figtree } from "next/font/google";
 import Link from "next/link";
 import Nav from "./components/Nav";
 import "./globals.css";
+import { baseOpenGraph, siteDescription, siteTitle } from "../lib/og";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"], display: "swap" });
 
 const site = "https://devendram.com";
-const description =
-  "Software engineer in India designing and building software systems, developer tools, and user experiences for businesses.";
 
 export const metadata = {
   metadataBase: new URL(site),
-  title: "Devendra Mulewa - Software Engineer",
-  description,
-  openGraph: {
-    type: "profile",
-    siteName: "Devendra Mulewa",
-    title: "Devendra Mulewa - Software Engineer",
-    description,
-    url: site,
-    images: ["/images/devm.png"],
-  },
-  twitter: { card: "summary_large_image" },
+  title: siteTitle,
+  description: siteDescription,
+  alternates: { types: { "application/rss+xml": "/essays/feed.xml" } },
+  openGraph: baseOpenGraph,
+  twitter: { card: "summary_large_image", images: ["/images/og.jpg"] },
 };
 
-const socials = [
+export const socials = [
   ["X", "https://x.com/Devendra5101"],
   ["LinkedIn", "https://linkedin.com/in/devendramulewa"],
   ["GitHub", "https://github.com/dev-en-m"],

@@ -1,10 +1,7 @@
 import Saved from "./Saved";
+import { pageMeta } from "../../lib/og";
 
-export const metadata = {
-  title: 'Gems - Devendra Mulewa',
-  description: 'Small, useful corners of the internet worth keeping close, curated by Devendra Mulewa.',
-  alternates: { canonical: "/gems.html" },
-};
+export const metadata = pageMeta("/gems.html", 'Gems: Saved Links by Devendra Mulewa, Software Engineer', 'Small, useful corners of the internet worth keeping close. Devendra Mulewa, a software engineer, saves the tools, pages, and posts he finds useful here.');
 
 export default function Page() {
   return (

@@ -1,3 +1,4 @@
 User-agent: *
 
 Sitemap: https://devendram.com/sitemap.xml
+Sitemap: https://devendram.com/essays/sitemap.xml

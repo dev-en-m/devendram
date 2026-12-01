@@ -12,7 +12,7 @@ const rows = [
 test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 async function withHeaders(page, violations) {
-  page.on("console", (m) => /Content Security Policy|Content-Security-Policy/.test(m.text()) && violations.push(m.text()));
+  page.on("console", (m) => /Content Security Policy|Content-Security-Policy|TrustedHTML|TrustedScript(?!URL)/.test(m.text()) && violations.push(m.text()));
   await page.route("http://api.test/**", (route) =>
     route.fulfill({
       status: 200,
@@ -27,12 +27,17 @@ async function withHeaders(page, violations) {
       headers: {
         ...response.headers(),
         "content-security-policy": policy(),
+        "content-security-policy-report-only": header("Content-Security-Policy-Report-Only"),
         "x-content-type-options": header("X-Content-Type-Options"),
         "referrer-policy": header("Referrer-Policy"),
       },
     });
   });
 }
+
+test("netlify.toml reports Trusted Types violations without blocking", () => {
+  expect(header("Content-Security-Policy-Report-Only")).toBe("require-trusted-types-for 'script'");
+});
 
 test("netlify.toml defines the security headers", () => {
   expect(policy()).toContain("default-src 'self'");

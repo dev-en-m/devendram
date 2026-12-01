@@ -1,8 +1,6 @@
-export const metadata = {
-  title: 'Things - Devendra Mulewa',
-  description: 'Things built and explored by Devendra Mulewa, including AI and RAG tools, workflow automation, deployment and observability projects, and open source work.',
-  alternates: { canonical: "/things.html" },
-};
+import { pageMeta } from "../../lib/og";
+
+export const metadata = pageMeta("/things.html", 'Things Built by Devendra Mulewa, Software Engineer', 'Things built and explored by Devendra Mulewa, a software engineer. See AI and RAG tools, workflow automation, deploy kits, and open source side projects.');
 
 export default function Page() {
   return (
