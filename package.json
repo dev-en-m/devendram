@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "prebuild": "node scripts/sitemap.js",
+    "build":"next build",
     "start": "python3 -m http.server 4173 -d out",
     "test:smoke": "playwright test --project=smoke",
     "test": "bun test"
