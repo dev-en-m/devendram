@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Gems Bookmarks</title>
+  <style>
+    body { max-width: 32rem; margin: 3rem auto; padding: 0 1rem; font: 16px/1.6 system-ui, sans-serif; }
+    label { display: block; margin-bottom: 1rem; }
+    input { display: block; width: 100%; padding: 6px 8px; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Gems Bookmarks</h1>
+  <form>
+    <label>API URL <input id="apiUrl" type="url" required /></label>
+    <label>Token <input id="token" type="password" autocomplete="off" required /></label>
+    <button type="submit">Save</button>
+    <p id="status" role="status"></p>
+  </form>
+  <script type="module" src="options-page.js"></script>
+</body>
+</html>
