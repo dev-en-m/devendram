@@ -35,7 +35,7 @@ function cors(req, res, next) {
   return req.method === "OPTIONS" ? res.sendStatus(204) : next();
 }
 
-export function createApp() {
+function createApp() {
   const app = express();
   app.use(cors);
   app.use(express.json({ limit: "1mb" }));
