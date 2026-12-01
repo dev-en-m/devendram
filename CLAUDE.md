@@ -22,6 +22,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Visitors see public items only. The owner logs in at `/login.html` with `API_TOKEN`. The token stays in `localStorage`.
 - The landing page shows a Today section: only gems saved on the current India day (public for visitors, plus private when logged in).
 - When logged in, the Gems page shows a filter (All, Chrome, X) by `source`. Visitors do not see it.
+- When logged in, each gem on the Gems page has Share (7 day link `/gems/<hash>`, copied to the clipboard), Copy link, and Stop sharing. The page for a link is made by the API and proxied by Netlify.
 - Playwright tests mock the API at `http://api.test`.
 
 ## Security headers

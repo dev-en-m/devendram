@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "../src/db.js";
 import {
   addBookmark,
+  createShare,
+  getShared,
+  stopShare,
   importBookmarks,
   parseDate,
   ensureSchema,
@@ -160,5 +163,81 @@ describe("importBookmarks", () => {
   });
   test("an empty list saves nothing", async () => {
     expect(await importBookmarks([])).toEqual({ saved: 0, skipped: 0 });
+  });
+});
+
+describe("sharing", () => {
+  const day = 86400000;
+
+  test("createShare makes a 12 character link that expires in 7 days", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    const now = new Date("2026-12-01T00:00:00Z");
+    const share = await createShare(row.id, now);
+    expect(share.share_id).toMatch(/^[A-Za-z0-9_-]{12}$/);
+    expect(share.share_expires_at).toEqual(new Date(now.getTime() + 7 * day));
+  });
+
+  test("createShare returns the same link while it is active, and a new link after it expires", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    const now = new Date("2026-12-01T00:00:00Z");
+    const first = await createShare(row.id, now);
+    const again = await createShare(row.id, new Date(now.getTime() + 3 * day));
+    expect(again).toEqual(first);
+    const later = await createShare(row.id, new Date(now.getTime() + 8 * day));
+    expect(later.share_id).not.toBe(first.share_id);
+    expect(later.share_expires_at).toEqual(new Date(now.getTime() + 15 * day));
+  });
+
+  test("createShare returns null for an unknown id", async () => {
+    expect(await createShare(9999)).toBeNull();
+  });
+
+  test("getShared finds an active link only", async () => {
+    const row = await addBookmark({ url: "https://example.com/a", title: "A" });
+    const now = new Date("2026-12-01T00:00:00Z");
+    const { share_id } = await createShare(row.id, now);
+    expect(await getShared(share_id, now)).toMatchObject({ url: "https://example.com/a", title: "A" });
+    expect(await getShared(share_id, new Date(now.getTime() + 8 * day))).toBeNull();
+    expect(await getShared("doesnotexist", now)).toBeNull();
+  });
+
+  test("getShared uses the current time by default", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    const { share_id } = await createShare(row.id);
+    expect(await getShared(share_id)).not.toBeNull();
+  });
+
+  test("a private item can be shared and stays private", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    const { share_id } = await createShare(row.id);
+    expect((await getShared(share_id)).url).toBe("https://example.com/a");
+    expect(await listBookmarks({ includePrivate: false })).toEqual([]);
+  });
+
+  test("stopShare ends the link and reports whether the item exists", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    const { share_id } = await createShare(row.id);
+    expect(await stopShare(row.id)).toBe(true);
+    expect(await getShared(share_id)).toBeNull();
+    expect(await stopShare(9999)).toBe(false);
+  });
+
+  test("the owner list shows an active link, the visitor list never shows share fields", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    await setPublic(row.id, true);
+    const { share_id } = await createShare(row.id);
+    const [owner] = await listBookmarks({ includePrivate: true });
+    expect(owner.share_id).toBe(share_id);
+    const [visitor] = await listBookmarks({ includePrivate: false });
+    expect("share_id" in visitor).toBe(false);
+    expect("share_expires_at" in visitor).toBe(false);
+  });
+
+  test("the owner list hides an expired link", async () => {
+    const row = await addBookmark({ url: "https://example.com/a" });
+    await createShare(row.id, new Date("2020-01-01T00:00:00Z"));
+    const [owner] = await listBookmarks({ includePrivate: true });
+    expect(owner.share_id).toBeNull();
+    expect(owner.share_expires_at).toBeNull();
   });
 });

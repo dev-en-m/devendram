@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { clearToken, getToken, listBookmarks, removeBookmark, setPublic, setToken } from "../../lib/api.js";
+import { clearToken, createShare, getToken, listBookmarks, removeBookmark, setPublic, setToken, stopShare } from "../../lib/api.js";
 
 let calls;
 let responses;
@@ -50,6 +50,27 @@ describe("changes", () => {
     expect(await removeBookmark("tok", 7)).toBe(false);
     expect(calls[0].init.method).toBe("DELETE");
     expect(calls[0].init.body).toBeUndefined();
+  });
+});
+
+describe("share calls", () => {
+  test("createShare posts and returns the link data", async () => {
+    responses.push({ ok: true, status: 200, json: async () => ({ share_id: "abc123abc123", share_expires_at: "2026-12-08T00:00:00Z" }) });
+    expect(await createShare("tok", 7)).toEqual({ share_id: "abc123abc123", share_expires_at: "2026-12-08T00:00:00Z" });
+    expect(calls[0].url).toBe("https://api.devendram.com/api/bookmarks/7/share");
+    expect(calls[0].init.method).toBe("POST");
+    expect(calls[0].init.headers.authorization).toBe("Bearer tok");
+  });
+  test("createShare throws when the server refuses", async () => {
+    responses.push({ ok: false, status: 404 });
+    await expect(createShare("tok", 7)).rejects.toThrow("failed");
+  });
+  test("stopShare sends a DELETE and reports the result", async () => {
+    expect(await stopShare("tok", 7)).toBe(true);
+    expect(calls[0].url).toBe("https://api.devendram.com/api/bookmarks/7/share");
+    expect(calls[0].init.method).toBe("DELETE");
+    responses.push({ ok: false, status: 404 });
+    expect(await stopShare("tok", 8)).toBe(false);
   });
 });
 

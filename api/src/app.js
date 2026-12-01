@@ -1,15 +1,20 @@
 import express from "express";
 import {
   addBookmark,
+  createShare,
   ensureSchema,
+  getShared,
   importBookmarks,
   parseDate,
   listBookmarks,
   removeBookmark,
   setPublic,
+  SHARE_ID,
   SOURCES,
+  stopShare,
 } from "./bookmarks.js";
 import { isOwner } from "./auth.js";
+import { renderNotFound, renderSharePage } from "./share-page.js";
 
 const error = (res, status, message) => res.status(status).json({ error: message });
 
@@ -67,6 +72,26 @@ export function createApp() {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id)) return error(res, 400, "invalid request");
     (await removeBookmark(id)) ? res.sendStatus(204) : error(res, 404, "not found");
+  });
+
+  app.post("/api/bookmarks/:id/share", requireOwner, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id)) return error(res, 400, "invalid request");
+    const share = await createShare(id);
+    share ? res.json(share) : error(res, 404, "not found");
+  });
+
+  app.delete("/api/bookmarks/:id/share", requireOwner, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id)) return error(res, 400, "invalid request");
+    (await stopShare(id)) ? res.sendStatus(204) : error(res, 404, "not found");
+  });
+
+  app.get("/share/:hash", async (req, res) => {
+    res.set({ "x-robots-tag": "noindex, nofollow", "cache-control": "no-store", "referrer-policy": "no-referrer" });
+    const row = SHARE_ID.test(req.params.hash) ? await getShared(req.params.hash) : null;
+    if (!row) return res.status(404).type("html").send(renderNotFound());
+    res.type("html").send(renderSharePage(row, req.params.hash));
   });
 
   app.use((_err, _req, res, _next) => error(res, 400, "invalid request"));
