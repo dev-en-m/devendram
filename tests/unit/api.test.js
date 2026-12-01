@@ -3,6 +3,8 @@ import {
   clearToken,
   createShare,
   deleteEssay,
+  endSession,
+  ensureSession,
   getEssay,
   getToken,
   listBookmarks,
@@ -12,6 +14,7 @@ import {
   saveEssay,
   setPublic,
   setToken,
+  startSession,
   stopShare,
   unpublishEssay,
 } from "../../lib/api.js";
@@ -30,6 +33,8 @@ beforeEach(() => {
 
 afterEach(() => {
   delete globalThis.localStorage;
+  delete globalThis.sessionStorage;
+  delete globalThis.window;
   delete process.env.NEXT_PUBLIC_API_URL;
 });
 
@@ -140,6 +145,82 @@ describe("essay calls", () => {
   test("a 400 on publish means the essay has no text", async () => {
     responses.push(fail(400));
     await expect(publishEssay("tok", 5)).rejects.toThrow("empty");
+  });
+});
+
+describe("owner session", () => {
+  const memory = () => {
+    const store = {};
+    return { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] };
+  };
+
+  test("startSession posts with the token and cookies", async () => {
+    expect(await startSession("tok")).toBe(true);
+    expect(calls[0].url).toBe("https://api.devendram.com/api/session");
+    expect(calls[0].init.method).toBe("POST");
+    expect(calls[0].init.credentials).toBe("include");
+    expect(calls[0].init.headers.authorization).toBe("Bearer tok");
+  });
+
+  test("startSession reports a refusal or a network failure as false", async () => {
+    responses.push({ ok: false, status: 401 });
+    expect(await startSession("bad")).toBe(false);
+    globalThis.fetch = async () => {
+      throw new TypeError("offline");
+    };
+    expect(await startSession("tok")).toBe(false);
+  });
+
+  test("endSession sends a DELETE with cookies, clears the flag, and ignores a failure", async () => {
+    globalThis.sessionStorage = memory();
+    sessionStorage.setItem("gems_session", "1");
+    await endSession();
+    expect(calls[0].init.method).toBe("DELETE");
+    expect(calls[0].init.credentials).toBe("include");
+    expect(sessionStorage.getItem("gems_session")).toBeNull();
+    globalThis.fetch = async () => {
+      throw new TypeError("offline");
+    };
+    await expect(endSession()).resolves.toBeUndefined();
+  });
+
+  test("ensureSession starts once per browser session", async () => {
+    globalThis.sessionStorage = memory();
+    await ensureSession("tok");
+    await ensureSession("tok");
+    expect(calls).toHaveLength(1);
+    expect(sessionStorage.getItem("gems_session")).toBe("1");
+  });
+
+  test("ensureSession with force starts again", async () => {
+    globalThis.sessionStorage = memory();
+    await ensureSession("tok");
+    await ensureSession("tok", { force: true });
+    expect(calls).toHaveLength(2);
+  });
+
+  test("ensureSession does not set the flag when the start fails", async () => {
+    globalThis.sessionStorage = memory();
+    responses.push({ ok: false, status: 401 });
+    await ensureSession("tok");
+    expect(sessionStorage.getItem("gems_session")).toBeNull();
+  });
+
+  test("ensureSession works without session storage", async () => {
+    await ensureSession("tok");
+    await ensureSession("tok");
+    expect(calls).toHaveLength(2);
+  });
+});
+
+describe("auth change event", () => {
+  test("setToken and clearToken tell the page", () => {
+    const events = [];
+    globalThis.window = { dispatchEvent: (e) => events.push(e.type) };
+    globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    setToken("abc");
+    clearToken();
+    expect(events).toEqual(["gems-auth", "gems-auth"]);
   });
 });
 

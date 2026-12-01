@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { listBookmarks, setToken } from "../../lib/api.js";
+import { ensureSession, listBookmarks, setToken } from "../../lib/api.js";
 import { safeNext } from "../../lib/next.js";
 
 export default function Login() {
@@ -13,6 +13,7 @@ export default function Login() {
     try {
       await listBookmarks(token);
       setToken(token);
+      await ensureSession(token, { force: true });
       window.location.assign(safeNext(window.location.search));
     } catch {
       setFailed(true);

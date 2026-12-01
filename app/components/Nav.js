@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ensureSession, getToken } from "../../lib/api.js";
 
 const links = [
   { href: "/work.html", label: "Work", path: "/work" },
@@ -9,12 +11,27 @@ const links = [
   { href: "/things.html", label: "Things", path: "/things" },
 ];
 
+const ownerLinks = [{ href: "/write.html", label: "Write", path: "/write" }];
+
 export default function Nav() {
   const pathname = usePathname().replace(/\.html$/, "");
+  const [owner, setOwner] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const token = getToken();
+      setOwner(Boolean(token));
+      if (token) ensureSession(token);
+    };
+    sync();
+    window.addEventListener("gems-auth", sync);
+    return () => window.removeEventListener("gems-auth", sync);
+  }, []);
+
   return (
     <nav aria-label="Main navigation">
       <ul>
-        {links.map(({ href, label, path }) => (
+        {(owner ? [...links, ...ownerLinks] : links).map(({ href, label, path }) => (
           <li key={href}>
             <Link href={href} aria-current={pathname === path ? "page" : undefined}>
               {label}
