@@ -152,6 +152,81 @@ describe("POST /api/bookmarks/import", () => {
   });
 });
 
+describe("sharing", () => {
+  const share = (id, method = "POST", headers = auth) => call(`/api/bookmarks/${id}/share`, { method, headers });
+
+  test("share and stop need the token", async () => {
+    expect((await share(1, "POST", {})).status).toBe(401);
+    expect((await share(1, "DELETE", {})).status).toBe(401);
+  });
+
+  test("share returns a link, the same link again, and 404 or 400 for bad ids", async () => {
+    const row = await save({ url: "https://a.com/x", title: "X" });
+    const first = await (await share(row.id)).json();
+    expect(first.share_id).toMatch(/^[A-Za-z0-9_-]{12}$/);
+    expect((await (await share(row.id)).json()).share_id).toBe(first.share_id);
+    expect((await share(9999)).status).toBe(404);
+    expect((await share("abc")).status).toBe(400);
+  });
+
+  test("stop removes the link, can repeat, and answers 404 for an unknown gem", async () => {
+    const row = await save({ url: "https://a.com/x" });
+    const { share_id } = await (await share(row.id)).json();
+    expect((await share(row.id, "DELETE")).status).toBe(204);
+    expect((await call(`/share/${share_id}`)).status).toBe(404);
+    expect((await share(row.id, "DELETE")).status).toBe(204);
+    expect((await share(9999, "DELETE")).status).toBe(404);
+    expect((await share("abc", "DELETE")).status).toBe(400);
+  });
+
+  test("the share page shows the gem with safe headers and preview tags", async () => {
+    const row = await save({ url: "https://a.com/page?x=1&y=2", title: "Hello & welcome" });
+    const { share_id } = await (await share(row.id)).json();
+    const res = await call(`/share/${share_id}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    const html = await res.text();
+    expect(html).toContain("<title>Hello &amp; welcome - Devendra Mulewa</title>");
+    expect(html).toContain('<meta property="og:title" content="Hello &amp; welcome">');
+    expect(html).toContain(`https://devendram.com/gems/${share_id}`);
+    expect(html).toContain('href="https://a.com/page?x=1&amp;y=2"');
+    expect(html).toMatch(/Saved on [A-Z][a-z]+ \d{1,2}, \d{4}/);
+    expect(html).toMatch(/This link expires on [A-Z][a-z]+ \d{1,2}, \d{4}/);
+  });
+
+  test("the share page escapes a hostile title and url", async () => {
+    const title = `<script>alert(1)</script>"'<img src=x onerror=alert(2)>`;
+    const row = await save({ url: 'https://a.com/"onmouseover="alert(3)', title });
+    const { share_id } = await (await share(row.id)).json();
+    const html = await (await call(`/share/${share_id}`)).text();
+    expect(html).not.toContain("<script>alert(1)");
+    expect(html).not.toContain("<img src=x");
+    expect(html).not.toContain('"onmouseover="alert(3)');
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
+  test("an empty title falls back to the url", async () => {
+    const row = await save({ url: "https://a.com/notitle" });
+    const { share_id } = await (await share(row.id)).json();
+    expect(await (await call(`/share/${share_id}`)).text()).toContain("<h1>https://a.com/notitle</h1>");
+  });
+
+  test("an unknown, malformed, or expired link answers 404 with noindex", async () => {
+    const row = await save({ url: "https://a.com/x" });
+    const { share_id } = await (await share(row.id)).json();
+    await db()`update bookmarks set share_expires_at = now() - interval '1 second' where id = ${row.id}`;
+    for (const hash of [share_id, "AAAAAAAAAAAA", "short", "has space!!!!"]) {
+      const res = await call(`/share/${encodeURIComponent(hash)}`);
+      expect(res.status).toBe(404);
+      expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+      expect(await res.text()).toContain("This link is not available.");
+    }
+  });
+});
+
 describe("server entry", () => {
   test("starts a server on the PORT env value", async () => {
     const { server: entry } = await import("../src/server.js");

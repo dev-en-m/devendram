@@ -23,7 +23,10 @@ This follows https://github.com/dev-en-m/deployment-kit. The website `devendram.
    DATABASE_URL=postgres://gems:change-me@postgres:5432/gems
    API_TOKEN=<output of: openssl rand -hex 32>
    CORS_ORIGINS=https://devendram.com
+   SITE_URL=https://devendram.com
    ```
+
+   `SITE_URL` is optional. The share page uses it in its preview tags.
 
 4. Create a DNS A record for `api.devendram.com` that points to the server. Then, as the `ubuntu` user, run `sudo add-site api.devendram.com 3010 you@email.com`.
 5. Add the repo secrets `SERVER_HOST` and `SERVER_SSH_KEY`.
@@ -41,4 +44,7 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `POST /api/bookmarks/import` | Bearer token | Save up to 500 items in `{ items: [...] }`. Answers `{ saved, skipped }`. A link that exists keeps its oldest date. |
 | `PATCH /api/bookmarks/:id` | Bearer token | Set `{ is_public }`. |
 | `DELETE /api/bookmarks/:id` | Bearer token | Remove an item. |
+| `POST /api/bookmarks/:id/share` | Bearer token | Make a share link: `{ share_id, share_expires_at }`. The link lasts 7 days. An active link is returned again. |
+| `DELETE /api/bookmarks/:id/share` | Bearer token | Stop sharing. |
+| `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Netlify sends `devendram.com/gems/:hash` here. |
 | `GET /health` | none | Health check. |
