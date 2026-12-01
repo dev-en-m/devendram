@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   clearToken,
   createShare,
+  endSession,
   getToken,
   listBookmarks,
   removeBookmark,
@@ -134,6 +135,7 @@ export default function Saved({ today = false }) {
             type="button"
             onClick={() => {
               clearToken();
+              endSession();
               setTokenState(null);
               load(null);
             }}

@@ -26,7 +26,7 @@ This follows https://github.com/dev-en-m/deployment-kit. The website `devendram.
    SITE_URL=https://devendram.com
    ```
 
-   `SITE_URL` is optional. The share page uses it in its preview tags.
+   `SITE_URL` is optional. The share page uses it in its preview tags. In production the owner cookie gets the domain of `SITE_URL` (`.devendram.com`). Set `COOKIE_DOMAIN` to change it.
 
 4. Create a DNS A record for `api.devendram.com` that points to the server. Then, as the `ubuntu` user, run `sudo add-site api.devendram.com 3010 you@email.com`.
 5. Add the repo secrets `SERVER_HOST` and `SERVER_SSH_KEY`.
@@ -54,7 +54,9 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `DELETE /api/essays/:id` | Bearer token | Delete an essay. |
 | `POST /api/essays/:id/publish` | Bearer token | Publish. The essay needs text. The first publish sets the date. |
 | `DELETE /api/essays/:id/publish` | Bearer token | Unpublish. The essay becomes a draft and loses its date. |
-| `GET /essays` | none | HTML list of published essays, newest first, with month and year. |
-| `GET /essays/:slug` | none | HTML page for one published essay. Plain text, links are made clickable. |
+| `POST /api/session` | Bearer token | Set the `gems_owner` cookie (HttpOnly, 30 days, shared by `devendram.com` and `api.devendram.com`). The value is a keyed hash, not the token. With this cookie the pages `/essays` and `/essays/:slug` also show drafts. The cookie opens no JSON endpoint. |
+| `DELETE /api/session` | none | Clear the cookie. |
+| `GET /essays` | none | HTML list of published essays, newest first, with month and year. With the owner cookie it also lists drafts, marked Draft. |
+| `GET /essays/:slug` | none | HTML page for one published essay. Plain text, links are made clickable. With the owner cookie a draft opens too, with `noindex`. |
 | `GET /essays/feed.xml` | none | RSS feed of the 50 newest essays. |
 | `GET /health` | none | Health check. |
