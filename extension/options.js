@@ -1,7 +1,7 @@
 import { defaults } from "./lib.js";
 import { chromeItems, importItems } from "./import.js";
 
-export async function initOptions({ doc, storage, bookmarks, fetch }) {
+export async function initOptions({ doc, storage, bookmarks, tabs, fetch }) {
   const apiUrl = doc.getElementById("apiUrl");
   const token = doc.getElementById("token");
   const status = doc.getElementById("status");
@@ -25,5 +25,11 @@ export async function initOptions({ doc, storage, bookmarks, fetch }) {
     } catch (error) {
       importStatus.textContent = `Import failed: ${error.message}`;
     }
+  });
+
+  doc.getElementById("importX").addEventListener("click", async () => {
+    await storage.set({ importX: Date.now() });
+    await tabs.create({ url: "https://x.com/i/bookmarks" });
+    importStatus.textContent = "X opened. Keep that tab open until it shows Done.";
   });
 }

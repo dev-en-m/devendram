@@ -1,3 +1,5 @@
+import { importItems } from "./import.js";
+
 export function statusUrl(hrefs) {
   const href = hrefs.find((value) => /^\/[^/]+\/status\/\d+/.test(value));
   return href ? `https://x.com${href.match(/^\/[^/]+\/status\/\d+/)[0]}` : null;
@@ -46,7 +48,14 @@ export function createExtension(chrome, fetch) {
   chrome.bookmarks.onCreated.addListener((_id, node) => {
     if (node.url) return saver.save({ url: node.url, title: node.title, source: "chrome" });
   });
-  chrome.runtime.onMessage.addListener((message) => {
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message.type === "x-import") {
+      importItems({ items: message.items, fetch, getConfig: () => chrome.storage.local.get(defaults) }).then(
+        sendResponse,
+        (error) => sendResponse({ error: error.message })
+      );
+      return true;
+    }
     if (message.type !== "x-bookmark") return;
     const url = statusUrl(message.hrefs);
     if (url) return saver.save({ url, title: message.text, source: "x" });

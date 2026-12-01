@@ -9,6 +9,8 @@ const read = (name) => readFileSync(join(root, name), "utf8");
 afterEach(() => {
   delete globalThis.chrome;
   delete globalThis.document;
+  delete globalThis.window;
+  delete globalThis.location;
 });
 
 function fakeListeners() {
@@ -31,18 +33,44 @@ test("background.js registers every listener", async () => {
   expect(created).toEqual([["flush", { periodInMinutes: 15 }]]);
 });
 
-test("x-loader.js listens for clicks and forwards a bookmark to the background", async () => {
+test("x-loader.js listens for clicks, forwards a bookmark, and starts a fresh import on the bookmarks page", async () => {
   const listeners = [];
   const sent = [];
-  globalThis.document = { addEventListener: (...args) => listeners.push(args) };
+  const articles = [
+    {
+      querySelector: (sel) => (sel.includes("removeBookmark") ? {} : null),
+      querySelectorAll: () => [{ getAttribute: () => "/u/status/9" }],
+    },
+  ];
+  globalThis.document = {
+    addEventListener: (...args) => listeners.push(args),
+    querySelectorAll: () => articles,
+    createElement: () => ({ style: {} }),
+    body: { append: () => {} },
+  };
+  globalThis.window = { innerHeight: 800, scrollBy: () => {} };
+  globalThis.location = { pathname: "/i/bookmarks" };
+  const removed = [];
   globalThis.chrome = {
     runtime: {
       getURL: (file) => pathToFileURL(join(root, file)).href,
-      sendMessage: (message) => sent.push(message),
+      sendMessage: (message, callback) => {
+        sent.push(message);
+        callback?.({ saved: 0, skipped: 0 });
+      },
     },
+    storage: { local: { get: async () => ({ importX: Date.now() }), remove: async (key) => removed.push(key) } },
   };
-  await import("../x-loader.js");
-  await Bun.sleep(20);
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn) => realSetTimeout(fn, 0);
+  try {
+    await import("../x-loader.js");
+    await Bun.sleep(150);
+  } finally {
+    globalThis.setTimeout = realSetTimeout;
+  }
+  expect(removed).toEqual(["importX"]);
+  expect(sent.find((m) => m.type === "x-import").items).toEqual([{ url: "https://x.com/u/status/9", title: "", source: "x" }]);
   expect(listeners).toHaveLength(1);
   const [type, handler, capture] = listeners[0];
   expect([type, capture]).toEqual(["click", true]);
@@ -51,11 +79,11 @@ test("x-loader.js listens for clicks and forwards a bookmark to the background",
     querySelector: () => ({ textContent: "hello" }),
   };
   handler({ target: { closest: () => ({ closest: () => article }) } });
-  expect(sent).toEqual([{ type: "x-bookmark", hrefs: ["/u/status/5"], text: "hello" }]);
+  expect(sent.at(-1)).toEqual({ type: "x-bookmark", hrefs: ["/u/status/5"], text: "hello" });
 });
 
 test("options-page.js fills the form from storage", async () => {
-  const fields = { apiUrl: { value: "" }, token: { value: "" }, status: {}, importStatus: {}, importChrome: { addEventListener: () => {} } };
+  const fields = { apiUrl: { value: "" }, token: { value: "" }, status: {}, importStatus: {}, importChrome: { addEventListener: () => {} }, importX: { addEventListener: () => {} } };
   globalThis.document = {
     getElementById: (id) => fields[id],
     querySelector: () => ({ addEventListener: () => {} }),
@@ -72,7 +100,7 @@ test("options-page.js fills the form from storage", async () => {
 
 test("options.html has the fields the script needs and loads the page script", () => {
   const html = read("options.html");
-  for (const id of ["apiUrl", "token", "status", "importChrome", "importStatus"]) expect(html).toContain(`id="${id}"`);
+  for (const id of ["apiUrl", "token", "status", "importChrome", "importX", "importStatus"]) expect(html).toContain(`id="${id}"`);
   expect(html).toContain("<form>");
   expect(html).toContain('src="options-page.js"');
 });

@@ -110,7 +110,9 @@ describe("createExtension", () => {
     const sent = [];
     const urls = [];
     const fake = fakeChrome({ local });
-    const fetch = async (url, init) => (urls.push(url), sent.push(JSON.parse(init.body)), { ok: true });
+    const fetch = async (url, init) => (
+      urls.push(url), sent.push(JSON.parse(init.body)), { ok: true, status: 200, json: async () => ({ saved: 1, skipped: 0 }) }
+    );
     createExtension(fake.chrome, fetch);
     return { ...fake, sent, urls };
   }
@@ -128,6 +130,28 @@ describe("createExtension", () => {
     await listeners.message({ type: "x-bookmark", hrefs: ["/home"] });
     await listeners.message({ type: "other" });
     expect(sent).toEqual([{ url: "https://x.com/u/status/9", title: "hello", source: "x" }]);
+  });
+
+  test("imports a batch of X bookmarks and answers the totals", async () => {
+    const { listeners, sent } = build();
+    const replies = [];
+    const keep = await listeners.message(
+      { type: "x-import", items: [{ url: "https://x.com/u/status/1", title: "", source: "x" }] },
+      {},
+      (reply) => replies.push(reply)
+    );
+    await Bun.sleep(10);
+    expect(keep).toBe(true);
+    expect(sent[0].items).toHaveLength(1);
+    expect(replies).toEqual([{ saved: 1, skipped: 0 }]);
+  });
+
+  test("answers an error when the X import fails", async () => {
+    const { listeners } = build({ apiUrl: "https://site.test" });
+    const replies = [];
+    await listeners.message({ type: "x-import", items: [{ url: "https://x.com/u/status/1" }] }, {}, (r) => replies.push(r));
+    await Bun.sleep(10);
+    expect(replies).toEqual([{ error: "Set the token first" }]);
   });
 
   test("uses the default api url and flushes on startup, install, and alarm", async () => {
@@ -181,6 +205,7 @@ describe("initOptions", () => {
     );
     const handlers = {};
     nodes.importChrome = { addEventListener: (_, fn) => (handlers.importChrome = fn) };
+    nodes.importX = { addEventListener: (_, fn) => (handlers.importX = fn) };
     const doc = {
       getElementById: (id) => nodes[id],
       querySelector: () => ({ addEventListener: (_, fn) => (handlers.submit = fn) }),
@@ -196,7 +221,9 @@ describe("initOptions", () => {
       return reply.status ? { ok: false, status: reply.status } : { ok: true, json: async () => reply };
     };
     const bookmarks = { getTree: async () => tree };
-    return { doc, storage, fetch, bookmarks, nodes, handlers, local, bodies };
+    const opened = [];
+    const tabs = { create: async (info) => opened.push(info.url) };
+    return { doc, storage, fetch, bookmarks, tabs, nodes, handlers, local, bodies, opened };
   }
 
   test("fills the form and saves the values", async () => {
@@ -218,6 +245,15 @@ describe("initOptions", () => {
     await t.handlers.importChrome();
     expect(t.bodies[0].items).toEqual([{ url: "https://a.com", title: "A", source: "chrome", created_at: 5 }]);
     expect(t.nodes.importStatus.textContent).toBe("Imported 1, skipped 1");
+  });
+
+  test("the X import button sets a fresh flag and opens the bookmarks page", async () => {
+    const t = build();
+    await initOptions(t);
+    await t.handlers.importX();
+    expect(typeof t.local.importX).toBe("number");
+    expect(t.opened).toEqual(["https://x.com/i/bookmarks"]);
+    expect(t.nodes.importStatus.textContent).toBe("X opened. Keep that tab open until it shows Done.");
   });
 
   test("shows the error when the import fails", async () => {
