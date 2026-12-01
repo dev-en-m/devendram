@@ -88,7 +88,14 @@ export function createApp() {
   });
 
   app.get("/share/:hash", async (req, res) => {
-    res.set({ "x-robots-tag": "noindex, nofollow", "cache-control": "no-store", "referrer-policy": "no-referrer" });
+    res.set({
+      "x-robots-tag": "noindex, nofollow",
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff",
+      "content-security-policy":
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    });
     const row = SHARE_ID.test(req.params.hash) ? await getShared(req.params.hash) : null;
     if (!row) return res.status(404).type("html").send(renderNotFound());
     res.type("html").send(renderSharePage(row, req.params.hash));
