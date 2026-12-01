@@ -20,6 +20,11 @@
   to = "https://api.devendram.com/essays/:splat"
   status = 200
 
+[[redirects]]
+  from = "/cookie-echo"
+  to = "https://httpbin.org/cookies"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
