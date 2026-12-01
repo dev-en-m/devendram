@@ -1,11 +1,6 @@
-import { openGraphFor } from "../../lib/og";
+import { pageMeta } from "../../lib/og";
 
-export const metadata = {
-  title: 'Things Built by Devendra Mulewa, Software Engineer',
-  description: 'Things built and explored by Devendra Mulewa, a software engineer. See AI and RAG tools, workflow automation, deploy kits, and open source side projects.',
-  alternates: { canonical: "/things.html" },
-  openGraph: openGraphFor("/things.html"),
-};
+export const metadata = pageMeta("/things.html", 'Things Built by Devendra Mulewa, Software Engineer', 'Things built and explored by Devendra Mulewa, a software engineer. See AI and RAG tools, workflow automation, deploy kits, and open source side projects.');
 
 export default function Page() {
   return (

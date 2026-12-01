@@ -2,18 +2,16 @@ import { Figtree } from "next/font/google";
 import Link from "next/link";
 import Nav from "./components/Nav";
 import "./globals.css";
-import { baseOpenGraph } from "../lib/og";
+import { baseOpenGraph, siteDescription, siteTitle } from "../lib/og";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"], display: "swap" });
 
 const site = "https://devendram.com";
-const description =
-  "Devendra Mulewa is a software engineer in India. He builds software systems, developer tools, and AI products. Read his work, projects, and saved links.";
 
 export const metadata = {
   metadataBase: new URL(site),
-  title: "Devendra Mulewa | Software Engineer in India, Builder",
-  description,
+  title: siteTitle,
+  description: siteDescription,
   alternates: { types: { "application/rss+xml": "/essays/feed.xml" } },
   openGraph: baseOpenGraph,
   twitter: { card: "summary_large_image", images: ["/images/og.jpg"] },
