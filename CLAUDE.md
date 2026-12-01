@@ -22,6 +22,11 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Visitors see public items only. The owner logs in at `/login.html` with `API_TOKEN`. The token stays in `localStorage`.
 - Playwright tests mock the API at `http://api.test`.
 
+## Security headers
+
+- `netlify.toml` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
+- `tests/csp.spec.js` applies the same policy in Playwright and checks for violations.
+
 ## Git workflow
 
 - Never push directly to `main`. All work targets the `develop` branch.
