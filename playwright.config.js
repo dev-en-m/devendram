@@ -9,5 +9,6 @@ module.exports = defineConfig({
     url: "http://localhost:4173",
     reuseExistingServer: false,
     timeout: 240000,
+    env: { NEXT_PUBLIC_API_URL: "http://api.test" },
   },
 });
