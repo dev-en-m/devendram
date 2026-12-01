@@ -1,3 +1,5 @@
+import Saved from "./gems/Saved";
+
 export const metadata = { alternates: { canonical: "/" } };
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -21,6 +23,7 @@ export default function Home() {
         online on <a href="https://x.com/Devendra5101" {...external}>X</a> or{" "}
         <a href="https://linkedin.com/in/devendramulewa" {...external}>LinkedIn</a>.
       </p>
+      <Saved today />
     </>
   );
 }
