@@ -64,3 +64,17 @@ ${items}
 </rss>
 `;
 }
+
+export function renderSitemap(rows) {
+  const urls = rows
+    .map(
+      (row) =>
+        `<url><loc>${esc(`${site()}/essays/${row.slug}`)}</loc><lastmod>${(row.updated_at ?? row.created_at).toISOString()}</lastmod></url>`
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}

@@ -419,6 +419,39 @@ describe("public essay pages", () => {
     expect(xml).not.toContain("Draft");
   });
 
+  test("the sitemap lists published essays only, with lastmod", async () => {
+    const one = await publish({ title: "Map one", body: "x" });
+    await publish({ title: "Map <two>", body: "x" });
+    await call("/api/essays", { method: "POST", headers: auth, body: { title: "Secret draft", body: "x" } });
+    const res = await call("/essays/sitemap.xml");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/xml");
+    const xml = await res.text();
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(xml).toContain("<loc>https://devendram.com/essays/map-one</loc>");
+    expect(xml).toContain("<loc>https://devendram.com/essays/map-two</loc>");
+    expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}T[\d:.]+Z<\/lastmod>/);
+    expect(xml).not.toContain("secret-draft");
+    expect(xml).not.toContain("sitemap.xml</loc>");
+    expect(one.slug).toBe("map-one");
+  });
+
+  test("an unpublished essay leaves the sitemap, and the owner cookie does not add drafts", async () => {
+    const essay = await publish({ title: "Gone soon", body: "x" });
+    await call(`/api/essays/${essay.id}/publish`, { method: "DELETE", headers: auth });
+    const cookie = (await call("/api/session", { method: "POST", headers: auth })).headers.get("set-cookie").split(";")[0];
+    const xml = await (await call("/essays/sitemap.xml", { headers: { cookie } })).text();
+    expect(xml).not.toContain("gone-soon");
+    expect(xml).not.toContain("<url>");
+  });
+
+  test("sitemap.xml is not treated as an essay slug", async () => {
+    await call("/api/essays", { method: "POST", headers: auth, body: { title: "x", body: "y", slug: "sitemap" } });
+    const res = await call("/essays/sitemap.xml");
+    expect(res.headers.get("content-type")).toContain("application/xml");
+  });
+
   test("an empty feed is still valid", async () => {
     const xml = await (await call("/essays/feed.xml")).text();
     expect(xml).toContain("<channel>");

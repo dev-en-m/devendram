@@ -71,7 +71,7 @@ export async function getEssay(id) {
 
 export function listPublished() {
   return db()`
-    select id, slug, title, body, published_at from essays
+    select id, slug, title, body, published_at, created_at, updated_at from essays
     where published_at is not null
     order by published_at desc, id desc`;
 }

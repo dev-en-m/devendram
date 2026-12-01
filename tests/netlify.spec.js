@@ -46,3 +46,9 @@ test("llms.txt and the sitemap list the essays page", () => {
 test("the header menu has no Essays link", () => {
   expect(readFileSync("app/components/Nav.js", "utf8")).not.toMatch(/essays/i);
 });
+
+test("robots.txt lists the site sitemap and the essays sitemap", () => {
+  const robots = readFileSync("public/robots.txt", "utf8");
+  expect(robots).toContain("Sitemap: https://devendram.com/sitemap.xml");
+  expect(robots).toContain("Sitemap: https://devendram.com/essays/sitemap.xml");
+});

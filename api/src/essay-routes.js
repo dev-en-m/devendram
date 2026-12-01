@@ -11,7 +11,7 @@ import {
   unpublishEssay,
   updateEssay,
 } from "./essays.js";
-import { renderEssayIndex, renderEssayPage, renderFeed } from "./essay-pages.js";
+import { renderEssayIndex, renderEssayPage, renderFeed, renderSitemap } from "./essay-pages.js";
 import { hasSession } from "./session.js";
 import { renderNotFound } from "./share-page.js";
 
@@ -106,6 +106,10 @@ export function essayRoutes(app, requireOwner, error) {
 
   app.get("/essays/feed.xml", async (_req, res) => {
     res.set({ ...PAGE_HEADERS, "content-type": "application/rss+xml; charset=utf-8" }).send(renderFeed(await listPublished()));
+  });
+
+  app.get("/essays/sitemap.xml", async (_req, res) => {
+    res.set({ ...PAGE_HEADERS, "content-type": "application/xml; charset=utf-8" }).send(renderSitemap(await listPublished()));
   });
 
   app.get("/essays/:slug", async (req, res) => {
