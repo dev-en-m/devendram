@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Archive - Devendra Mulewa',
-  description: 'Archive of older projects, experiments, and shipped frontend work by Devendra Mulewa.',
+  title: 'Archive of Older Work by Devendra Mulewa, Software Engineer',
+  description: 'Archive of older projects, experiments, and shipped frontend work by Devendra Mulewa, a software engineer. See portfolio sites, landing pages, and small apps.',
   alternates: { canonical: "/archive.html" },
 };
 

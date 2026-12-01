@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Things - Devendra Mulewa',
-  description: 'Things built and explored by Devendra Mulewa, including AI and RAG tools, workflow automation, deployment and observability projects, and open source work.',
+  title: 'Things Built by Devendra Mulewa, Software Engineer',
+  description: 'Things built and explored by Devendra Mulewa, a software engineer. See AI and RAG tools, workflow automation, deploy kits, and open source side projects.',
   alternates: { canonical: "/things.html" },
 };
 

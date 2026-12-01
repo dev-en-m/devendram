@@ -7,12 +7,13 @@ const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"], display: "
 
 const site = "https://devendram.com";
 const description =
-  "Software engineer in India designing and building software systems, developer tools, and user experiences for businesses.";
+  "Devendra Mulewa is a software engineer in India. He builds software systems, developer tools, and AI products. Read his work, projects, and saved links.";
 
 export const metadata = {
   metadataBase: new URL(site),
-  title: "Devendra Mulewa - Software Engineer",
+  title: "Devendra Mulewa | Software Engineer in India, Builder",
   description,
+  alternates: { types: { "application/rss+xml": "/essays/feed.xml" } },
   openGraph: {
     type: "profile",
     siteName: "Devendra Mulewa",

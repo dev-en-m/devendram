@@ -1,8 +1,8 @@
 import Saved from "./Saved";
 
 export const metadata = {
-  title: 'Gems - Devendra Mulewa',
-  description: 'Small, useful corners of the internet worth keeping close, curated by Devendra Mulewa.',
+  title: 'Gems: Saved Links by Devendra Mulewa, Software Engineer',
+  description: 'Small, useful corners of the internet worth keeping close. Devendra Mulewa, a software engineer, saves the tools, pages, and posts he finds useful here.',
   alternates: { canonical: "/gems.html" },
 };
 

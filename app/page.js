@@ -1,6 +1,6 @@
 import Saved from "./gems/Saved";
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = { alternates: { canonical: "/", types: { "application/rss+xml": "/essays/feed.xml" } } };
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
