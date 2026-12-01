@@ -55,12 +55,13 @@ test("x-loader.js listens for clicks and forwards a bookmark to the background",
 });
 
 test("options-page.js fills the form from storage", async () => {
-  const fields = { apiUrl: { value: "" }, token: { value: "" }, status: {} };
+  const fields = { apiUrl: { value: "" }, token: { value: "" }, status: {}, importStatus: {}, importChrome: { addEventListener: () => {} } };
   globalThis.document = {
     getElementById: (id) => fields[id],
     querySelector: () => ({ addEventListener: () => {} }),
   };
   globalThis.chrome = {
+    bookmarks: { getTree: async () => [] },
     storage: { local: { get: async (defaults) => ({ ...defaults, token: "saved" }), set: async () => {} } },
   };
   await import("../options-page.js");
@@ -71,7 +72,7 @@ test("options-page.js fills the form from storage", async () => {
 
 test("options.html has the fields the script needs and loads the page script", () => {
   const html = read("options.html");
-  for (const id of ["apiUrl", "token", "status"]) expect(html).toContain(`id="${id}"`);
+  for (const id of ["apiUrl", "token", "status", "importChrome", "importStatus"]) expect(html).toContain(`id="${id}"`);
   expect(html).toContain("<form>");
   expect(html).toContain('src="options-page.js"');
 });

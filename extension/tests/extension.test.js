@@ -174,26 +174,57 @@ describe("handleClick", () => {
 });
 
 describe("initOptions", () => {
-  test("fills the form and saves the values", async () => {
+  function build({ tree = [], replies = [] } = {}) {
     const local = { apiUrl: "https://old.test", token: "t" };
-    const fields = { apiUrl: { value: "" }, token: { value: "" } };
-    let submit;
-    const status = { textContent: "" };
+    const nodes = Object.fromEntries(
+      ["apiUrl", "token", "status", "importStatus"].map((id) => [id, { value: "", textContent: "" }])
+    );
+    const handlers = {};
+    nodes.importChrome = { addEventListener: (_, fn) => (handlers.importChrome = fn) };
     const doc = {
-      getElementById: (id) => (id === "status" ? status : fields[id]),
-      querySelector: () => ({ addEventListener: (_, fn) => (submit = fn) }),
+      getElementById: (id) => nodes[id],
+      querySelector: () => ({ addEventListener: (_, fn) => (handlers.submit = fn) }),
     };
     const storage = {
       get: async (defaults) => ({ ...defaults, ...local }),
       set: async (values) => Object.assign(local, values),
     };
-    await initOptions({ doc, storage });
-    expect(fields.apiUrl.value).toBe("https://old.test");
-    fields.token.value = "new";
+    const bodies = [];
+    const fetch = async (_url, init) => {
+      bodies.push(JSON.parse(init.body));
+      const reply = replies.shift() ?? { saved: 1, skipped: 0 };
+      return reply.status ? { ok: false, status: reply.status } : { ok: true, json: async () => reply };
+    };
+    const bookmarks = { getTree: async () => tree };
+    return { doc, storage, fetch, bookmarks, nodes, handlers, local, bodies };
+  }
+
+  test("fills the form and saves the values", async () => {
+    const t = build();
+    await initOptions(t);
+    expect(t.nodes.apiUrl.value).toBe("https://old.test");
+    t.nodes.token.value = "new";
     let prevented = false;
-    await submit({ preventDefault: () => (prevented = true) });
+    await t.handlers.submit({ preventDefault: () => (prevented = true) });
     expect(prevented).toBe(true);
-    expect(local.token).toBe("new");
-    expect(status.textContent).toBe("Saved");
+    expect(t.local.token).toBe("new");
+    expect(t.nodes.status.textContent).toBe("Saved");
+  });
+
+  test("imports Chrome bookmarks and shows the counts", async () => {
+    const tree = [{ children: [{ title: "A", url: "https://a.com", dateAdded: 5 }, { title: "S", url: "javascript:1" }] }];
+    const t = build({ tree, replies: [{ saved: 1, skipped: 0 }] });
+    await initOptions(t);
+    await t.handlers.importChrome();
+    expect(t.bodies[0].items).toEqual([{ url: "https://a.com", title: "A", source: "chrome", created_at: 5 }]);
+    expect(t.nodes.importStatus.textContent).toBe("Imported 1, skipped 1");
+  });
+
+  test("shows the error when the import fails", async () => {
+    const tree = [{ children: [{ title: "A", url: "https://a.com", dateAdded: 5 }] }];
+    const t = build({ tree, replies: [{ status: 401 }] });
+    await initOptions(t);
+    await t.handlers.importChrome();
+    expect(t.nodes.importStatus.textContent).toBe("Import failed: Server answered 401");
   });
 });
