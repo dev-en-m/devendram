@@ -1,9 +1,10 @@
 const api = "http://api.test";
-const cors = {
-  "access-control-allow-origin": "*",
+const cors = (origin) => ({
+  "access-control-allow-origin": origin ?? "*",
+  "access-control-allow-credentials": "true",
   "access-control-allow-headers": "authorization, content-type",
   "access-control-allow-methods": "GET, POST, PATCH, DELETE",
-};
+});
 
 const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -13,12 +14,16 @@ async function mockApi(page, initial, initialEssays = []) {
   let nextId = 100;
   await page.route(`${api}/**`, async (route) => {
     const request = route.request();
-    const headers = { ...cors, "content-type": "application/json" };
+    const headers = { ...cors(request.headers().origin), "content-type": "application/json" };
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     const bearer = request.headers().authorization;
     if (bearer && bearer !== "Bearer e2e-token") return route.fulfill({ status: 401, headers, body: "{}" });
     const parts = new URL(request.url()).pathname.split("/");
     const id = Number(parts[3]);
+    if (parts[2] === "session") {
+      if (request.method() === "POST" && bearer !== "Bearer e2e-token") return route.fulfill({ status: 401, headers, body: "{}" });
+      return route.fulfill({ status: 204, headers });
+    }
     if (parts[2] === "essays") {
       const reply = (status, data) =>
         route.fulfill({ status, headers, body: data === undefined ? "" : JSON.stringify(data) });
