@@ -1,7 +1,11 @@
 import Saved from "./gems/Saved";
 import { socials } from "./layout";
+import { openGraphFor } from "../lib/og";
 
-export const metadata = { alternates: { canonical: "/", types: { "application/rss+xml": "/essays/feed.xml" } } };
+export const metadata = {
+  alternates: { canonical: "/", types: { "application/rss+xml": "/essays/feed.xml" } },
+  openGraph: openGraphFor("/"),
+};
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 

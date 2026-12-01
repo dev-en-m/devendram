@@ -1,9 +1,11 @@
 import Saved from "./Saved";
+import { openGraphFor } from "../../lib/og";
 
 export const metadata = {
   title: 'Gems: Saved Links by Devendra Mulewa, Software Engineer',
   description: 'Small, useful corners of the internet worth keeping close. Devendra Mulewa, a software engineer, saves the tools, pages, and posts he finds useful here.',
   alternates: { canonical: "/gems.html" },
+  openGraph: openGraphFor("/gems.html"),
 };
 
 export default function Page() {

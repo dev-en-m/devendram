@@ -1,7 +1,10 @@
+import { openGraphFor } from "../../lib/og";
+
 export const metadata = {
   title: 'Work by Devendra Mulewa, Software Engineer and Builder',
   description: 'Selected work by Devendra Mulewa, a software engineer. See developer tools, AI products, API tooling, QA and cross-platform apps, and a healthcare web app.',
   alternates: { canonical: "/work.html" },
+  openGraph: openGraphFor("/work.html"),
 };
 
 export default function Page() {

@@ -2,6 +2,7 @@ import { Figtree } from "next/font/google";
 import Link from "next/link";
 import Nav from "./components/Nav";
 import "./globals.css";
+import { baseOpenGraph } from "../lib/og";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"], display: "swap" });
 
@@ -14,14 +15,7 @@ export const metadata = {
   title: "Devendra Mulewa | Software Engineer in India, Builder",
   description,
   alternates: { types: { "application/rss+xml": "/essays/feed.xml" } },
-  openGraph: {
-    type: "profile",
-    siteName: "Devendra Mulewa",
-    title: "Devendra Mulewa - Software Engineer",
-    description,
-    url: site,
-    images: ["/images/og.jpg"],
-  },
+  openGraph: baseOpenGraph,
   twitter: { card: "summary_large_image", images: ["/images/og.jpg"] },
 };
 
