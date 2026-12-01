@@ -1,0 +1,9 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/archive/page": "/archive",
+  "/gems/page": "/gems",
+  "/page": "/",
+  "/things/page": "/things",
+  "/work/page": "/work"
+}

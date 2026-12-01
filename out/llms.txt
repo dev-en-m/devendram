@@ -1,0 +1,19 @@
+# Devendra Mulewa
+
+> Software engineer based in India who designs and builds software systems, developer tools, and user experiences for businesses. Currently freelancing on Upwork.
+
+## Pages
+
+- [Home](https://devendram.com/): Bio, contact links (GitHub, LinkedIn, X, Upwork, Calendly).
+- [Work](https://devendram.com/work.html): Selected professional work with roles and dates, newest first. Two confidential contracts (AI agent operations, pre-release QA), Daintree (QA and cross-platform engineer), Kluff and Slurp AI (full-stack developer, organizational memory and codebase Q&A bot), Bruno (SDE II, API client), NOWAQ (lead engineer, AI quality assurance), and a doctor appointment platform.
+- [Things](https://devendram.com/things.html): Personal projects, strongest first. User Core (observability and load testing), Loop (live at https://loop.devendram.com), Deploy Kit (multi-project Docker hosting), Lead Flow (n8n lead automation), Profile RAG, Career RAG, LLM Judge Harness, pls, and Interests Filter for X (Chrome extension).
+- [Gems](https://devendram.com/gems.html): Curated list of external resources and links.
+- [Archive](https://devendram.com/archive.html): Older projects and shipped frontend work.
+
+## Contact
+
+- GitHub: https://github.com/dev-en-m
+- LinkedIn: https://linkedin.com/in/devendramulewa
+- X: https://x.com/Devendra5101
+- Calendly: https://calendly.com/devendramulewa171/30min
+- Upwork: https://www.upwork.com/freelancers/~01f65a9370e897fcef

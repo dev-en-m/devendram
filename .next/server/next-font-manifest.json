@@ -1,0 +1,25 @@
+{
+  "app": {
+    "[project]/app/_not-found/page": [
+      "static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2"
+    ],
+    "[project]/app/archive/page": [
+      "static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2"
+    ],
+    "[project]/app/gems/page": [
+      "static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2"
+    ],
+    "[project]/app/page": [
+      "static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2"
+    ],
+    "[project]/app/things/page": [
+      "static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2"
+    ],
+    "[project]/app/work/page": [
+      "static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}
