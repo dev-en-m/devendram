@@ -188,6 +188,10 @@ describe("sharing", () => {
     expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("content-security-policy")).toBe(
+      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    );
     const html = await res.text();
     expect(html).toContain("<title>Hello &amp; welcome - Devendra Mulewa</title>");
     expect(html).toContain('<meta property="og:title" content="Hello &amp; welcome">');
@@ -222,6 +226,7 @@ describe("sharing", () => {
       const res = await call(`/share/${encodeURIComponent(hash)}`);
       expect(res.status).toBe(404);
       expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+      expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
       expect(await res.text()).toContain("This link is not available.");
     }
   });
