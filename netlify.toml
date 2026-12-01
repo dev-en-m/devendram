@@ -5,6 +5,11 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[[redirects]]
+  from = "/gems/*"
+  to = "https://api.devendram.com/share/:splat"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
