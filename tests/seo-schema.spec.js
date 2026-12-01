@@ -32,3 +32,8 @@ test("other pages have no JSON-LD", async ({ page }) => {
   await page.goto("/work.html");
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
+
+test("the profile picture is not published", async ({ request }) => {
+  const response = await request.get("/images/devm.png");
+  expect(response.status()).toBe(404);
+});
