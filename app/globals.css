@@ -244,3 +244,16 @@ input {
   color: var(--text);
   font: inherit;
 }
+
+.filter {
+  margin-bottom: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+button[aria-pressed="true"] {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
