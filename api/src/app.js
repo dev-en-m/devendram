@@ -14,6 +14,8 @@ import {
   stopShare,
 } from "./bookmarks.js";
 import { isOwner } from "./auth.js";
+import { essayRoutes } from "./essay-routes.js";
+import { ensureEssaySchema } from "./essays.js";
 import { renderNotFound, renderSharePage } from "./share-page.js";
 
 const error = (res, status, message) => res.status(status).json({ error: message });
@@ -101,6 +103,8 @@ export function createApp() {
     res.type("html").send(renderSharePage(row, req.params.hash));
   });
 
+  essayRoutes(app, requireOwner, error);
+
   app.use((_err, _req, res, _next) => error(res, 400, "invalid request"));
 
   return app;
@@ -108,6 +112,7 @@ export function createApp() {
 
 export async function start({ port }) {
   await ensureSchema();
+  await ensureEssaySchema();
   return new Promise((resolve) => {
     const server = createApp().listen(port, () => resolve(server));
   });
