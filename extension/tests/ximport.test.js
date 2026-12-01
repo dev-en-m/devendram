@@ -120,6 +120,12 @@ describe("maybeImport", () => {
     expect(t.ran()).toBe(0);
     expect(t.removed).toEqual(["importX"]);
   });
+  test("also runs on the history page, where X redirects the bookmarks page", async () => {
+    const t = make({ stored: 900, path: "/i/history" });
+    await maybeImport(t.args);
+    expect(t.ran()).toBe(1);
+    expect(t.removed).toEqual(["importX"]);
+  });
   test("keeps the flag on other pages", async () => {
     const t = make({ stored: 900, path: "/home" });
     await maybeImport(t.args);
