@@ -1,0 +1,13 @@
+{
+  "name": "gems-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "express": "latest",
+    "postgres": "latest"
+  }
+}
