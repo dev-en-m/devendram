@@ -10,6 +10,16 @@
   to = "https://api.devendram.com/share/:splat"
   status = 200
 
+[[redirects]]
+  from = "/essays"
+  to = "https://api.devendram.com/essays"
+  status = 200
+
+[[redirects]]
+  from = "/essays/*"
+  to = "https://api.devendram.com/essays/:splat"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
