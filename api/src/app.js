@@ -1,0 +1,74 @@
+import express from "express";
+import {
+  addBookmark,
+  ensureSchema,
+  listBookmarks,
+  removeBookmark,
+  setPublic,
+  SOURCES,
+} from "./bookmarks.js";
+import { isOwner } from "./auth.js";
+
+const error = (res, status, message) => res.status(status).json({ error: message });
+
+const requireOwner = (req, res, next) => (isOwner(req) ? next() : error(res, 401, "unauthorized"));
+
+function cors(req, res, next) {
+  const allowed = (process.env.CORS_ORIGINS ?? "").split(",");
+  if (allowed.includes(req.headers.origin)) {
+    res.set({
+      "access-control-allow-origin": req.headers.origin,
+      "access-control-allow-headers": "authorization, content-type",
+      "access-control-allow-methods": "GET, POST, PATCH, DELETE",
+      vary: "Origin",
+    });
+  }
+  return req.method === "OPTIONS" ? res.sendStatus(204) : next();
+}
+
+export function createApp() {
+  const app = express();
+  app.use(cors);
+  app.use(express.json());
+
+  app.get("/health", (_req, res) => res.json({ ok: true }));
+
+  app.get("/api/bookmarks", async (req, res) => {
+    if (req.headers.authorization && !isOwner(req)) return error(res, 401, "unauthorized");
+    res.json(await listBookmarks({ includePrivate: isOwner(req) }));
+  });
+
+  app.post("/api/bookmarks", requireOwner, async (req, res) => {
+    const { url, title, source } = req.body;
+    if (source !== undefined && !SOURCES.includes(source)) return error(res, 400, "invalid source");
+    try {
+      res.status(201).json(await addBookmark({ url, title, source }));
+    } catch {
+      error(res, 400, "invalid url");
+    }
+  });
+
+  app.patch("/api/bookmarks/:id", requireOwner, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || typeof req.body.is_public !== "boolean") return error(res, 400, "invalid request");
+    const row = await setPublic(id, req.body.is_public);
+    row ? res.json(row) : error(res, 404, "not found");
+  });
+
+  app.delete("/api/bookmarks/:id", requireOwner, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id)) return error(res, 400, "invalid request");
+    (await removeBookmark(id)) ? res.sendStatus(204) : error(res, 404, "not found");
+  });
+
+  app.use((err, _req, res, _next) => error(res, 400, "invalid request"));
+
+  return app;
+}
+
+export async function start({ port }) {
+  await ensureSchema();
+  return new Promise((resolve) => {
+    const server = createApp().listen(port, () => resolve(server));
+  });
+}

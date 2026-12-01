@@ -1,0 +1,30 @@
+# CLAUDE.md
+
+Personal brand and writing site (https://devendram.com/). Built with Next.js (App Router, JavaScript) as a static export. Package manager: bun.
+
+## Design rules
+
+- Minimal and zen. No hero, no images, no call-to-action buttons.
+- Font: Figtree, loaded with `next/font/google`.
+- Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/archive.html`.
+- Removed on purpose: grass footer, wind cursor, bug game, terminal.
+
+## Commands
+
+- `bun run dev`: dev server.
+- `bun run build`: static export to `out/`.
+- `bun test`: unit tests with coverage (`lib/`, `app/gems/days.js`).
+- `bun run test:smoke`: Playwright smoke tests (separate `smoke` project). They build the site and serve `out/` on port 4173.
+
+## Gems saved list
+
+- The Gems page fetches saved bookmarks from the API (`api/`, deployed on the user's server at `https://api.devendram.com`). Set `NEXT_PUBLIC_API_URL` at build time to change it.
+- Visitors see public items only. The owner logs in at `/login.html` with `API_TOKEN`. The token stays in `localStorage`.
+- Playwright tests mock the API at `http://api.test`.
+
+## Git workflow
+
+- Never push directly to `main`. All work targets the `develop` branch.
+- One pull request per vertical slice: a single self-contained change (one feature, fix, or page update) end to end. Do not bundle unrelated changes into one PR.
+- For each slice: branch off `develop`, commit, push the branch, and open a PR with `develop` as the base.
+- If a task spans several slices, split it into separate branches and PRs, one per slice.

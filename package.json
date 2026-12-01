@@ -1,0 +1,19 @@
+{
+  "name": "devendra-m",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "python3 -m http.server 4173 -d out",
+    "test:smoke": "playwright test --project=smoke",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest"
+  }
+}
