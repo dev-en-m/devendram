@@ -40,3 +40,10 @@ test("the landing page still works when the API is down", async ({ page }) => {
   await expect(page.locator("main").getByRole("link", { name: "Upwork" })).toBeVisible();
   await expect(page.locator("[data-saved]")).toHaveCount(0);
 });
+
+test("the landing page links to the essays page, and the header menu does not", async ({ page }) => {
+  await mockApi(page, []);
+  await page.goto("/");
+  await expect(page.locator("main").getByRole("link", { name: "essays" })).toHaveAttribute("href", "/essays");
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: /essays/i })).toHaveCount(0);
+});
