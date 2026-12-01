@@ -12,7 +12,7 @@ const PAGES = [
 
 function buildSitemap(entries) {
   const urls = entries
-    .map(([url, date]) => `    <url>\n        <loc>${url}</loc>\n        <lastmod>${date}</lastmod>\n    </url>`)
+    .map(([url, date]) => `    <url>\n        <loc>${url}</loc>\n${date ? `        <lastmod>${date}</lastmod>\n` : ""}    </url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -24,7 +24,7 @@ function gitDate(file, fallback) {
 
 function generate(out, dateOf, today) {
   const entries = PAGES.map(([path, file]) => [SITE + path, dateOf(file, today)]);
-  entries.push([`${SITE}/essays`, today]);
+  entries.push([`${SITE}/essays`]);
   writeFileSync(out, buildSitemap(entries));
 }
 
