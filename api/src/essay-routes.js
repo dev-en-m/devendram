@@ -15,7 +15,7 @@ import { renderEssayIndex, renderEssayPage, renderFeed, renderSitemap } from "./
 import { hasSession } from "./session.js";
 import { renderNotFound } from "./share-page.js";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SLUG =/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PAGE_HEADERS = {
   "cache-control": "no-store",
   "x-content-type-options": "nosniff",
