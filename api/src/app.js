@@ -115,7 +115,7 @@ function createApp() {
   });
 
   essayRoutes(app, requireOwner, error);
-  mcpRoutes(app);
+  mcpRoutes(app, requireOwner);
 
   app.use((_err, _req, res, _next) => error(res, 400, "invalid request"));
 

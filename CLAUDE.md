@@ -32,9 +32,9 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## MCP server
 
-- The API serves a remote MCP server (Streamable HTTP, stateless) at `https://api.devendram.com/mcp/<API_TOKEN>`. It has tools for essays and gems (`api/src/mcp.js`).
-- claude.ai custom connectors cannot send a bearer header, so the key is in the URL path. `/mcp` with `Authorization: Bearer <API_TOKEN>` also works.
-- Add it in claude.ai: Settings, Connectors, Add custom connector, and paste the URL.
+- The API serves a remote MCP server (Streamable HTTP, stateless) at `https://api.devendram.com/mcp`. It has tools for essays and gems (`api/src/mcp.js`).
+- Auth is the same as the REST API: header `Authorization: Bearer <API_TOKEN>`. Set it in the claude.ai connector header field.
+- Add it in claude.ai: Settings, Connectors, Add custom connector.
 
 ## Security headers
 

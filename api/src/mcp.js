@@ -1,7 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
-import { isOwner, tokenMatches } from "./auth.js";
 import {
   addBookmark,
   createShare,
@@ -131,9 +130,8 @@ function buildServer() {
   return server;
 }
 
-export function mcpRoutes(app) {
-  app.all(["/mcp", "/mcp/:key"], async (req, res) => {
-    if (!isOwner(req) && !tokenMatches(req.params.key)) return res.status(401).json({ error: "unauthorized" });
+export function mcpRoutes(app, requireOwner) {
+  app.all("/mcp", requireOwner, async (req, res) => {
     if (req.method !== "POST") return res.status(405).set("allow", "POST").json({ error: "method not allowed" });
     const server = buildServer();
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
