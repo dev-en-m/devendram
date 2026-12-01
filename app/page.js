@@ -1,12 +1,23 @@
 import Saved from "./gems/Saved";
+import { socials } from "./layout";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Devendra Mulewa",
+  url: "https://devendram.com",
+  jobTitle: "Software Engineer",
+  sameAs: socials.map(([, href]) => href),
+};
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       <h1 className="visually-hidden">Devendra Mulewa</h1>
       <p>
         I am Devendra, a holistic software engineer based in India. I design and build software systems and user
