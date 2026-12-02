@@ -1,7 +1,7 @@
 import { request } from "../src/api";
 import { createShare, dayLabel, groupByDay, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../src/gems";
 
-jest.mock("../src/api", () => ({ request: jest.fn() }), { virtual: true });
+jest.mock("../src/api", () => ({ request: jest.fn() }));
 
 const res = (status, json) => ({ status, ok: status >= 200 && status < 300, json: async () => json });
 

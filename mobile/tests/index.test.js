@@ -5,15 +5,14 @@ import { useAuth } from "../src/auth";
 import { createShare, listBookmarks, removeBookmark, setPublic, stopShare } from "../src/gems";
 import Gems from "../src/app/index";
 
-jest.mock("../src/api", () => ({ request: jest.fn() }), { virtual: true });
-jest.mock("../src/auth", () => ({ useAuth: jest.fn() }), { virtual: true });
+jest.mock("../src/api", () => ({ request: jest.fn() }));
+jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
 jest.mock(
   "../src/components/Header",
   () => {
     const { Text } = require("react-native");
     return { __esModule: true, default: ({ current }) => <Text>{`header:${current}`}</Text> };
-  },
-  { virtual: true },
+  }
 );
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 jest.mock("../src/gems", () => ({
