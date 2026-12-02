@@ -1,0 +1,9 @@
+appId: com.devendram.gemsessays
+---
+- launchApp:
+    clearState: true
+- assertVisible: "API token"
+- tapOn: "API token"
+- inputText: ${API_TOKEN}
+- tapOn: "Continue"
+- assertVisible: "Gems"
