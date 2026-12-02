@@ -36,6 +36,16 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - claude.ai custom connectors cannot send a bearer header, so the key is in the URL path. `/mcp` with `Authorization: Bearer <API_TOKEN>` also works.
 - Add it in claude.ai: Settings, Connectors, Add custom connector, and paste the URL.
 
+## Mobile app
+
+- `mobile/` is an Android app for the owner only (Expo SDK 58, Expo Router, JavaScript, bun). It has no visitor mode.
+- Screens: Login (API token), Gems, Essays, Essay, Write. The design is the "Gems & Essays app screens" artifact. It uses the same colors and Figtree font as the site (`mobile/src/theme.js`).
+- The app calls the REST API with `Authorization: Bearer <API_TOKEN>`. It does not use the `/api/session` cookie. The token goes in `expo-secure-store`.
+- Install packages with `bunx expo install`, so versions match the SDK.
+- `cd mobile && bun run test`: Jest unit tests with a 100% coverage threshold.
+- `cd mobile && bun run test:smoke`: Maestro flows in `mobile/maestro/`. They need the Maestro CLI and a running Android emulator.
+- `render` from `@testing-library/react-native` is async. Use `await render(...)`.
+
 ## Security headers
 
 - `netlify.toml` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
