@@ -10,8 +10,8 @@ jest.mock("expo-router", () => {
     useLocalSearchParams: () => ({ id: "7" }),
   };
 });
-jest.mock("../src/auth", () => ({ useAuth: jest.fn() }), { virtual: true });
-jest.mock("../src/api", () => ({ request: jest.fn() }), { virtual: true });
+jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
+jest.mock("../src/api", () => ({ request: jest.fn() }));
 jest.mock("../src/essays", () => ({ ...jest.requireActual("../src/essays"), getEssay: jest.fn() }));
 
 const logout = jest.fn();

@@ -1,7 +1,7 @@
 import { describeError, getEssay, listEssays, monthYear, statusLabel } from "../src/essays";
 import { request } from "../src/api";
 
-jest.mock("../src/api", () => ({ request: jest.fn() }), { virtual: true });
+jest.mock("../src/api", () => ({ request: jest.fn() }));
 
 const reply = (status, data) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
 

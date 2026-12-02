@@ -7,15 +7,14 @@ jest.mock("expo-router", () => {
   const { Text } = require("react-native");
   return { Link: ({ children, href }) => <Text accessibilityHint={JSON.stringify(href)}>{children}</Text> };
 });
-jest.mock("../src/auth", () => ({ useAuth: jest.fn() }), { virtual: true });
-jest.mock("../src/api", () => ({ request: jest.fn() }), { virtual: true });
+jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
+jest.mock("../src/api", () => ({ request: jest.fn() }));
 jest.mock(
   "../src/components/Header",
   () => {
     const { Text } = require("react-native");
     return { __esModule: true, default: ({ current }) => <Text>header-{current}</Text> };
-  },
-  { virtual: true }
+  }
 );
 jest.mock("../src/essays", () => ({ ...jest.requireActual("../src/essays"), listEssays: jest.fn() }));
 
