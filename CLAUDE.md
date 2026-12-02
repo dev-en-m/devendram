@@ -44,6 +44,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Install packages with `bunx expo install`, so versions match the SDK.
 - `cd mobile && bun run test`: Jest unit tests with a 100% coverage threshold.
 - `cd mobile && bun run test:smoke`: Maestro flows in `mobile/maestro/`. They need the Maestro CLI and a running Android emulator.
+- The Maestro login flow needs the env var `API_TOKEN`: `maestro test -e API_TOKEN=<token> maestro/login.yaml`.
 - `render` from `@testing-library/react-native` is async. Use `await render(...)`.
 
 ## Security headers

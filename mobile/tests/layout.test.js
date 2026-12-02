@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react-native";
 import { useFonts } from "@expo-google-fonts/figtree";
 import * as SplashScreen from "expo-splash-screen";
+import { useSegments } from "expo-router";
 import Layout from "../src/app/_layout";
+import { useAuth } from "../src/auth";
 
 jest.mock("@expo-google-fonts/figtree", () => ({
   useFonts: jest.fn(),
@@ -16,10 +18,23 @@ jest.mock("expo-splash-screen", () => ({
 
 jest.mock("expo-router", () => {
   const { Text } = require("react-native");
-  return { Stack: () => <Text>stack</Text> };
+  return {
+    Stack: () => <Text>stack</Text>,
+    Redirect: ({ href }) => <Text>redirect {href}</Text>,
+    useSegments: jest.fn(),
+  };
 });
 
-beforeEach(() => jest.clearAllMocks());
+jest.mock("../src/auth", () => ({
+  AuthProvider: ({ children }) => children,
+  useAuth: jest.fn(),
+}));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  useSegments.mockReturnValue([]);
+  useAuth.mockReturnValue({ ready: true, token: "t" });
+});
 
 test("renders nothing and keeps the splash screen until fonts load", async () => {
   useFonts.mockReturnValue([false, null]);
@@ -32,6 +47,7 @@ test("renders the stack and hides the splash screen when fonts load", async () =
   useFonts.mockReturnValue([true, null]);
   await render(<Layout />);
   expect(screen.getByText("stack")).toBeTruthy();
+  expect(screen.queryByText(/redirect/)).toBeNull();
   expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
 });
 
@@ -40,4 +56,33 @@ test("renders the stack when the font load fails", async () => {
   await render(<Layout />);
   expect(screen.getByText("stack")).toBeTruthy();
   expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
+});
+
+test("redirects to login when there is no token", async () => {
+  useFonts.mockReturnValue([true, null]);
+  useAuth.mockReturnValue({ ready: true, token: null });
+  await render(<Layout />);
+  expect(screen.getByText("redirect /login")).toBeTruthy();
+});
+
+test("does not redirect to login when already on login", async () => {
+  useFonts.mockReturnValue([true, null]);
+  useAuth.mockReturnValue({ ready: true, token: null });
+  useSegments.mockReturnValue(["login"]);
+  await render(<Layout />);
+  expect(screen.queryByText(/redirect/)).toBeNull();
+});
+
+test("does not redirect while the token is loading", async () => {
+  useFonts.mockReturnValue([true, null]);
+  useAuth.mockReturnValue({ ready: false, token: null });
+  await render(<Layout />);
+  expect(screen.queryByText(/redirect/)).toBeNull();
+});
+
+test("redirects home when a token exists on login", async () => {
+  useFonts.mockReturnValue([true, null]);
+  useSegments.mockReturnValue(["login"]);
+  await render(<Layout />);
+  expect(screen.getByText("redirect /")).toBeTruthy();
 });
