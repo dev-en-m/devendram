@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Gems & Essays",
+    "slug": "gems-essays",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "gems-essays",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#fbfaf7",
+    "android": {
+      "package": "com.devendram.gemsessays",
+      "adaptiveIcon": {
+        "backgroundColor": "#fbfaf7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#fbfaf7"
+        }
+      ],
+      "expo-secure-store"
+    ]
+  }
+}
