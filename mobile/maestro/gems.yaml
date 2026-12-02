@@ -1,0 +1,8 @@
+appId: com.devendram.gemsessays
+---
+- launchApp
+- assertVisible: "Gems"
+- assertVisible: "All"
+- assertVisible: "Chrome"
+- assertVisible: "X"
+- tapOn: "X"
