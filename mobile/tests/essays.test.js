@@ -1,4 +1,13 @@
-import { describeError, getEssay, listEssays, monthYear, statusLabel } from "../src/essays";
+import {
+  describeError,
+  getEssay,
+  listEssays,
+  monthYear,
+  publishEssay,
+  saveEssay,
+  statusLabel,
+  unpublishEssay,
+} from "../src/essays";
 import { request } from "../src/api";
 
 jest.mock("../src/api", () => ({ request: jest.fn() }));
@@ -40,4 +49,49 @@ test.each([
 ])("maps status %s", async (status, message) => {
   request.mockReturnValue(reply(status, {}));
   await expect(listEssays("t")).rejects.toThrow(message);
+});
+
+test.each([
+  [400, "invalid"],
+  [409, "slug taken"],
+])("maps save status %s", async (status, message) => {
+  request.mockReturnValue(reply(status, {}));
+  await expect(saveEssay("t", { title: "A", body: "" })).rejects.toThrow(message);
+});
+
+test("saveEssay creates an essay and leaves out an empty slug", async () => {
+  request.mockReturnValue(reply(201, { id: 3 }));
+  expect(await saveEssay("t", { id: null, title: "A", body: "b", slug: "" })).toEqual({ id: 3 });
+  expect(request).toHaveBeenCalledWith("/api/essays", {
+    method: "POST",
+    token: "t",
+    body: { title: "A", body: "b" },
+  });
+});
+
+test("saveEssay updates an essay and sends the slug", async () => {
+  request.mockReturnValue(reply(200, { id: 3 }));
+  await saveEssay("t", { id: 3, title: "A", body: "b", slug: "a" });
+  expect(request).toHaveBeenCalledWith("/api/essays/3", {
+    method: "PATCH",
+    token: "t",
+    body: { title: "A", body: "b", slug: "a" },
+  });
+});
+
+test("publishEssay publishes", async () => {
+  request.mockReturnValue(reply(200, { id: 3, published_at: "x" }));
+  expect(await publishEssay("t", 3)).toEqual({ id: 3, published_at: "x" });
+  expect(request).toHaveBeenCalledWith("/api/essays/3/publish", { method: "POST", token: "t" });
+});
+
+test("publishEssay maps 400 to empty", async () => {
+  request.mockReturnValue(reply(400, {}));
+  await expect(publishEssay("t", 3)).rejects.toThrow("empty");
+});
+
+test("unpublishEssay unpublishes", async () => {
+  request.mockReturnValue(reply(200, { id: 3, published_at: null }));
+  expect(await unpublishEssay("t", 3)).toEqual({ id: 3, published_at: null });
+  expect(request).toHaveBeenCalledWith("/api/essays/3/publish", { method: "DELETE", token: "t" });
 });
