@@ -4,7 +4,6 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { db } from "../src/db.js";
 import { ensureSchema } from "../src/bookmarks.js";
 import { ensureEssaySchema } from "../src/essays.js";
-import { tokenMatches } from "../src/auth.js";
 import { start } from "../src/app.js";
 
 let server;
@@ -17,7 +16,9 @@ beforeAll(async () => {
   server = await start({ port: 0 });
   base = `http://localhost:${server.address().port}`;
   client = new Client({ name: "test", version: "1" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp/test-token`)));
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+      requestInit: { headers: { authorization: "Bearer test-token" } },
+    }));
 });
 
 afterAll(async () => {
@@ -36,14 +37,6 @@ const run = async (name, args = {}) => {
   return { error: Boolean(result.isError), data: result.isError ? text : JSON.parse(text) };
 };
 
-describe("tokenMatches", () => {
-  test("accepts only the right token", () => {
-    expect(tokenMatches("test-token")).toBe(true);
-    expect(tokenMatches("nope")).toBe(false);
-    expect(tokenMatches(undefined)).toBe(false);
-  });
-});
-
 describe("mcp access", () => {
   const post = (path, headers = {}) =>
     fetch(base + path, {
@@ -52,18 +45,18 @@ describe("mcp access", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
     });
 
-  test("refuses a missing or wrong key", async () => {
+  test("refuses a missing or wrong token", async () => {
     expect((await post("/mcp")).status).toBe(401);
-    expect((await post("/mcp/wrong")).status).toBe(401);
+    expect((await post("/mcp", { authorization: "Bearer wrong" })).status).toBe(401);
+    expect((await post("/mcp/test-token")).status).toBe(404);
   });
 
-  test("accepts the key in the path or as a bearer token", async () => {
-    expect((await post("/mcp/test-token")).status).toBe(200);
+  test("accepts the bearer token", async () => {
     expect((await post("/mcp", { authorization: "Bearer test-token" })).status).toBe(200);
   });
 
   test("refuses a method other than POST", async () => {
-    const res = await fetch(`${base}/mcp/test-token`);
+    const res = await fetch(`${base}/mcp`, { headers: { authorization: "Bearer test-token" } });
     expect(res.status).toBe(405);
     expect(res.headers.get("allow")).toBe("POST");
   });
