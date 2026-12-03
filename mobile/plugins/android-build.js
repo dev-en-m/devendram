@@ -4,6 +4,7 @@ const SETTINGS = {
   "org.gradle.caching": "true",
   "org.gradle.parallel": "true",
   "org.gradle.daemon": "true",
+  "org.gradle.jvmargs": "-Xmx2048m -XX:MaxMetaspaceSize=1024m",
 };
 
 const SIGNING = `    signingConfigs {
