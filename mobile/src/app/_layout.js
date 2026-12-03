@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { AuthProvider, useAuth } from "../auth";
 import { colors } from "../theme";
+import { applyUpdate } from "../updates";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,6 +25,10 @@ function Guarded() {
 export default function Layout() {
   const [loaded, error] = useFonts({ Figtree_400Regular, Figtree_600SemiBold });
   const ready = loaded || Boolean(error);
+
+  useEffect(() => {
+    applyUpdate();
+  }, []);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

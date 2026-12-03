@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useSegments } from "expo-router";
 import Layout from "../src/app/_layout";
 import { useAuth } from "../src/auth";
+import { applyUpdate } from "../src/updates";
 
 jest.mock("@expo-google-fonts/figtree", () => ({
   useFonts: jest.fn(),
@@ -29,6 +30,8 @@ jest.mock("../src/auth", () => ({
   AuthProvider: ({ children }) => children,
   useAuth: jest.fn(),
 }));
+
+jest.mock("../src/updates", () => ({ applyUpdate: jest.fn() }));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -85,4 +88,10 @@ test("redirects home when a token exists on login", async () => {
   useSegments.mockReturnValue(["login"]);
   await render(<Layout />);
   expect(screen.getByText("redirect /")).toBeTruthy();
+});
+
+test("checks for an update on start", async () => {
+  useFonts.mockReturnValue([true, null]);
+  await render(<Layout />);
+  expect(applyUpdate).toHaveBeenCalledTimes(1);
 });

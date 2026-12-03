@@ -26,7 +26,11 @@
           "backgroundColor": "#fbfaf7"
         }
       ],
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      "./plugins/android-build"
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

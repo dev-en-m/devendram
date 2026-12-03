@@ -13,6 +13,7 @@
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
+    "expo-updates": "~58.0.23",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
@@ -22,7 +23,11 @@
     "start": "expo start",
     "android": "expo start --android",
     "test": "jest --coverage",
-    "test:smoke": "maestro test maestro"
+    "test:smoke": "maestro test maestro",
+    "dev": "adb reverse tcp:8081 tcp:8081 && expo start",
+    "ota": "eas update --branch production --message",
+    "build:apk": "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=${ABI:-$(adb shell getprop ro.product.cpu.abi | tr -d '\\r')}",
+    "install:apk": "adb install -r android/app/build/outputs/apk/release/app-release.apk"
   },
   "private": true,
   "devDependencies": {
