@@ -25,7 +25,7 @@
     "test": "jest --coverage",
     "test:smoke": "maestro test maestro",
     "dev": "adb reverse tcp:8081 tcp:8081 && expo start",
-    "ota": "eas update --branch production --message",
+    "ota": "bunx eas-cli update --branch production --platform android --environment production --message",
     "build:apk": "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=${ABI:-$(adb shell getprop ro.product.cpu.abi | tr -d '\\r')}",
     "install:apk": "adb install -r android/app/build/outputs/apk/release/app-release.apk"
   },
