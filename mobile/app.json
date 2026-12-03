@@ -35,7 +35,14 @@
     "updates": {
       "requestHeaders": {
         "expo-channel-name": "production"
+      },
+      "url": "https://u.expo.dev/b6c65a03-d7b5-4a7a-9f9b-c0a09090575f"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b6c65a03-d7b5-4a7a-9f9b-c0a09090575f"
       }
-    }
+    },
+    "owner": "devendra.mulewa"
   }
 }
