@@ -2,6 +2,8 @@ import { db } from "./db.js";
 
 export const COLUMNS = ["ideas", "todo", "doing", "done"];
 
+export const LIMITS = { title: 300, note: 2000, tags: 10, tag: 40, bulk: 50 };
+
 export async function ensureBoardSchema() {
   await db()`
     create table if not exists board_cards (
@@ -44,6 +46,20 @@ export async function createCard({ col, title, note = "", tags = [], index }) {
     insert into board_cards (col, position, title, note, tags) values (${col}, ${position}, ${title}, ${note}, ${tags})
     returning id, col, title, note, tags, created_at`;
   return index === undefined ? row : moveCard(row.id, col, index);
+}
+
+export function createCards(cards) {
+  return db().begin(async (tx) => {
+    const rows = [];
+    for (const { col, title, note = "", tags = [] } of cards) {
+      const [{ position }] = await tx`select coalesce(max(position), 0) + 1 as position from board_cards where col = ${col}`;
+      const [row] = await tx`
+        insert into board_cards (col, position, title, note, tags) values (${col}, ${position}, ${title}, ${note}, ${tags})
+        returning id, col, title, note, tags, created_at`;
+      rows.push(row);
+    }
+    return rows;
+  });
 }
 
 export async function updateCard(id, { title, note, tags }) {
