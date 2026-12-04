@@ -4,6 +4,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { db } from "../src/db.js";
 import { ensureSchema } from "../src/bookmarks.js";
 import { ensureEssaySchema } from "../src/essays.js";
+import { ensureBoardSchema } from "../src/board.js";
 import { tokenMatches } from "../src/auth.js";
 import { start } from "../src/app.js";
 
@@ -14,6 +15,7 @@ let client;
 beforeAll(async () => {
   await ensureSchema();
   await ensureEssaySchema();
+  await ensureBoardSchema();
   server = await start({ port: 0 });
   base = `http://localhost:${server.address().port}`;
   client = new Client({ name: "test", version: "1" });
@@ -28,6 +30,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db()`truncate bookmarks restart identity`;
   await db()`truncate essays restart identity`;
+  await db()`truncate board_cards restart identity`;
 });
 
 const run = async (name, args = {}) => {
@@ -71,18 +74,24 @@ describe("mcp access", () => {
   test("lists all tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([
+      "add_card",
+      "add_cards",
       "add_gem",
       "create_essay",
+      "delete_card",
       "delete_essay",
       "delete_gem",
       "get_essay",
+      "list_cards",
       "list_essays",
       "list_gems",
+      "move_card",
       "publish_essay",
       "set_gem_public",
       "share_gem",
       "stop_sharing_gem",
       "unpublish_essay",
+      "update_card",
       "update_essay",
     ]);
   });
@@ -176,5 +185,80 @@ describe("gem tools", () => {
     const gem = (await run("add_gem", { url: "https://example.com/a" })).data;
     expect((await run("delete_gem", { id: gem.id })).data).toEqual({ ok: true });
     expect(await run("delete_gem", { id: gem.id })).toEqual({ error: true, data: "not found" });
+  });
+});
+
+describe("board tools", () => {
+  const titles = async (col) => (await run("list_cards")).data.filter((c) => c.col === col).map((c) => c.title);
+  const refused = (name, args) => client.callTool({ name, arguments: args });
+
+  test("adds, lists, and updates a card", async () => {
+    const card = (await run("add_card", { col: "todo", title: "A", note: "n", tags: ["x"] })).data;
+    expect(card).toMatchObject({ col: "todo", title: "A", note: "n", tags: ["x"] });
+    expect((await run("list_cards")).data).toHaveLength(1);
+    const updated = (await run("update_card", { id: card.id, title: "B" })).data;
+    expect(updated).toMatchObject({ title: "B", note: "n", tags: ["x"] });
+  });
+
+  test("adds a card at an index", async () => {
+    await run("add_card", { col: "todo", title: "A" });
+    await run("add_card", { col: "todo", title: "B", index: 0 });
+    expect(await titles("todo")).toEqual(["B", "A"]);
+  });
+
+  test("adds many cards in order, to the end of each column", async () => {
+    await run("add_card", { col: "todo", title: "First" });
+    const result = await run("add_cards", {
+      cards: [
+        { col: "todo", title: "A" },
+        { col: "ideas", title: "B", note: "n", tags: ["t"] },
+        { col: "todo", title: "C" },
+      ],
+    });
+    expect(result.data.map((c) => c.title)).toEqual(["A", "B", "C"]);
+    expect(await titles("todo")).toEqual(["First", "A", "C"]);
+    expect(await titles("ideas")).toEqual(["B"]);
+  });
+
+  test("saves no card when one card in a bulk add is invalid", async () => {
+    for (const cards of [[], Array(51).fill({ col: "todo", title: "A" }), [{ col: "todo", title: "A" }, { col: "nope", title: "B" }]]) {
+      expect(await refused("add_cards", { cards })).toMatchObject({ isError: true });
+    }
+    expect((await run("list_cards")).data).toEqual([]);
+  });
+
+  test("moves a card, to the end when no index is given", async () => {
+    const a = (await run("add_card", { col: "todo", title: "A" })).data;
+    await run("add_card", { col: "doing", title: "B" });
+    expect((await run("move_card", { id: a.id, col: "doing" })).data.col).toBe("doing");
+    expect(await titles("doing")).toEqual(["B", "A"]);
+    await run("move_card", { id: a.id, col: "doing", index: 0 });
+    expect(await titles("doing")).toEqual(["A", "B"]);
+  });
+
+  test("deletes a card", async () => {
+    const card = (await run("add_card", { col: "done", title: "A" })).data;
+    expect((await run("delete_card", { id: card.id })).data).toEqual({ ok: true });
+    expect(await run("delete_card", { id: card.id })).toEqual({ error: true, data: "not found" });
+  });
+
+  test("reports an unknown card", async () => {
+    expect(await run("update_card", { id: 99, title: "A" })).toEqual({ error: true, data: "not found" });
+    expect(await run("move_card", { id: 99, col: "done" })).toEqual({ error: true, data: "not found" });
+  });
+
+  test("refuses an invalid card", async () => {
+    for (const args of [
+      { col: "nope", title: "A" },
+      { col: "todo", title: " " },
+      { col: "todo", title: "x".repeat(301) },
+      { col: "todo", title: "A", note: "x".repeat(2001) },
+      { col: "todo", title: "A", tags: Array(11).fill("a") },
+      { col: "todo", title: "A", tags: ["x".repeat(41)] },
+      { col: "todo", title: "A", index: -1 },
+    ]) {
+      expect(await refused("add_card", args)).toMatchObject({ isError: true });
+    }
+    expect(await refused("move_card", { id: 1, col: "nope" })).toMatchObject({ isError: true });
   });
 });

@@ -1,4 +1,4 @@
-import { COLUMNS, createCard, deleteCard, listCards, moveCard, updateCard } from "./board.js";
+import { COLUMNS, LIMITS, createCard, deleteCard, listCards, moveCard, updateCard } from "./board.js";
 
 const isIndex = (value) => Number.isSafeInteger(value) && value >= 0;
 
@@ -6,17 +6,17 @@ function readCard(input, { create }) {
   const body = input ?? {};
   const fields = {};
   if (create || body.title !== undefined) {
-    if (typeof body.title !== "string" || !body.title.trim() || body.title.trim().length > 300) return null;
+    if (typeof body.title !== "string" || !body.title.trim() || body.title.trim().length > LIMITS.title) return null;
     fields.title = body.title.trim();
   }
   if (body.note !== undefined) {
-    if (typeof body.note !== "string" || body.note.length > 2000) return null;
+    if (typeof body.note !== "string" || body.note.length > LIMITS.note) return null;
     fields.note = body.note;
   }
   if (body.tags !== undefined) {
     const { tags } = body;
-    if (!Array.isArray(tags) || tags.length > 10) return null;
-    if (tags.some((tag) => typeof tag !== "string" || !tag.trim() || tag.length > 40)) return null;
+    if (!Array.isArray(tags) || tags.length > LIMITS.tags) return null;
+    if (tags.some((tag) => typeof tag !== "string" || !tag.trim() || tag.length > LIMITS.tag)) return null;
     fields.tags = tags.map((tag) => tag.trim());
   }
   if (create) {
