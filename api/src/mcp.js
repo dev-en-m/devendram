@@ -12,6 +12,7 @@ import {
   SOURCES,
   stopShare,
 } from "./bookmarks.js";
+import { COLUMNS, LIMITS, createCard, createCards, deleteCard, listCards, moveCard, updateCard } from "./board.js";
 import { SLUG } from "./essay-routes.js";
 import {
   createEssay,
@@ -31,6 +32,12 @@ const id = z.coerce.number().int().positive();
 const title = z.string().trim().min(1).max(200);
 const body = z.string().max(200000);
 const slug = z.string().max(80).regex(SLUG);
+
+const col = z.enum(COLUMNS);
+const cardTitle = z.string().trim().min(1).max(LIMITS.title);
+const note = z.string().max(LIMITS.note);
+const tags = z.array(z.string().trim().min(1).max(LIMITS.tag)).max(LIMITS.tags);
+const index = z.number().int().min(0);
 
 const READ = { readOnlyHint: true };
 const WRITE = { readOnlyHint: false, destructiveHint: false };
@@ -126,6 +133,46 @@ function buildServer() {
 
   tool("stop_sharing_gem", "Turn off the share link of a gem.", { id }, WRITE, async ({ id }) =>
     (await stopShare(id)) ? ok() : fail("not found")
+  );
+
+  tool("list_cards", "List all board cards, by column (ideas, todo, doing, done) and order.", {}, READ, async () =>
+    ok(await listCards())
+  );
+
+  tool(
+    "add_card",
+    "Add a card to a board column. It goes to the end of the column unless you give an index.",
+    { col, title: cardTitle, note: note.optional(), tags: tags.optional(), index: index.optional() },
+    WRITE,
+    async (fields) => ok(await createCard(fields))
+  );
+
+  tool(
+    "add_cards",
+    `Add up to ${LIMITS.bulk} cards at once. Each goes to the end of its column. If one card is invalid, none is saved.`,
+    { cards: z.array(z.object({ col, title: cardTitle, note: note.optional(), tags: tags.optional() })).min(1).max(LIMITS.bulk) },
+    WRITE,
+    async ({ cards }) => ok(await createCards(cards))
+  );
+
+  tool(
+    "update_card",
+    "Change the title, note, or tags of a card. Fields you leave out stay the same.",
+    { id, title: cardTitle.optional(), note: note.optional(), tags: tags.optional() },
+    WRITE,
+    async ({ id, ...fields }) => found(await updateCard(id, fields))
+  );
+
+  tool(
+    "move_card",
+    "Move a card to a column. It goes to the end of the column unless you give an index.",
+    { id, col, index: index.optional() },
+    WRITE,
+    async ({ id, col, index = Number.MAX_SAFE_INTEGER }) => found(await moveCard(id, col, index))
+  );
+
+  tool("delete_card", "Delete a board card for good.", { id }, DELETE, async ({ id }) =>
+    (await deleteCard(id)) ? ok() : fail("not found")
   );
 
   return server;

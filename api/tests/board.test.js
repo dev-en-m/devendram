@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { db } from "../src/db.js";
-import { COLUMNS, createCard, deleteCard, ensureBoardSchema, listCards, moveCard, updateCard } from "../src/board.js";
+import { COLUMNS, createCard, createCards, deleteCard, ensureBoardSchema, listCards, moveCard, updateCard } from "../src/board.js";
 
 beforeAll(ensureBoardSchema);
 beforeEach(async () => {
@@ -27,6 +27,25 @@ describe("board cards", () => {
     await createCard({ col: "todo", title: "B" });
     await createCard({ col: "todo", title: "C", index: 1 });
     expect(await titles("todo")).toEqual(["A", "C", "B"]);
+  });
+
+  test("creates many cards in order, in one call", async () => {
+    await createCard({ col: "todo", title: "First" });
+    const rows = await createCards([
+      { col: "todo", title: "A", note: "n", tags: ["t"] },
+      { col: "done", title: "B" },
+      { col: "todo", title: "C" },
+    ]);
+    expect(rows.map((r) => r.title)).toEqual(["A", "B", "C"]);
+    expect(rows[0]).toMatchObject({ note: "n", tags: ["t"] });
+    expect(rows[1]).toMatchObject({ note: "", tags: [] });
+    expect(await titles("todo")).toEqual(["First", "A", "C"]);
+    expect(await createCards([])).toEqual([]);
+  });
+
+  test("saves no card when one insert fails", async () => {
+    await expect(createCards([{ col: "todo", title: "A" }, { col: "nope", title: "B" }])).rejects.toThrow();
+    expect(await listCards()).toEqual([]);
   });
 
   test("updates fields and keeps the others", async () => {
