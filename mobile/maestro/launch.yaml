@@ -1,0 +1,5 @@
+appId: com.devendram.gemsessays
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Devendra"

@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   clearToken,
+  createCard,
   createShare,
+  deleteCard,
   deleteEssay,
   endSession,
   ensureSession,
   getEssay,
   getToken,
+  listBoard,
   listBookmarks,
+  moveCard,
   listEssays,
   publishEssay,
   removeBookmark,
@@ -17,6 +21,7 @@ import {
   startSession,
   stopShare,
   unpublishEssay,
+  updateCard,
 } from "../../lib/api.js";
 
 let calls;
@@ -242,5 +247,34 @@ describe("token storage", () => {
     expect(getToken()).toBeNull();
     expect(() => setToken("abc")).not.toThrow();
     expect(() => clearToken()).not.toThrow();
+  });
+});
+
+describe("board calls", () => {
+  const ok = (data, status = 200) => ({ ok: true, status, json: async () => data });
+  const line = (c) => `${c.init.method ?? "GET"} ${c.url.replace("https://api.devendram.com", "")}`;
+
+  test("listBoard reads with the token", async () => {
+    responses.push(ok([{ id: 1 }]));
+    expect(await listBoard("tok")).toEqual([{ id: 1 }]);
+    expect(line(calls[0])).toBe("GET /api/board");
+    expect(calls[0].init.headers.authorization).toBe("Bearer tok");
+  });
+
+  test("create, update, move, and delete use the right paths and bodies", async () => {
+    responses.push(ok({ id: 5 }, 201), ok({ id: 5 }), ok({ id: 5 }), { ok: true, status: 204 });
+    await createCard("tok", { col: "todo", title: "T", index: 0 });
+    await updateCard("tok", 5, { title: "T2" });
+    await moveCard("tok", 5, "done", 2);
+    await deleteCard("tok", 5);
+    expect(calls.map(line)).toEqual(["POST /api/board", "PATCH /api/board/5", "PATCH /api/board/5/move", "DELETE /api/board/5"]);
+    expect(JSON.parse(calls[0].init.body)).toEqual({ col: "todo", title: "T", index: 0 });
+    expect(JSON.parse(calls[2].init.body)).toEqual({ col: "done", index: 2 });
+  });
+
+  test("turns error statuses into short error names", async () => {
+    responses.push({ ok: false, status: 401 }, { ok: false, status: 404 });
+    await expect(listBoard("tok")).rejects.toThrow("unauthorized");
+    await expect(deleteCard("tok", 9)).rejects.toThrow("not found");
   });
 });

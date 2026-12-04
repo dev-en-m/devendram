@@ -30,6 +30,30 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Netlify proxies those paths to the API.
 - The owner writes at `/write.html` after logging in. The page shows only a log in link to visitors. The header menu has no Essays link, on purpose. When the owner is logged in, the header shows a Write link instead. Login also asks the API for the `gems_owner` cookie (`POST /api/session`), so the API-made pages `/essays` and `/essays/<slug>` show drafts to the owner only.
 
+## Board
+
+- `/board.html` is an owner-only kanban board with four columns: Ideas, To do, Doing, Done. Visitors see only a log in link. The page asks search engines to skip it.
+- The API stores the cards in the `board_cards` table (`api/src/board.js`, `api/src/board-routes.js`). Endpoints: `GET/POST /api/board`, `PATCH/DELETE /api/board/:id`, `PATCH /api/board/:id/move` with `col` and `index`. All need the bearer token.
+- The header shows a Board link to the owner only, next to Write.
+- A drag and drop move works with a mouse. The edit panel has buttons for touch and keyboard.
+
+## MCP server
+
+- The API serves a remote MCP server (Streamable HTTP, stateless) at `https://api.devendram.com/mcp/<API_TOKEN>`. It has tools for essays and gems (`api/src/mcp.js`).
+- claude.ai custom connectors cannot send a bearer header, so the key is in the URL path. `/mcp` with `Authorization: Bearer <API_TOKEN>` also works.
+- Add it in claude.ai: Settings, Connectors, Add custom connector, and paste the URL.
+
+## Mobile app
+
+- `mobile/` is an Android app for the owner only (Expo SDK 58, Expo Router, JavaScript, bun). It has no visitor mode.
+- Screens: Login (API token), Gems, Essays, Essay, Write. The design is the "Gems & Essays app screens" artifact. It uses the same colors and Figtree font as the site (`mobile/src/theme.js`).
+- The app calls the REST API with `Authorization: Bearer <API_TOKEN>`. It does not use the `/api/session` cookie. The token goes in `expo-secure-store`.
+- Install packages with `bunx expo install`, so versions match the SDK.
+- `cd mobile && bun run test`: Jest unit tests with a 100% coverage threshold.
+- `cd mobile && bun run test:smoke`: Maestro flows in `mobile/maestro/`. They need the Maestro CLI and a running Android emulator.
+- The Maestro login flow needs the env var `API_TOKEN`: `maestro test -e API_TOKEN=<token> maestro/login.yaml`.
+- `render` from `@testing-library/react-native` is async. Use `await render(...)`.
+
 ## Security headers
 
 - `netlify.toml` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.

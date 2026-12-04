@@ -14,7 +14,10 @@ import {
   stopShare,
 } from "./bookmarks.js";
 import { isOwner } from "./auth.js";
+import { boardRoutes } from "./board-routes.js";
+import { ensureBoardSchema } from "./board.js";
 import { essayRoutes } from "./essay-routes.js";
+import { mcpRoutes } from "./mcp.js";
 import { cookieHeader, sessionValue } from "./session.js";
 import { ensureEssaySchema } from "./essays.js";
 import { renderNotFound, renderSharePage } from "./share-page.js";
@@ -114,6 +117,8 @@ function createApp() {
   });
 
   essayRoutes(app, requireOwner, error);
+  boardRoutes(app, requireOwner, error);
+  mcpRoutes(app);
 
   app.use((_err, _req, res, _next) => error(res, 400, "invalid request"));
 
@@ -123,6 +128,7 @@ function createApp() {
 export async function start({ port }) {
   await ensureSchema();
   await ensureEssaySchema();
+  await ensureBoardSchema();
   return new Promise((resolve) => {
     const server = createApp().listen(port, () => resolve(server));
   });

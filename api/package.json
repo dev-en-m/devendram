@@ -7,7 +7,9 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "express": "latest",
-    "postgres": "latest"
+    "postgres": "latest",
+    "zod": "^4.6.7"
   }
 }

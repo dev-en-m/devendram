@@ -8,8 +8,9 @@ const cors = (origin) => ({
 
 const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-async function mockApi(page, initial, initialEssays = []) {
+async function mockApi(page, initial, initialEssays = [], initialCards = []) {
   let rows = initial;
+  let cards = initialCards;
   let essays = initialEssays;
   let nextId = 100;
   await page.route(`${api}/**`, async (route) => {
@@ -23,6 +24,39 @@ async function mockApi(page, initial, initialEssays = []) {
     if (parts[2] === "session") {
       if (request.method() === "POST" && bearer !== "Bearer e2e-token") return route.fulfill({ status: 401, headers, body: "{}" });
       return route.fulfill({ status: 204, headers });
+    }
+    if (parts[2] === "board") {
+      const reply = (status, data) =>
+        route.fulfill({ status, headers, body: data === undefined ? "" : JSON.stringify(data) });
+      if (bearer !== "Bearer e2e-token") return reply(401, {});
+      const method = request.method();
+      const place = (card, index) => {
+        const rest = cards.filter((c) => c.id !== card.id);
+        const target = rest.filter((c) => c.col === card.col)[index];
+        if (!target) cards = [...rest, card];
+        else {
+          rest.splice(rest.indexOf(target), 0, card);
+          cards = rest;
+        }
+        return card;
+      };
+      if (!parts[3]) {
+        if (method === "GET") return reply(200, cards);
+        const input = request.postDataJSON();
+        const created = { id: nextId++, col: input.col, title: input.title, note: input.note ?? "", tags: input.tags ?? [] };
+        return reply(201, place(created, input.index ?? 999));
+      }
+      const card = cards.find((c) => c.id === id);
+      if (!card) return reply(404, {});
+      if (method === "DELETE") {
+        cards = cards.filter((c) => c.id !== id);
+        return reply(204);
+      }
+      const input = request.postDataJSON();
+      if (parts[4] === "move") return reply(200, place({ ...card, col: input.col }, input.index));
+      const next = { ...card, ...input };
+      cards = cards.map((c) => (c.id === id ? next : c));
+      return reply(200, next);
     }
     if (parts[2] === "essays") {
       const reply = (status, data) =>

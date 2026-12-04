@@ -292,3 +292,174 @@ button[aria-pressed="true"] {
 .editor textarea {
   resize: vertical;
 }
+
+.board {
+  position: relative;
+  left: 50%;
+  width: min(72rem, calc(100vw - 48px));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px;
+  margin-top: 32px;
+}
+
+.board-col h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--text);
+  font-size: 18px;
+}
+
+.board-col h2 span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.board-list {
+  min-height: 64px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-card {
+  position: relative;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.board-card[draggable="true"] {
+  cursor: grab;
+}
+
+.board-card.dragging {
+  opacity: 0.35;
+}
+
+.board-title {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.board-note {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.board-meta {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.board-drop {
+  height: 2px;
+  margin: -1px 0;
+  background: var(--text);
+}
+
+.board-empty {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.board-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.board-edit label {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.board textarea,
+.board-edit input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.board-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+}
+
+.board-row button + button {
+  margin-left: 0;
+}
+
+.board-end {
+  margin-left: auto;
+}
+
+.board-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 15px;
+}
+
+.board-toast button {
+  margin-left: 16px;
+  color: inherit;
+}
+
+@media (max-width: 1000px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 32px;
+  }
+}
+
+@media (max-width: 620px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board button {
+    min-height: 44px;
+  }
+}
+
+.board button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.board-save {
+  color: var(--text);
+}

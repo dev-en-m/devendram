@@ -1,0 +1,9 @@
+appId: com.devendram.gemsessays
+---
+- launchApp
+- tapOn: "Essays"
+- tapOn: "Write"
+- assertVisible: "Draft"
+- assertVisible: "Publish"
+- tapOn: "Done"
+- assertVisible: "Essays"
