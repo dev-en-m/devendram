@@ -11,7 +11,10 @@ const links = [
   { href: "/things.html", label: "Things", path: "/things" },
 ];
 
-const ownerLinks = [{ href: "/write.html", label: "Write", path: "/write" }];
+const ownerLinks = [
+  { href: "/write.html", label: "Write", path: "/write" },
+  { href: "/board.html", label: "Board", path: "/board" },
+];
 
 export default function Nav() {
   const pathname = usePathname().replace(/\.html$/, "");
