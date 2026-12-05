@@ -104,7 +104,7 @@ test("the owner drags a card to another column", async ({ page }) => {
   await mockApi(page, [], [], seed());
   await owner(page);
   await page.goto("/board.html");
-  await page.getByRole("button", { name: "Write report" }).dragTo(column(page, /^Done/).locator(".board-list"));
+  await page.getByRole("button", { name: "Write report" }).dragTo(column(page, /^Done/).locator(".board-list"), { targetPosition: { x: 20, y: 150 } });
   await expectTitles(page, /^Done/, ["Ship gems", "Write report"]);
   await page.reload();
   await expectTitles(page, /^Done/, ["Ship gems", "Write report"]);
@@ -153,4 +153,17 @@ test("a card note with a link shows the link apart, and Copy copies it", async (
   await expect(page.locator(".board-link a")).toHaveAttribute("href", "https://example.com/a");
   await page.getByRole("button", { name: "Copy link" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://example.com/a");
+});
+
+test("a card keeps a fixed height and a long link does not overflow it", async ({ page }) => {
+  const long = "https://example.com/" + "a".repeat(200);
+  await mockApi(page, [], [], [card(1, "ideas", "T ".repeat(80), { note: `x ${long}`, tags: ["t ".repeat(80)] }), card(2, "ideas", "Short")]);
+  await owner(page);
+  await page.goto("/board.html");
+  const cards = page.locator(".board-card");
+  const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+  expect(a.height).toBe(b.height);
+  const link = await page.locator(".board-link a").boundingBox();
+  expect(link.x + link.width).toBeLessThanOrEqual(a.x + a.width);
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeInViewport();
 });
