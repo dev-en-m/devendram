@@ -358,6 +358,25 @@ button[aria-pressed="true"] {
   white-space: pre-wrap;
 }
 
+.board-link {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.board-link a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+
+.board-link button {
+  flex: none;
+  color: var(--muted);
+}
+
 .board-meta {
   margin-top: 6px;
   font-size: 14px;

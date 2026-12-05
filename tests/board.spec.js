@@ -144,3 +144,13 @@ test("Escape closes the edit panel", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByLabel("Title")).toHaveCount(0);
 });
+
+test("a card note with a link shows the link apart, and Copy copies it", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await mockApi(page, [], [], [card(1, "ideas", "Read", { note: "See https://example.com/a." })]);
+  await owner(page);
+  await page.goto("/board.html");
+  await expect(page.locator(".board-link a")).toHaveAttribute("href", "https://example.com/a");
+  await page.getByRole("button", { name: "Copy link" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://example.com/a");
+});
