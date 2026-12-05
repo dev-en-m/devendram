@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COLUMNS, matches, moveLocal, tagsToText, textToTags } from "../../lib/board.js";
+import { COLUMNS, extractUrls, matches, moveLocal, tagsToText, textToTags } from "../../lib/board.js";
 
 const card = (id, col, title = `c${id}`) => ({ id, col, title, note: "", tags: [] });
 const ids = (cards, col) => cards.filter((c) => c.col === col).map((c) => c.id);
@@ -53,5 +53,17 @@ describe("moveLocal", () => {
   test("does not change the original list", () => {
     moveLocal(base, 1, "done", 0);
     expect(base[0].col).toBe("todo");
+  });
+});
+
+describe("extractUrls", () => {
+  test("returns links from a note without trailing punctuation", () => {
+    expect(extractUrls("See https://a.com/x, and (http://b.org/y).")).toEqual(["https://a.com/x", "http://b.org/y"]);
+  });
+  test("removes duplicates", () => {
+    expect(extractUrls("https://a.com https://a.com")).toEqual(["https://a.com"]);
+  });
+  test("returns an empty list when there is no link", () => {
+    expect(extractUrls("no link")).toEqual([]);
   });
 });

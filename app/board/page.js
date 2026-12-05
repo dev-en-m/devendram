@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clearToken, createCard, deleteCard, getToken, listBoard, moveCard, updateCard } from "../../lib/api.js";
-import { COLUMNS, matches, moveLocal, tagsToText, textToTags } from "../../lib/board.js";
+import { COLUMNS, extractUrls, matches, moveLocal, tagsToText, textToTags } from "../../lib/board.js";
 
 const colIndex = (cards, col, id) => cards.filter((c) => c.col === col).findIndex((c) => c.id === id);
 
@@ -205,6 +205,12 @@ export default function Board() {
             {card.title}
           </button>
           {card.note && <div className="board-note">{card.note}</div>}
+          {extractUrls(card.note).map((url) => (
+            <div key={url} className="board-link">
+              <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+              <button type="button" onClick={() => navigator.clipboard.writeText(url).catch(() => {})}>Copy link</button>
+            </div>
+          ))}
           {card.tags.length > 0 && <div className="board-meta">{tagsToText(card.tags)}</div>}
         </li>
       );
