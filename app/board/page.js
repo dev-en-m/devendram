@@ -204,13 +204,13 @@ export default function Board() {
           <button type="button" className="board-title" onClick={() => open(card)}>
             {card.title}
           </button>
-          {card.note && <div className="board-note">{card.note}</div>}
           {extractUrls(card.note).map((url) => (
             <div key={url} className="board-link">
               <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
               <button type="button" onClick={() => navigator.clipboard.writeText(url).catch(() => {})}>Copy link</button>
             </div>
           ))}
+          {card.note && <div className="board-note">{card.note}</div>}
           {card.tags.length > 0 && <div className="board-meta">{tagsToText(card.tags)}</div>}
         </li>
       );
