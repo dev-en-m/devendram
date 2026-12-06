@@ -61,6 +61,7 @@ test("the owner edits a card, and Cancel keeps it as it was", async ({ page }) =
   await owner(page);
   await page.goto("/board.html");
   await page.getByRole("button", { name: "Dark theme" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Title").fill("Light theme");
   await page.getByLabel("Note").fill("New note");
   await page.getByLabel(/^Tags/).fill("Site, Color");
@@ -70,6 +71,7 @@ test("the owner edits a card, and Cancel keeps it as it was", async ({ page }) =
   await expect(page.getByText("Site · Color")).toBeVisible();
 
   await page.getByRole("button", { name: "Light theme" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Title").fill("Changed");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("button", { name: "Light theme" })).toBeVisible();
@@ -135,14 +137,58 @@ test("delete removes a card, and Undo puts it back in the same place", async ({ 
   await expectTitles(page, /^To do/, ["Write report", "Update profile"]);
 });
 
-test("Escape closes the edit panel", async ({ page }) => {
+test("a click on a card opens a modal with the full card, and Escape closes it", async ({ page }) => {
+  await mockApi(page, [], [], seed());
+  await owner(page);
+  await page.goto("/board.html");
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  const modal = page.getByRole("dialog");
+  await expect(modal.getByRole("heading", { name: "Dark theme" })).toBeVisible();
+  await expect(modal.getByText("Muted text")).toBeVisible();
+  await expect(modal.getByText("Site · CSS")).toBeVisible();
+  await expect(modal.getByText("Ideas")).toBeVisible();
+  await expect(modal.getByLabel("Title")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dark theme" })).toBeFocused();
+});
+
+test("the modal shows a long note in full, with every link", async ({ page }) => {
+  const note = `${"Long line of text. ".repeat(40)}End https://example.com/a and https://example.com/b`;
+  await mockApi(page, [], [], [card(1, "ideas", "Read", { note })]);
+  await owner(page);
+  await page.goto("/board.html");
+  await page.getByRole("button", { name: "Read" }).click();
+  const modal = page.getByRole("dialog");
+  await expect(modal.locator(".board-note")).toContainText("End https://example.com/a");
+  await expect(modal.locator(".board-link a")).toHaveCount(2);
+  const box = await modal.locator(".board-note").boundingBox();
+  const lineHeight = await modal.locator(".board-note").evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+  expect(box.height).toBeGreaterThan(lineHeight * 5);
+});
+
+test("the Close button and a click outside the modal close it", async ({ page }) => {
   await mockApi(page, [], [], seed());
   await owner(page);
   await page.goto("/board.html");
   await page.getByRole("button", { name: "Read book" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Read book" }).click();
+  await page.mouse.click(5, 5);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("a long edit form is fully visible in the modal", async ({ page }) => {
+  await mockApi(page, [], [], seed());
+  await owner(page);
+  await page.goto("/board.html");
+  await page.getByRole("button", { name: "Read book" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
   await expect(page.getByLabel("Title")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save" })).toBeInViewport();
   await page.keyboard.press("Escape");
-  await expect(page.getByLabel("Title")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("a card note with a link shows the link apart, and Copy copies it", async ({ page, context }) => {

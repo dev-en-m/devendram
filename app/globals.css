@@ -398,6 +398,35 @@ button[aria-pressed="true"] {
   color: var(--muted);
 }
 
+.board-modal {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 24px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+}
+
+.board-modal::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.board-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.board-detail h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.board-detail .board-note {
+  overflow-wrap: anywhere;
+}
+
 .board-edit {
   display: flex;
   flex-direction: column;
