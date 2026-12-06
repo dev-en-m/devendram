@@ -215,8 +215,8 @@ export default function Board() {
         <button type="button" className="board-title" onClick={() => open(card)}>
           {card.title}
         </button>
-        {card.note && <div className="board-note">{card.note}</div>}
         {renderLinks(card)}
+        {card.note && <div className="board-note">{card.note}</div>}
         {card.tags.length > 0 && <div className="board-meta">{tagsToText(card.tags)}</div>}
       </li>
     );
