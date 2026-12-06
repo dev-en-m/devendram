@@ -36,6 +36,11 @@ for (const path of pages) {
   });
 }
 
+test("the work page shows its h1", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
+});
+
 test("nav marks the current page", async ({ page }) => {
   await page.goto("/work.html");
   await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "page");

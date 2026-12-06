@@ -6,7 +6,7 @@ export default function Page() {
   return (
     <>
 <section id="work-items" aria-labelledby="work-heading">
-                <h1 id="work-heading" className="visually-hidden">Selected Work</h1>
+                <h1 id="work-heading" className="page-head">Work</h1>
                 <div className="work-item">
                     <div className="work-item-data">
                         <p className="thing-date">Contract · Oct – Nov 2026</p>
