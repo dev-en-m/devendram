@@ -2,7 +2,7 @@ import { Figtree } from "next/font/google";
 import Link from "next/link";
 import Nav from "./components/Nav";
 import "./globals.css";
-import { baseOpenGraph, siteDescription, siteTitle } from "../lib/og";
+import { baseOpenGraph, siteDescription, siteTitle, twitter } from "../lib/og";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"], display: "swap" });
 
@@ -14,7 +14,7 @@ export const metadata = {
   description: siteDescription,
   alternates: { types: { "application/rss+xml": "/essays/feed.xml" } },
   openGraph: baseOpenGraph,
-  twitter: { card: "summary_large_image", images: ["/images/og.jpg"] },
+  twitter,
 };
 
 export const socials = [
