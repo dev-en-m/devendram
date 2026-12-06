@@ -11,6 +11,16 @@ test("og:image and twitter:image point to a small image", async ({ page, request
   expect((await res.body()).length).toBeLessThan(300000);
 });
 
+test("social tags give an image alt, a creator, and a type per page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /Devendra Mulewa/);
+  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute("content", /Devendra Mulewa/);
+  await expect(page.locator('meta[name="twitter:creator"]')).toHaveAttribute("content", "@Devendra5101");
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "profile");
+  await page.goto("/work.html");
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+});
+
 test("home page has Person and WebSite JSON-LD", async ({ page }) => {
   await page.goto("/");
   const raw = await page.locator('script[type="application/ld+json"]').textContent();
