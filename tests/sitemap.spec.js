@@ -10,7 +10,7 @@ test("sitemap lists all pages, with valid lastmod dates except for essays", asyn
   for (const d of dates) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("the essays entry has no lastmod", async ({ request }) => {
+test("the essays entry has no lastmod when the API is not reachable at build time", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   expect(xml).toContain("<loc>https://devendram.com/essays</loc>\n    </url>");
 });

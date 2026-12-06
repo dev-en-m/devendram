@@ -36,6 +36,19 @@ for (const path of pages) {
   });
 }
 
+test("the work page shows its h1", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
+});
+
+test("the footer links to the essays on every page, and the header does not", async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path);
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Essays" })).toHaveAttribute("href", "/essays");
+    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Essays" })).toHaveCount(0);
+  }
+});
+
 test("nav marks the current page", async ({ page }) => {
   await page.goto("/work.html");
   await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "page");

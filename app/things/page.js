@@ -1,10 +1,14 @@
 import { pageMeta } from "../../lib/og";
+import { itemList } from "../../lib/schema";
 
 export const metadata = pageMeta("/things.html", 'Things Built by Devendra Mulewa, Software Engineer', 'Things built and explored by Devendra Mulewa, a software engineer. See AI and RAG tools, workflow automation, deploy kits, and open source side projects.');
+
+const items = ["User Core", "Loop", "Deploy Kit", "Lead Flow", "Profile RAG", "Career RAG", "LLM Judge Harness", "pls", "Interests Filter for X"];
 
 export default function Page() {
   return (
     <>
+<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList("/things.html", "Things", items)) }} />
 <section id="work-items" aria-labelledby="things-heading">
                 <h1 id="things-heading" className="page-head">Things</h1>
                 <div className="work-item thing-card">
