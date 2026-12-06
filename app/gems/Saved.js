@@ -15,9 +15,9 @@ import { expiryLabel, shareUrl } from "../../lib/share.js";
 import { dayLabel, groupByDay, todayOnly } from "./days.js";
 import { FILTERS, bySource } from "./filter.js";
 
-export default function Saved({ today = false }) {
+export default function Saved({ today = false, initial = null }) {
   const [token, setTokenState] = useState(null);
-  const [items, setItems] = useState(null);
+  const [items, setItems] = useState(initial);
   const [source, setSource] = useState("all");
   const [notice, setNotice] = useState(null);
 
