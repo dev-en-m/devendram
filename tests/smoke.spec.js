@@ -36,6 +36,11 @@ for (const path of pages) {
   });
 }
 
+test("the work page shows its h1", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
+});
+
 test("the footer links to the essays on every page, and the header does not", async ({ page }) => {
   for (const path of pages) {
     await page.goto(path);

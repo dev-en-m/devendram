@@ -10,7 +10,7 @@ export default function Page() {
     <>
 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList("/work.html", "Work", items)) }} />
 <section id="work-items" aria-labelledby="work-heading">
-                <h1 id="work-heading" className="visually-hidden">Selected Work</h1>
+                <h1 id="work-heading" className="page-head">Work</h1>
                 <div className="work-item">
                     <div className="work-item-data">
                         <p className="thing-date">Contract · Oct – Nov 2026</p>
