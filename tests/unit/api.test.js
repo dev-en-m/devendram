@@ -11,6 +11,7 @@ import {
   getToken,
   listBoard,
   listBookmarks,
+  listPublicBookmarks,
   moveCard,
   listEssays,
   publishEssay,
@@ -60,6 +61,22 @@ describe("listBookmarks", () => {
     responses.push({ ok: false, status: 401 }, { ok: false, status: 500 });
     await expect(listBookmarks("bad")).rejects.toThrow("unauthorized");
     await expect(listBookmarks("tok")).rejects.toThrow("failed");
+  });
+});
+
+describe("listPublicBookmarks", () => {
+  test("returns the public rows without a token", async () => {
+    responses.push({ ok: true, status: 200, json: async () => [{ id: 1 }] });
+    expect(await listPublicBookmarks()).toEqual([{ id: 1 }]);
+    expect(calls[0].init.headers.authorization).toBeUndefined();
+  });
+  test("returns null when the api fails or is not reachable", async () => {
+    responses.push({ ok: false, status: 500 });
+    expect(await listPublicBookmarks()).toBeNull();
+    globalThis.fetch = async () => {
+      throw new Error("offline");
+    };
+    expect(await listPublicBookmarks()).toBeNull();
   });
 });
 

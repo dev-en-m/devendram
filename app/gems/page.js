@@ -1,9 +1,11 @@
 import Saved from "./Saved";
+import { listPublicBookmarks } from "../../lib/api.js";
 import { pageMeta } from "../../lib/og";
 
 export const metadata = pageMeta("/gems.html", 'Gems: Saved Links by Devendra Mulewa, Software Engineer', 'Small, useful corners of the internet worth keeping close. Devendra Mulewa, a software engineer, saves the tools, pages, and posts he finds useful here.');
 
-export default function Page() {
+export default async function Page() {
+  const initial = await listPublicBookmarks();
   return (
     <>
 <h1 className="page-head">Gems</h1>
@@ -53,7 +55,7 @@ export default function Page() {
                 </li>
             </ul>
             </section>
-      <Saved />
+      <Saved initial={initial} />
     </>
   );
 }
