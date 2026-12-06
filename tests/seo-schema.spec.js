@@ -46,9 +46,27 @@ test("home page has Person and WebSite JSON-LD", async ({ page }) => {
   expect(site.publisher).toEqual({ "@id": "https://devendram.com/#person" });
 });
 
-test("other pages have no JSON-LD", async ({ page }) => {
-  await page.goto("/work.html");
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+for (const [path, name] of [
+  ["/work.html", "Work"],
+  ["/things.html", "Things"],
+]) {
+  test(`${path} has an ItemList that matches its headings`, async ({ page }) => {
+    await page.goto(path);
+    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    const titles = (await page.locator("h2").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(data["@type"]).toBe("ItemList");
+    expect(data.name).toBe(name);
+    expect(data.url).toBe(`https://devendram.com${path}`);
+    expect(data.numberOfItems).toBe(titles.length);
+    expect(data.itemListElement.map((item) => item.name)).toEqual(titles);
+  });
+}
+
+test("the archive and gems pages have no JSON-LD", async ({ page }) => {
+  for (const path of ["/archive.html", "/gems.html"]) {
+    await page.goto(path);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  }
 });
 
 test("the profile picture is not published", async ({ request }) => {
