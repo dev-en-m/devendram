@@ -11,21 +11,29 @@ test("og:image and twitter:image point to a small image", async ({ page, request
   expect((await res.body()).length).toBeLessThan(300000);
 });
 
-test("home page has Person JSON-LD", async ({ page }) => {
+test("home page has Person and WebSite JSON-LD", async ({ page }) => {
   await page.goto("/");
   const raw = await page.locator('script[type="application/ld+json"]').textContent();
   const data = JSON.parse(raw);
   expect(data["@context"]).toBe("https://schema.org");
-  expect(data["@type"]).toBe("Person");
-  expect(data.name).toBe("Devendra Mulewa");
-  expect(data.url).toBe("https://devendram.com");
-  expect(data.jobTitle).toBe("Software Engineer");
-  expect(data.sameAs).toEqual([
+  const person = data["@graph"].find((node) => node["@type"] === "Person");
+  expect(person["@id"]).toBe("https://devendram.com/#person");
+  expect(person.name).toBe("Devendra Mulewa");
+  expect(person.url).toBe("https://devendram.com");
+  expect(person.jobTitle).toBe("Software Engineer");
+  expect(person.description).toContain("software engineer in India");
+  expect(person.knowsAbout).toEqual(["Software systems", "Developer tools", "AI products"]);
+  expect(person.sameAs).toEqual([
     "https://x.com/Devendra5101",
     "https://linkedin.com/in/devendramulewa",
     "https://github.com/dev-en-m",
     "https://www.upwork.com/freelancers/~01f65a9370e897fcef?mp_source=share",
   ]);
+  const site = data["@graph"].find((node) => node["@type"] === "WebSite");
+  expect(site.url).toBe("https://devendram.com");
+  expect(site.name).toBe("Devendra Mulewa");
+  expect(site.inLanguage).toBe("en");
+  expect(site.publisher).toEqual({ "@id": "https://devendram.com/#person" });
 });
 
 test("other pages have no JSON-LD", async ({ page }) => {

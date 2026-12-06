@@ -1,6 +1,6 @@
 import Saved from "./gems/Saved";
 import { socials } from "./layout";
-import { openGraphFor } from "../lib/og";
+import { openGraphFor, siteDescription } from "../lib/og";
 
 export const metadata = {
   alternates: { canonical: "/", types: { "application/rss+xml": "/essays/feed.xml" } },
@@ -9,19 +9,36 @@ export const metadata = {
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-const person = {
+const site = "https://devendram.com";
+
+const schema = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Devendra Mulewa",
-  url: "https://devendram.com",
-  jobTitle: "Software Engineer",
-  sameAs: socials.map(([, href]) => href),
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${site}/#person`,
+      name: "Devendra Mulewa",
+      url: site,
+      jobTitle: "Software Engineer",
+      description: siteDescription,
+      knowsAbout: ["Software systems", "Developer tools", "AI products"],
+      sameAs: socials.map(([, href]) => href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site}/#website`,
+      url: site,
+      name: "Devendra Mulewa",
+      inLanguage: "en",
+      publisher: { "@id": `${site}/#person` },
+    },
+  ],
 };
 
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <h1 className="visually-hidden">Devendra Mulewa</h1>
       <p>
         I am Devendra, a holistic software engineer based in India. I design and build software systems and user
