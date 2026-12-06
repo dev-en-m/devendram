@@ -38,6 +38,9 @@ export default function RootLayout({ children }) {
         <footer>
           <p>Devendra Mulewa</p>
           <ul>
+            <li>
+              <a href="/essays">Essays</a>
+            </li>
             {socials.map(([label, href]) => (
               <li key={label}>
                 <a href={href} target="_blank" rel="noopener noreferrer">
