@@ -119,7 +119,7 @@ describe("createExtension", () => {
     const urls = [];
     const fake = fakeChrome({ local });
     const fetch = async (url, init) => (
-      urls.push(url), sent.push(JSON.parse(init.body)), { ok: true, status: 200, json: async () => ({ saved: 1, skipped: 0 }) }
+      urls.push(url), sent.push(JSON.parse(init.body)), { ok: true, status: 200, json: async () => ({ saved: 1, skipped: 0, added: 1 }) }
     );
     createExtension(fake.chrome, fetch);
     return { ...fake, sent, urls };
@@ -151,7 +151,7 @@ describe("createExtension", () => {
     await Bun.sleep(10);
     expect(keep).toBe(true);
     expect(sent[0].items).toHaveLength(1);
-    expect(replies).toEqual([{ saved: 1, skipped: 0 }]);
+    expect(replies).toEqual([{ saved: 1, skipped: 0, added: 1 }]);
   });
 
   test("answers an error when the X import fails", async () => {

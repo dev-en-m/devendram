@@ -42,7 +42,7 @@ export async function runImport({ doc, win, send, sleep, setStatus, batch = BATC
       setStatus(`Found ${seen.size}...`);
       while (pending.length >= batch && !caughtUp) {
         const answer = await flush(pending.splice(0, batch));
-        caughtUp = stopWhenKnown && answer.saved === 0;
+        caughtUp = stopWhenKnown && answer.added === 0;
       }
       win.scrollBy(0, win.innerHeight * 0.9);
       await sleep(1200);

@@ -72,16 +72,16 @@ describe("runImport", () => {
     expect(statuses.at(-1)).toBe("Import failed: Set the token first. Imported 0 before the error.");
   });
 
-  test("with stopWhenKnown it stops after a batch that saved nothing", async () => {
+  test("with stopWhenKnown it stops after a batch with no new link", async () => {
     const { doc, win } = scripted([tweets(0, 30), tweets(30, 60), tweets(60, 90), tweets(90, 120)]);
     const sent = [];
-    const answers = [{ saved: 5, skipped: 15 }, { saved: 0, skipped: 20 }];
+    const answers = [{ saved: 20, skipped: 0, added: 5 }, { saved: 20, skipped: 0, added: 0 }];
     const send = async (items) => (sent.push(items.length), answers.shift());
     const statuses = [];
     const totals = await runImport({ doc, win, send, sleep: async () => {}, setStatus: (t) => statuses.push(t), batch: 20, stopWhenKnown: true });
     expect(sent).toEqual([20, 20]);
-    expect(totals).toEqual({ saved: 5, skipped: 35 });
-    expect(statuses.at(-1)).toBe("Done. Imported 5, skipped 35.");
+    expect(totals).toEqual({ saved: 40, skipped: 0 });
+    expect(statuses.at(-1)).toBe("Done. Imported 40, skipped 0.");
   });
 
   test("with stopWhenKnown it still sends the last partial batch when the page ends", async () => {
@@ -92,10 +92,10 @@ describe("runImport", () => {
     expect(sent).toEqual([20, 5]);
   });
 
-  test("without stopWhenKnown a batch that saved nothing does not stop the import", async () => {
+  test("without stopWhenKnown a batch with no new link does not stop the import", async () => {
     const { doc, win } = scripted([tweets(0, 60)]);
     const sent = [];
-    const send = async (items) => (sent.push(items.length), { saved: 0, skipped: items.length });
+    const send = async (items) => (sent.push(items.length), { saved: items.length, skipped: 0, added: 0 });
     await runImport({ doc, win, send, sleep: async () => {}, setStatus: () => {}, batch: 20 });
     expect(sent).toEqual([20, 20, 20]);
   });
