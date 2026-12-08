@@ -34,6 +34,7 @@ You can run the import again. A link that is already saved is not saved twice. T
 3. The box shows "Done. Imported N, skipped M." at the end.
 
 - The import saves only tweets that show the remove-bookmark button.
-- X does not tell the date of a bookmark. Imported X bookmarks get today's date.
+- X does not tell the date of a bookmark. Imported X bookmarks get the date of the tweet. A tweet without a date gets today's date.
+- To replace the dates of X bookmarks you saved before, run the import again. A saved link gets the older of its two dates.
 - The link is valid for 2 minutes after you click the button. If the page does not start, click the button again.
 - You can run it again. A link that is already saved is not saved twice.
