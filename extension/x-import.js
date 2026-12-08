@@ -12,7 +12,9 @@ export function collectVisible(doc) {
     const hrefs = [...article.querySelectorAll('a[href*="/status/"]')].map((a) => a.getAttribute("href"));
     const url = statusUrl(hrefs);
     if (!url) return [];
-    return [{ url, title: article.querySelector('[data-testid="tweetText"]')?.textContent ?? "", source: "x" }];
+    const created_at = article.querySelector("time[datetime]")?.getAttribute("datetime");
+    const title = article.querySelector('[data-testid="tweetText"]')?.textContent ?? "";
+    return [{ url, title, source: "x", ...(created_at && { created_at }) }];
   });
 }
 

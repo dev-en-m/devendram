@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { collectVisible, maybeImport, runImport, statusBox } from "../x-import.js";
 
-const article = ({ href, text, bookmarked = true }) => ({
+const article = ({ href, text, bookmarked = true, time }) => ({
   querySelector: (sel) => {
+    if (sel === "time[datetime]") return time ? { getAttribute: () => time } : null;
     if (sel === '[data-testid="removeBookmark"]') return bookmarked ? {} : null;
     if (sel === '[data-testid="tweetText"]') return text === undefined ? null : { textContent: text };
     return null;
@@ -14,14 +15,15 @@ describe("collectVisible", () => {
   test("keeps bookmarked tweets with a tweet link", () => {
     const doc = {
       querySelectorAll: () => [
-        article({ href: "/a/status/1", text: "one" }),
+        article({ href: "/a/status/1", text: "one", time: "2023-04-05T06:07:08.000Z" }),
         article({ href: "/b/status/2" }),
         article({ href: "/c/status/3", text: "ad", bookmarked: false }),
         article({}),
       ],
     };
+    expect(collectVisible(doc).map((item) => "created_at" in item)).toEqual([true, false]);
     expect(collectVisible(doc)).toEqual([
-      { url: "https://x.com/a/status/1", title: "one", source: "x" },
+      { url: "https://x.com/a/status/1", title: "one", source: "x", created_at: "2023-04-05T06:07:08.000Z" },
       { url: "https://x.com/b/status/2", title: "", source: "x" },
     ]);
   });
