@@ -55,11 +55,11 @@ export async function runImport({ doc, win, send, sleep, setStatus, batch = BATC
   return totals;
 }
 
-export async function maybeImport({ storage, location, now, run }) {
-  const { importX } = await storage.get("importX");
-  if (importX === undefined || !PAGES.includes(location.pathname)) return;
-  await storage.remove("importX");
-  if (now() - importX <= FLAG_MAX_AGE) await run();
+export async function maybeImport({ storage, location, now, run, key = "importX" }) {
+  const stamp = (await storage.get(key))[key];
+  if (stamp === undefined || !PAGES.includes(location.pathname)) return;
+  await storage.remove(key);
+  if (now() - stamp <= FLAG_MAX_AGE) await run();
 }
 
 export function statusBox(doc) {

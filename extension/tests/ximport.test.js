@@ -116,14 +116,15 @@ describe("runImport", () => {
 });
 
 describe("maybeImport", () => {
-  const make = ({ stored, path = "/i/bookmarks", now = 1000 }) => {
+  const make = ({ stored, path = "/i/bookmarks", now = 1000, key = "importX" }) => {
     const removed = [];
     let ran = 0;
     return {
       removed,
       ran: () => ran,
       args: {
-        storage: { get: async () => ({ importX: stored }), remove: async (k) => removed.push(k) },
+        storage: { get: async (k) => ({ [k]: stored }), remove: async (k) => removed.push(k) },
+        key,
         location: { pathname: path },
         now: () => now,
         run: async () => (ran += 1),
@@ -153,6 +154,12 @@ describe("maybeImport", () => {
     await maybeImport(t.args);
     expect(t.ran()).toBe(1);
     expect(t.removed).toEqual(["importX"]);
+  });
+  test("reads and clears the flag that the key names", async () => {
+    const t = make({ stored: 900, key: "syncX" });
+    await maybeImport(t.args);
+    expect(t.ran()).toBe(1);
+    expect(t.removed).toEqual(["syncX"]);
   });
   test("keeps the flag on other pages", async () => {
     const t = make({ stored: 900, path: "/home" });
