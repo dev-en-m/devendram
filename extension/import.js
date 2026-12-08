@@ -18,7 +18,7 @@ export function chromeItems(tree) {
 export async function importItems({ items, fetch, getConfig }) {
   const { apiUrl, token } = await getConfig();
   if (!token) throw new Error("Set the token first");
-  const totals = { saved: 0, skipped: 0 };
+  const totals = { saved: 0, skipped: 0, added: 0 };
   for (let i = 0; i < items.length; i += BATCH) {
     const res = await fetch(new URL("/api/bookmarks/import", apiUrl).toString(), {
       method: "POST",
@@ -29,6 +29,7 @@ export async function importItems({ items, fetch, getConfig }) {
     const answer = await res.json();
     totals.saved += answer.saved;
     totals.skipped += answer.skipped;
+    totals.added += answer.added;
   }
   return totals;
 }

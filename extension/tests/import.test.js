@@ -47,16 +47,16 @@ function setup({ config = { apiUrl: "https://site.test/", token: "tok" }, replie
 
 describe("importItems", () => {
   test("sends batches of 200 and adds up the answers", async () => {
-    const { calls, run } = setup({ replies: [{ saved: 199, skipped: 1 }, { saved: 50, skipped: 0 }] });
+    const { calls, run } = setup({ replies: [{ saved: 199, skipped: 1, added: 4 }, { saved: 50, skipped: 0, added: 2 }] });
     const items = Array.from({ length: 250 }, (_, i) => ({ url: `https://a.com/${i}` }));
-    expect(await run(items)).toEqual({ saved: 249, skipped: 1 });
+    expect(await run(items)).toEqual({ saved: 249, skipped: 1, added: 6 });
     expect(calls.map((c) => c.body.items.length)).toEqual([200, 50]);
     expect(calls[0].url).toBe("https://site.test/api/bookmarks/import");
     expect(calls[0].headers.authorization).toBe("Bearer tok");
   });
   test("an empty list sends nothing", async () => {
     const { calls, run } = setup();
-    expect(await run([])).toEqual({ saved: 0, skipped: 0 });
+    expect(await run([])).toEqual({ saved: 0, skipped: 0, added: 0 });
     expect(calls).toHaveLength(0);
   });
   test("fails with a clear message when the token is missing or the server refuses", async () => {
