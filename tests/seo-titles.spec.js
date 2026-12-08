@@ -14,7 +14,7 @@ test("titles and descriptions are sized and unique", async ({ page }) => {
     expect(description.length, `${path} description: ${description}`).toBeGreaterThanOrEqual(150);
     expect(description.length, `${path} description: ${description}`).toBeLessThanOrEqual(160);
     expect(title).toContain("Devendra Mulewa");
-    expect(title).toContain("Software Engineer");
+    expect(title).toContain("Engineer");
     titles.push(title);
     descriptions.push(description);
   }

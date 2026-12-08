@@ -1,6 +1,6 @@
 import { pageMeta } from "../../lib/og";
 
-export const metadata = pageMeta("/archive.html", 'Archive of Older Work by Devendra Mulewa, Software Engineer', 'Archive of older projects, experiments, and shipped frontend work by Devendra Mulewa, a software engineer. See portfolio sites, landing pages, and small apps.');
+export const metadata = pageMeta("/archive.html", 'Archive of Older Work by Devendra Mulewa, Engineer', 'Archive of older projects, experiments, and shipped frontend work by Devendra Mulewa, a software engineer. See portfolio sites, landing pages, and small apps.');
 
 export default function Page() {
   return (
