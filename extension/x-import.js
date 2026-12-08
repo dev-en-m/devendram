@@ -16,7 +16,7 @@ export function collectVisible(doc) {
   });
 }
 
-export async function runImport({ doc, win, send, sleep, setStatus }) {
+export async function runImport({ doc, win, send, sleep, setStatus, batch = BATCH, stopWhenKnown = false }) {
   const seen = new Set();
   const pending = [];
   const totals = { saved: 0, skipped: 0 };
@@ -25,10 +25,12 @@ export async function runImport({ doc, win, send, sleep, setStatus }) {
     if (answer.error) throw new Error(answer.error);
     totals.saved += answer.saved;
     totals.skipped += answer.skipped;
+    return answer;
   };
   try {
     let quiet = 0;
-    for (let step = 0; step < MAX_STEPS && quiet < QUIET_LIMIT; step += 1) {
+    let caughtUp = false;
+    for (let step = 0; step < MAX_STEPS && quiet < QUIET_LIMIT && !caughtUp; step += 1) {
       const before = seen.size;
       for (const item of collectVisible(doc)) {
         if (!seen.has(item.url)) {
@@ -38,11 +40,14 @@ export async function runImport({ doc, win, send, sleep, setStatus }) {
       }
       quiet = seen.size > before ? 0 : quiet + 1;
       setStatus(`Found ${seen.size}...`);
-      while (pending.length >= BATCH) await flush(pending.splice(0, BATCH));
+      while (pending.length >= batch && !caughtUp) {
+        const answer = await flush(pending.splice(0, batch));
+        caughtUp = stopWhenKnown && answer.added === 0;
+      }
       win.scrollBy(0, win.innerHeight * 0.9);
       await sleep(1200);
     }
-    if (pending.length > 0) await flush(pending.splice(0));
+    if (pending.length > 0 && !caughtUp) await flush(pending.splice(0));
     setStatus(`Done. Imported ${totals.saved}, skipped ${totals.skipped}.`);
   } catch (error) {
     setStatus(`Import failed: ${error.message}. Imported ${totals.saved} before the error.`);
