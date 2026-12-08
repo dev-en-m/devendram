@@ -14,6 +14,7 @@ Saves every Chrome bookmark and every X (Twitter) bookmark to your server.
 - Chrome bookmark: the extension saves the link when you press the star.
 - X bookmark: the extension saves the tweet link when you click the bookmark button on x.com.
 - Items are private by default. Log in on the Gems page of the site to make an item public.
+- X bookmarks saved on the phone: when Chrome starts, the extension opens `x.com/i/bookmarks` in a background tab and saves the new links. It stops when a batch has only saved links. It runs at most once every 6 hours. It needs a token and a logged-in x.com in this Chrome profile. The tab closes when the sync ends, or after 10 minutes.
 - If the server is not reachable, the extension keeps the link and retries every 15 minutes.
 
 The API URL is `https://api.devendram.com` by default. For local tests, use `http://localhost:<port>`. The manifest allows both.

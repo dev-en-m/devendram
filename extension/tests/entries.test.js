@@ -33,7 +33,7 @@ test("background.js registers every listener", async () => {
   expect(created).toEqual([["flush", { periodInMinutes: 15 }]]);
 });
 
-test("x-loader.js listens for clicks, forwards a bookmark, and starts a fresh import on the bookmarks page", async () => {
+test("x-loader.js listens for clicks, forwards a bookmark, and starts a fresh import and a quiet sync on the bookmarks page", async () => {
   const listeners = [];
   const sent = [];
   const articles = [
@@ -59,7 +59,7 @@ test("x-loader.js listens for clicks, forwards a bookmark, and starts a fresh im
         callback?.({ saved: 0, skipped: 0 });
       },
     },
-    storage: { local: { get: async () => ({ importX: Date.now() }), remove: async (key) => removed.push(key) } },
+    storage: { local: { get: async (key) => ({ [key]: Date.now() }), remove: async (key) => removed.push(key) } },
   };
   const realSetTimeout = globalThis.setTimeout;
   globalThis.setTimeout = (fn) => realSetTimeout(fn, 0);
@@ -69,7 +69,8 @@ test("x-loader.js listens for clicks, forwards a bookmark, and starts a fresh im
   } finally {
     globalThis.setTimeout = realSetTimeout;
   }
-  expect(removed).toEqual(["importX"]);
+  expect(removed.sort()).toEqual(["importX", "syncX"]);
+  expect(sent.map((m) => m.type)).toContain("x-sync-done");
   expect(sent.find((m) => m.type === "x-import").items).toEqual([{ url: "https://x.com/u/status/9", title: "", source: "x" }]);
   expect(listeners).toHaveLength(1);
   const [type, handler, capture] = listeners[0];
