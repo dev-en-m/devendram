@@ -90,7 +90,15 @@ function fakeChrome({ local = {} } = {}) {
   const listeners = {};
   const on = (name) => ({ addListener: (fn) => (listeners[name] = fn) });
   const alarms = [];
+  const tabs = { created: [], removed: [] };
   const chrome = {
+    tabs: {
+      create: async (info) => (tabs.created.push(info), { id: 77 }),
+      remove: async (id) => {
+        tabs.removed.push(id);
+        if (tabs.fail) throw new Error("No tab");
+      },
+    },
     bookmarks: { onCreated: on("created") },
     runtime: { onMessage: on("message"), onStartup: on("startup"), onInstalled: on("installed") },
     alarms: { create: (...args) => alarms.push(args), onAlarm: on("alarm") },
@@ -102,7 +110,7 @@ function fakeChrome({ local = {} } = {}) {
       },
     },
   };
-  return { chrome, listeners, alarms, local };
+  return { chrome, listeners, alarms, local, tabs };
 }
 
 describe("createExtension", () => {
@@ -111,7 +119,7 @@ describe("createExtension", () => {
     const urls = [];
     const fake = fakeChrome({ local });
     const fetch = async (url, init) => (
-      urls.push(url), sent.push(JSON.parse(init.body)), { ok: true, status: 200, json: async () => ({ saved: 1, skipped: 0 }) }
+      urls.push(url), sent.push(JSON.parse(init.body)), { ok: true, status: 200, json: async () => ({ saved: 1, skipped: 0, added: 1 }) }
     );
     createExtension(fake.chrome, fetch);
     return { ...fake, sent, urls };
@@ -143,7 +151,7 @@ describe("createExtension", () => {
     await Bun.sleep(10);
     expect(keep).toBe(true);
     expect(sent[0].items).toHaveLength(1);
-    expect(replies).toEqual([{ saved: 1, skipped: 0 }]);
+    expect(replies).toEqual([{ saved: 1, skipped: 0, added: 1 }]);
   });
 
   test("answers an error when the X import fails", async () => {
@@ -155,7 +163,7 @@ describe("createExtension", () => {
   });
 
   test("uses the default api url and flushes on startup, install, and alarm", async () => {
-    const { listeners, alarms, local, sent, urls } = build({ token: "tok" });
+    const { listeners, alarms, local, sent, urls } = build({ token: "tok", lastSyncX: Date.now() });
     local.pending = [{ url: "https://q.com", title: "", source: "chrome" }];
     await listeners.startup();
     expect(sent).toHaveLength(1);
@@ -166,6 +174,72 @@ describe("createExtension", () => {
     await listeners.alarm({ name: "other" });
     expect(sent).toHaveLength(2);
     expect(alarms).toEqual([["flush", { periodInMinutes: 15 }]]);
+  });
+});
+
+describe("X sync on startup", () => {
+  const HOUR = 60 * 60 * 1000;
+  function build(local) {
+    const fake = fakeChrome({ local });
+    createExtension(fake.chrome, async () => ({ ok: true, json: async () => ({}) }));
+    return fake;
+  }
+
+  test("opens the X bookmarks page in a background tab and records the sync", async () => {
+    const { listeners, tabs, local, alarms } = build({ token: "tok" });
+    const before = Date.now();
+    await listeners.startup();
+    expect(tabs.created).toEqual([{ url: "https://x.com/i/bookmarks", active: false }]);
+    expect(local.syncX).toBeGreaterThanOrEqual(before);
+    expect(local.lastSyncX).toBe(local.syncX);
+    expect(local.syncTab).toBe(77);
+    expect(alarms).toContainEqual(["closeSync", { delayInMinutes: 10 }]);
+  });
+
+  test("does not sync again within 6 hours", async () => {
+    const { listeners, tabs } = build({ token: "tok", lastSyncX: Date.now() - 5 * HOUR });
+    await listeners.startup();
+    expect(tabs.created).toEqual([]);
+  });
+
+  test("syncs again after 6 hours", async () => {
+    const { listeners, tabs } = build({ token: "tok", lastSyncX: Date.now() - 7 * HOUR });
+    await listeners.startup();
+    expect(tabs.created).toHaveLength(1);
+  });
+
+  test("does not sync without a token", async () => {
+    const { listeners, tabs } = build({});
+    await listeners.startup();
+    expect(tabs.created).toEqual([]);
+  });
+
+  test("closes the sync tab when the page says it is done, and forgets the tab", async () => {
+    const { listeners, tabs, local } = build({ token: "tok", syncTab: 77 });
+    listeners.message({ type: "x-sync-done" }, { tab: { id: 77 } });
+    await Bun.sleep(10);
+    expect(tabs.removed).toEqual([77]);
+    expect(local.syncTab).toBeNull();
+  });
+
+  test("the close alarm removes a tab that is still open", async () => {
+    const { listeners, tabs, local } = build({ token: "tok", syncTab: 77 });
+    await listeners.alarm({ name: "closeSync" });
+    expect(tabs.removed).toEqual([77]);
+    expect(local.syncTab).toBeNull();
+  });
+
+  test("the close alarm does nothing when the tab is already gone", async () => {
+    const { listeners, tabs } = build({ token: "tok", syncTab: null });
+    await listeners.alarm({ name: "closeSync" });
+    expect(tabs.removed).toEqual([]);
+  });
+
+  test("the close alarm ignores a tab that the user closed", async () => {
+    const { listeners, tabs } = build({ token: "tok", syncTab: 77 });
+    tabs.fail = true;
+    await listeners.alarm({ name: "closeSync" });
+    expect(tabs.removed).toEqual([77]);
   });
 });
 

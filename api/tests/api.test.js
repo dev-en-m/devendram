@@ -140,7 +140,7 @@ describe("POST /api/bookmarks/import", () => {
   test("saves a batch and reports the counts", async () => {
     const res = await post({ body: { items: [{ url: "https://a.com/1" }, { url: "nope" }] } });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ saved: 1, skipped: 1 });
+    expect(await res.json()).toEqual({ saved: 1, skipped: 1, added: 1 });
   });
   test("rejects a body without items, or with too many", async () => {
     expect((await post({ body: {} })).status).toBe(400);
@@ -151,7 +151,7 @@ describe("POST /api/bookmarks/import", () => {
   });
   test("accepts 500 items with long titles", async () => {
     const items = Array.from({ length: 500 }, (_, i) => ({ url: `https://a.com/${i}`, title: "t".repeat(300) }));
-    expect(await (await post({ body: { items } })).json()).toEqual({ saved: 500, skipped: 0 });
+    expect(await (await post({ body: { items } })).json()).toEqual({ saved: 500, skipped: 0, added: 500 });
   });
 });
 

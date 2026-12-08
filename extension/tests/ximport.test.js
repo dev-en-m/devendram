@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { collectVisible, maybeImport, runImport, statusBox } from "../x-import.js";
 
-const article = ({ href, text, bookmarked = true }) => ({
+const article = ({ href, text, bookmarked = true, time }) => ({
   querySelector: (sel) => {
+    if (sel === "time[datetime]") return time ? { getAttribute: () => time } : null;
     if (sel === '[data-testid="removeBookmark"]') return bookmarked ? {} : null;
     if (sel === '[data-testid="tweetText"]') return text === undefined ? null : { textContent: text };
     return null;
@@ -14,14 +15,15 @@ describe("collectVisible", () => {
   test("keeps bookmarked tweets with a tweet link", () => {
     const doc = {
       querySelectorAll: () => [
-        article({ href: "/a/status/1", text: "one" }),
+        article({ href: "/a/status/1", text: "one", time: "2023-04-05T06:07:08.000Z" }),
         article({ href: "/b/status/2" }),
         article({ href: "/c/status/3", text: "ad", bookmarked: false }),
         article({}),
       ],
     };
+    expect(collectVisible(doc).map((item) => "created_at" in item)).toEqual([true, false]);
     expect(collectVisible(doc)).toEqual([
-      { url: "https://x.com/a/status/1", title: "one", source: "x" },
+      { url: "https://x.com/a/status/1", title: "one", source: "x", created_at: "2023-04-05T06:07:08.000Z" },
       { url: "https://x.com/b/status/2", title: "", source: "x" },
     ]);
   });
@@ -72,6 +74,34 @@ describe("runImport", () => {
     expect(statuses.at(-1)).toBe("Import failed: Set the token first. Imported 0 before the error.");
   });
 
+  test("with stopWhenKnown it stops after a batch with no new link", async () => {
+    const { doc, win } = scripted([tweets(0, 30), tweets(30, 60), tweets(60, 90), tweets(90, 120)]);
+    const sent = [];
+    const answers = [{ saved: 20, skipped: 0, added: 5 }, { saved: 20, skipped: 0, added: 0 }];
+    const send = async (items) => (sent.push(items.length), answers.shift());
+    const statuses = [];
+    const totals = await runImport({ doc, win, send, sleep: async () => {}, setStatus: (t) => statuses.push(t), batch: 20, stopWhenKnown: true });
+    expect(sent).toEqual([20, 20]);
+    expect(totals).toEqual({ saved: 40, skipped: 0 });
+    expect(statuses.at(-1)).toBe("Done. Imported 40, skipped 0.");
+  });
+
+  test("with stopWhenKnown it still sends the last partial batch when the page ends", async () => {
+    const { doc, win } = scripted([tweets(0, 25)]);
+    const sent = [];
+    const send = async (items) => (sent.push(items.length), { saved: items.length, skipped: 0 });
+    await runImport({ doc, win, send, sleep: async () => {}, setStatus: () => {}, batch: 20, stopWhenKnown: true });
+    expect(sent).toEqual([20, 5]);
+  });
+
+  test("without stopWhenKnown a batch with no new link does not stop the import", async () => {
+    const { doc, win } = scripted([tweets(0, 60)]);
+    const sent = [];
+    const send = async (items) => (sent.push(items.length), { saved: items.length, skipped: 0, added: 0 });
+    await runImport({ doc, win, send, sleep: async () => {}, setStatus: () => {}, batch: 20 });
+    expect(sent).toEqual([20, 20, 20]);
+  });
+
   test("reports an error from the background and keeps what was saved", async () => {
     const { doc, win } = scripted([tweets(0, 100), tweets(100, 110)]);
     const statuses = [];
@@ -88,14 +118,15 @@ describe("runImport", () => {
 });
 
 describe("maybeImport", () => {
-  const make = ({ stored, path = "/i/bookmarks", now = 1000 }) => {
+  const make = ({ stored, path = "/i/bookmarks", now = 1000, key = "importX" }) => {
     const removed = [];
     let ran = 0;
     return {
       removed,
       ran: () => ran,
       args: {
-        storage: { get: async () => ({ importX: stored }), remove: async (k) => removed.push(k) },
+        storage: { get: async (k) => ({ [k]: stored }), remove: async (k) => removed.push(k) },
+        key,
         location: { pathname: path },
         now: () => now,
         run: async () => (ran += 1),
@@ -125,6 +156,12 @@ describe("maybeImport", () => {
     await maybeImport(t.args);
     expect(t.ran()).toBe(1);
     expect(t.removed).toEqual(["importX"]);
+  });
+  test("reads and clears the flag that the key names", async () => {
+    const t = make({ stored: 900, key: "syncX" });
+    await maybeImport(t.args);
+    expect(t.ran()).toBe(1);
+    expect(t.removed).toEqual(["syncX"]);
   });
   test("keeps the flag on other pages", async () => {
     const t = make({ stored: 900, path: "/home" });
