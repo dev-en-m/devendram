@@ -149,9 +149,6 @@ export default function Board() {
     } else if (event.target.name === "title" && event.key === "Enter" && !event.shiftKey && event.target.form.dataset.col) {
       event.preventDefault();
       event.target.form.requestSubmit();
-    } else if (editing !== null && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      save(cards.find((c) => c.id === editing));
     }
   };
 
@@ -234,6 +231,13 @@ export default function Board() {
     return (
       <dialog
         className="board-modal"
+        aria-label={card.title}
+        onKeyDown={(event) => {
+          if (mode === "edit" && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            save(card);
+          }
+        }}
         ref={(node) => node && !node.open && node.showModal()}
         onCancel={(event) => {
           event.preventDefault();
