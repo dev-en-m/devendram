@@ -73,14 +73,17 @@ export async function importBookmarks(items) {
     }
   }
   const rows = [...byUrl.values()];
+  let added = 0;
   if (rows.length > 0) {
-    await db()`
+    const results = await db()`
       insert into bookmarks ${db()(rows, "url", "title", "source", "created_at")}
       on conflict (url) do update
         set title = coalesce(nullif(excluded.title, ''), bookmarks.title),
-            created_at = least(bookmarks.created_at, excluded.created_at)`;
+            created_at = least(bookmarks.created_at, excluded.created_at)
+      returning (xmax = 0) as inserted`;
+    added = results.filter((row) => row.inserted).length;
   }
-  return { saved: rows.length, skipped };
+  return { saved: rows.length, skipped, added };
 }
 
 export function listBookmarks({ includePrivate }) {
