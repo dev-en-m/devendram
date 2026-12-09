@@ -2,7 +2,8 @@ import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../../auth";
-import { describeError, getEssay, statusLabel } from "../../essays";
+import { describeError, statusLabel } from "../../../../shared/essays.js";
+import { getEssay } from "../../essays";
 import { colors, space, type } from "../../theme";
 
 export default function Essay() {

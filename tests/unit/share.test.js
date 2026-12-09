@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { expiryLabel, shareUrl } from "../../lib/share.js";
+import { expiryLabel, shareUrl } from "../../shared/share.js";
 
 describe("shareUrl", () => {
   test("joins the origin and the hash", () => {

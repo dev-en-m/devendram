@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FILTERS, bySource } from "../../app/gems/filter.js";
+import { FILTERS, bySource } from "../../shared/filter.js";
 
 const rows = [
   { id: 1, source: "chrome" },

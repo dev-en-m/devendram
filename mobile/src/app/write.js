@@ -2,7 +2,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../auth";
-import { describeError, getEssay, publishEssay, saveEssay, statusLabel, unpublishEssay } from "../essays";
+import { describeError, statusLabel } from "../../../shared/essays.js";
+import { getEssay, publishEssay, saveEssay, unpublishEssay } from "../essays";
 import { colors, fonts, space, type } from "../theme";
 
 const blank = { id: null, title: "", body: "", slug: "", published_at: null };

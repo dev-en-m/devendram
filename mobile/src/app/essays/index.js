@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { FlatList,StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../../auth";
 import Header from "../../components/Header";
-import { describeError, listEssays, statusLabel } from "../../essays";
+import { describeError, statusLabel } from "../../../../shared/essays.js";
+import { listEssays } from "../../essays";
 import { colors, space, type } from "../../theme";
 
 export default function Essays() {
