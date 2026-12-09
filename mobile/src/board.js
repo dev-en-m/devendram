@@ -15,6 +15,14 @@ export const textToTags = (text) =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
+const URL = /(https?:\/\/[^\s]*[^\s.,;:!?)])/;
+
+export const splitLinks = (text) =>
+  text
+    .split(URL)
+    .map((part, i) => (i % 2 ? { text: part, url: part } : { text: part }))
+    .filter((part) => part.text);
+
 const MESSAGES = {
   invalid: "Check the card and try again.",
   "not found": "That card no longer exists.",
