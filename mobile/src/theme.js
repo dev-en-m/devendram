@@ -1,11 +1,25 @@
-export const colors = {
-  background: "#fbfaf7",
-  text: "#1c1c1a",
-  muted: "#6b6962",
-  line: "#d6d2c6",
-  rule: "#e6e3da",
-  danger: "#9a3b2e",
+import { Appearance } from "react-native";
+
+export const palettes = {
+  light: {
+    background: "#fbfaf7",
+    text: "#1c1c1a",
+    muted: "#6b6962",
+    line: "#d6d2c6",
+    rule: "#e6e3da",
+    danger: "#9a3b2e",
+  },
+  dark: {
+    background: "#121211",
+    text: "#e8e6df",
+    muted: "#8d8b84",
+    line: "#3a3a36",
+    rule: "#2a2a27",
+    danger: "#d9776a",
+  },
 };
+
+export const colors = palettes[Appearance.getColorScheme() === "dark" ? "dark" : "light"];
 
 export const fonts = { regular: "Figtree_400Regular", semibold: "Figtree_600SemiBold" };
 
