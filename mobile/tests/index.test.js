@@ -198,3 +198,20 @@ test("keeps the gem when the user cancels", async () => {
   expect(spy.mock.calls[0][2].find((b) => b.text === "Cancel").style).toBe("cancel");
   expect(screen.getByText("Alpha")).toBeTruthy();
 });
+
+test("Today shows only gems saved today, with the source filter", async () => {
+  const now = new Date().toISOString();
+  listBookmarks.mockResolvedValue([...rows(), gem(4, "Delta", "x", { created_at: now }), gem(5, "Echo", "chrome", { created_at: now })]);
+  await render(<Gems />);
+  await screen.findByText("Alpha");
+  fireEvent.press(screen.getByText("Today"));
+  await waitFor(() => expect(screen.queryByText("Alpha")).toBeNull());
+  expect(screen.getByText("Delta")).toBeTruthy();
+  expect(screen.getByText("Echo")).toBeTruthy();
+  fireEvent.press(screen.getByText("X"));
+  await waitFor(() => expect(screen.queryByText("Echo")).toBeNull());
+  expect(screen.getByText("Delta")).toBeTruthy();
+  fireEvent.press(screen.getByText("Today"));
+  fireEvent.press(screen.getByText("All"));
+  expect(await screen.findByText("Alpha")).toBeTruthy();
+});
