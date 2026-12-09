@@ -1,5 +1,5 @@
 import { request } from "../src/api";
-import { createShare, dayLabel, groupByDay, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../src/gems";
+import { createShare, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../src/gems";
 
 jest.mock("../src/api", () => ({ request: jest.fn() }));
 
@@ -56,20 +56,3 @@ test("shareUrl builds the public link", () => {
   expect(shareUrl("abc")).toBe("https://devendram.com/gems/abc");
 });
 
-test("groupByDay groups by India date and keeps the order", () => {
-  const rows = [
-    { id: 3, created_at: "2026-12-01T20:00:00Z" },
-    { id: 2, created_at: "2026-12-01T10:00:00Z" },
-    { id: 1, created_at: "2026-11-30T10:00:00Z" },
-  ];
-  expect(groupByDay(rows).map(([day, items]) => [day, items.map((r) => r.id)])).toEqual([
-    ["2026-12-02", [3]],
-    ["2026-12-01", [2]],
-    ["2026-11-30", [1]],
-  ]);
-  expect(groupByDay([])).toEqual([]);
-});
-
-test("dayLabel formats a day", () => {
-  expect(dayLabel("2026-12-01")).toBe("December 1, 2026");
-});

@@ -1,20 +1,5 @@
 import { request } from "./api";
 
-const format = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
-
-export const monthYear = (value) => format.format(new Date(value));
-
-export const statusLabel = (essay) => (essay.published_at ? `Published ${monthYear(essay.published_at)}` : "Draft");
-
-const MESSAGES = {
-  "slug taken": "That slug is taken.",
-  invalid: "Check the title, the slug, and the text.",
-  empty: "Write some text first.",
-  "not found": "That essay no longer exists.",
-};
-
-export const describeError = (error) => MESSAGES[error.message] ?? "Something went wrong. Try again.";
-
 const NAMES = { 401: "unauthorized", 404: "not found", 400: "invalid", 409: "slug taken" };
 
 async function check(res, overrides = {}) {
