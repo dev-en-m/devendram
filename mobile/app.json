@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "gems-essays",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#fbfaf7",
     "android": {
       "package": "com.devendram.gemsessays",
