@@ -37,7 +37,7 @@ const gem = (id, title, source, extra = {}) => ({
 });
 const rows = () => [
   gem(1, "Alpha", "chrome", { is_public: true, created_at: "2026-12-02T10:00:00Z" }),
-  gem(2, "Beta", "x", { share_id: "abc" }),
+  gem(2, "Beta", "x", { share_id: "abc", share_expires_at: new Date(Date.now() + 2 * 86400000 - 60000).toISOString() }),
   gem(3, "Gamma", "chrome", { created_at: "2026-11-30T10:00:00Z" }),
 ];
 
@@ -152,10 +152,13 @@ test("shows an error when making public fails", async () => {
 });
 
 test("shares a gem, copies the link and shows the notice", async () => {
-  createShare.mockResolvedValue({ share_id: "zzz" });
+  createShare.mockResolvedValue({ share_id: "zzz", share_expires_at: new Date(Date.now() + 7 * 86400000 - 60000).toISOString() });
   await open();
+  expect(screen.getAllByText(/^Expires in/)).toHaveLength(1);
+  expect(screen.getByText("Expires in 2 days")).toBeTruthy();
   fireEvent.press(screen.getAllByText("Share")[0]);
   expect(await screen.findByText("Link copied")).toBeTruthy();
+  expect(screen.getByText("Expires in 7 days")).toBeTruthy();
   expect(Clipboard.setStringAsync).toHaveBeenCalledWith("https://devendram.com/gems/zzz");
   expect(createShare).toHaveBeenCalledWith("tok", 1);
   expect(screen.queryAllByText("Share")).toHaveLength(1);
