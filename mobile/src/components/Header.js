@@ -5,6 +5,7 @@ import { colors, fonts, type } from "../theme";
 const links = [
   { key: "gems", href: "/", label: "Gems" },
   { key: "essays", href: "/essays", label: "Essays" },
+  { key: "board", href: "/board", label: "Board" },
 ];
 
 export default function Header({ current }) {

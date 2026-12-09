@@ -14,6 +14,13 @@ test("shows the brand and both links", async () => {
   expect(screen.getByText("Devendra")).toBeTruthy();
   expect(screen.getByLabelText("/")).toBeTruthy();
   expect(screen.getByLabelText("/essays")).toBeTruthy();
+  expect(screen.getByLabelText("/board")).toBeTruthy();
+});
+
+test("marks board as current", async () => {
+  await render(<Header current="board" />);
+  expect(colorOf(screen.getByText("Gems"))).toBe(colors.muted);
+  expect(colorOf(screen.getByText("Board"))).toBe(colors.text);
 });
 
 test("marks gems as current", async () => {
