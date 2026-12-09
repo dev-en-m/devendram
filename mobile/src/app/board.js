@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../auth";
 import {
   COLUMNS,
@@ -8,6 +8,7 @@ import {
   describeError,
   listBoard,
   moveCard,
+  splitLinks,
   tagsToText,
   textToTags,
   updateCard,
@@ -127,7 +128,19 @@ export default function Board() {
     return (
       <View style={styles.item}>
         <Text style={styles.cardTitle}>{item.title}</Text>
-        {item.note ? <Text style={styles.small}>{item.note}</Text> : null}
+        {item.note ? (
+          <Text style={styles.small}>
+            {splitLinks(item.note).map((part, i) =>
+              part.url ? (
+                <Text key={i} style={styles.link} onPress={() => Linking.openURL(part.url)}>
+                  {part.text}
+                </Text>
+              ) : (
+                part.text
+              )
+            )}
+          </Text>
+        ) : null}
         {item.tags.length ? <Text style={styles.small}>{tagsToText(item.tags)}</Text> : null}
         <View style={styles.actions}>
           {action("Edit", () => open(item))}
@@ -198,5 +211,6 @@ const styles = StyleSheet.create({
   small: { ...type.small, color: colors.muted },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 18, marginTop: 6 },
   action: { ...type.small, color: colors.text, ...underline },
+  link: { color: colors.text, ...underline },
   danger: { ...type.small, color: colors.danger, ...underline },
 });

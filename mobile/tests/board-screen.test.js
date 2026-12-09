@@ -1,3 +1,4 @@
+import { Linking } from "react-native";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import Board from "../src/app/board";
 import { createCard, deleteCard, listBoard, moveCard, updateCard } from "../src/board";
@@ -23,7 +24,7 @@ jest.mock("../src/board", () => ({
 
 const logout = jest.fn();
 const cards = [
-  { id: 1, col: "ideas", title: "Idea one", note: "a note", tags: ["x", "y"] },
+  { id: 1, col: "ideas", title: "Idea one", note: "a note https://a.test/x", tags: ["x", "y"] },
   { id: 2, col: "todo", title: "Todo one", note: "", tags: [] },
   { id: 3, col: "done", title: "Done one", note: "", tags: [] },
   { id: 4, col: "todo", title: "Todo two", note: "", tags: [] },
@@ -42,12 +43,19 @@ beforeEach(() => {
 test("shows the first column and header", async () => {
   await render(<Board />);
   expect(await screen.findByText("Idea one")).toBeTruthy();
-  expect(screen.getByText("a note")).toBeTruthy();
+  expect(screen.getByText(/a note/)).toBeTruthy();
   expect(screen.getByText("x · y")).toBeTruthy();
   expect(screen.getByText("header-board")).toBeTruthy();
   expect(screen.queryByText("Todo one")).toBeNull();
   expect(screen.queryByText("Move to Ideas")).toBeNull();
   expect(screen.getByText("Move to To do")).toBeTruthy();
+});
+
+test("opens a link in a card note", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  await render(<Board />);
+  await fireEvent.press(await screen.findByText("https://a.test/x"));
+  expect(open).toHaveBeenCalledWith("https://a.test/x");
 });
 
 test("switches columns and shows empty state", async () => {
