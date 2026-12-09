@@ -1,23 +1,7 @@
 import { request } from "./api";
+import { shareUrl as shareUrlFor } from "../../shared/share.js";
 
-const zone = "Asia/Kolkata";
-const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
-const label = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
-
-export function groupByDay(rows) {
-  const groups = new Map();
-  for (const row of rows) {
-    const day = dayKey.format(new Date(row.created_at));
-    groups.set(day, [...(groups.get(day) ?? []), row]);
-  }
-  return [...groups];
-}
-
-export function dayLabel(day) {
-  return label.format(new Date(`${day}T00:00:00Z`));
-}
-
-export const shareUrl = (shareId) => `https://devendram.com/gems/${shareId}`;
+export const shareUrl = (shareId) => shareUrlFor("https://devendram.com", shareId);
 
 export async function listBookmarks(token) {
   const res = await request("/api/bookmarks", { token });

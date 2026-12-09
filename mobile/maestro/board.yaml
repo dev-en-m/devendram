@@ -1,0 +1,10 @@
+appId: com.devendram.gemsessays
+---
+- launchApp
+- tapOn: "Board"
+- assertVisible: "Board"
+- assertVisible: "Ideas.*"
+- assertVisible: "To do.*"
+- assertVisible: "Doing.*"
+- assertVisible: "Done.*"
+- assertVisible: "Add"
