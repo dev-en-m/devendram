@@ -1,4 +1,5 @@
 import {
+  deleteEssay,
   describeError,
   getEssay,
   listEssays,
@@ -94,4 +95,15 @@ test("unpublishEssay unpublishes", async () => {
   request.mockReturnValue(reply(200, { id: 3, published_at: null }));
   expect(await unpublishEssay("t", 3)).toEqual({ id: 3, published_at: null });
   expect(request).toHaveBeenCalledWith("/api/essays/3/publish", { method: "DELETE", token: "t" });
+});
+
+test("deleteEssay deletes", async () => {
+  request.mockReturnValue(Promise.resolve({ ok: true, status: 204 }));
+  await deleteEssay("t", 3);
+  expect(request).toHaveBeenCalledWith("/api/essays/3", { method: "DELETE", token: "t" });
+});
+
+test("deleteEssay maps errors", async () => {
+  request.mockReturnValue(reply(404, {}));
+  await expect(deleteEssay("t", 3)).rejects.toThrow("not found");
 });
