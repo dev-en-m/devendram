@@ -25,3 +25,8 @@ export const publishEssay = async (token, id) =>
 
 export const unpublishEssay = async (token, id) =>
   check(await request(`/api/essays/${id}/publish`, { method: "DELETE", token }));
+
+export async function deleteEssay(token, id) {
+  const res = await request(`/api/essays/${id}`, { method: "DELETE", token });
+  if (!res.ok) await check(res);
+}

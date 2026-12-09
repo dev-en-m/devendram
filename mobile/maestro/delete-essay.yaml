@@ -1,0 +1,14 @@
+appId: com.devendram.gemsessays
+---
+- launchApp
+- tapOn: "Essays"
+- tapOn:
+    text: ".*(Draft|Published).*"
+    index: 0
+- tapOn: "Delete"
+- assertVisible: "Delete this essay?"
+- tapOn: "Cancel"
+- assertNotVisible: "Delete this essay?"
+- tapOn: "Delete"
+- tapOn: "Yes, delete"
+- assertVisible: "Write"
