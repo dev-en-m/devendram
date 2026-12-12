@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { describeError, monthYear, statusLabel } from "../../lib/essays.js";
+import { describeError, monthYear, statusLabel } from "../../shared/essays.js";
 import { safeNext } from "../../lib/next.js";
 
 describe("monthYear", () => {

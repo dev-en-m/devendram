@@ -1,11 +1,9 @@
 import {
-  describeError,
+  deleteEssay,
   getEssay,
   listEssays,
-  monthYear,
   publishEssay,
   saveEssay,
-  statusLabel,
   unpublishEssay,
 } from "../src/essays";
 import { request } from "../src/api";
@@ -15,20 +13,6 @@ jest.mock("../src/api", () => ({ request: jest.fn() }));
 const reply = (status, data) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
 
 beforeEach(() => request.mockReset());
-
-test("monthYear uses India time", () => {
-  expect(monthYear("2026-12-31T20:00:00Z")).toBe("January 2027");
-});
-
-test("statusLabel", () => {
-  expect(statusLabel({ published_at: null })).toBe("Draft");
-  expect(statusLabel({ published_at: "2026-11-05T00:00:00Z" })).toBe("Published November 2026");
-});
-
-test("describeError", () => {
-  expect(describeError(new Error("not found"))).toBe("That essay no longer exists.");
-  expect(describeError(new Error("x"))).toBe("Something went wrong. Try again.");
-});
 
 test("listEssays returns the list", async () => {
   request.mockReturnValue(reply(200, [{ id: 1 }]));
@@ -94,4 +78,15 @@ test("unpublishEssay unpublishes", async () => {
   request.mockReturnValue(reply(200, { id: 3, published_at: null }));
   expect(await unpublishEssay("t", 3)).toEqual({ id: 3, published_at: null });
   expect(request).toHaveBeenCalledWith("/api/essays/3/publish", { method: "DELETE", token: "t" });
+});
+
+test("deleteEssay deletes", async () => {
+  request.mockReturnValue(Promise.resolve({ ok: true, status: 204 }));
+  await deleteEssay("t", 3);
+  expect(request).toHaveBeenCalledWith("/api/essays/3", { method: "DELETE", token: "t" });
+});
+
+test("deleteEssay maps errors", async () => {
+  request.mockReturnValue(reply(404, {}));
+  await expect(deleteEssay("t", 3)).rejects.toThrow("not found");
 });

@@ -65,3 +65,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - One pull request per vertical slice: a single self-contained change (one feature, fix, or page update) end to end. Do not bundle unrelated changes into one PR.
 - For each slice: branch off `develop`, commit, push the branch, and open a PR with `develop` as the base.
 - If a task spans several slices, split it into separate branches and PRs, one per slice.
+
+## Shared logic
+
+- `shared/` holds pure logic used by both the site and the mobile app (days, essays, share, filter). Unit tests are in `tests/unit`. Metro reads it through `watchFolders` in `mobile/metro.config.js`.

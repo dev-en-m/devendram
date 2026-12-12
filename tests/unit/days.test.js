@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { dayLabel, groupByDay, todayOnly } from "../../app/gems/days.js";
+import { dayLabel, groupByDay, todayOnly } from "../../shared/days.js";
 
 test("groups items by India date and keeps the order", () => {
   const rows = [

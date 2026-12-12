@@ -3,14 +3,10 @@ import { Alert, Linking, Pressable, RefreshControl, SectionList, StyleSheet, Tex
 import * as Clipboard from "expo-clipboard";
 import { useAuth } from "../auth";
 import Header from "../components/Header";
-import { createShare, dayLabel, groupByDay, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../gems";
+import { dayLabel, groupByDay } from "../../../shared/days.js";
+import { createShare, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../gems";
+import { FILTERS } from "../../../shared/filter.js";
 import { colors, fonts, space, type } from "../theme";
-
-const filters = [
-  ["all", "All"],
-  ["chrome", "Chrome"],
-  ["x", "X"],
-];
 
 export default function Gems() {
   const { token, logout } = useAuth();
@@ -107,7 +103,7 @@ export default function Gems() {
       <Text style={styles.title}>Gems</Text>
       <Text style={styles.count}>{`${rows.length} saved · ${publicCount} public`}</Text>
       <View style={styles.filters}>
-        {filters.map(([value, label]) => (
+        {FILTERS.map(({ value, label }) => (
           <Pressable key={value} onPress={() => setSource(value)} accessibilityState={{ selected: source === value }}>
             <Text style={[styles.filter, source === value && styles.filterOn]}>{label}</Text>
           </Pressable>

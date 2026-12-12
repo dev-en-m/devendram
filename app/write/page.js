@@ -11,7 +11,7 @@ import {
   saveEssay,
   unpublishEssay,
 } from "../../lib/api.js";
-import { describeError, statusLabel } from "../../lib/essays.js";
+import { describeError, statusLabel } from "../../shared/essays.js";
 
 const blank = { id: null, title: "", body: "", slug: "", published_at: null };
 

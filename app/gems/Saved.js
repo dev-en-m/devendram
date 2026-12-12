@@ -11,9 +11,9 @@ import {
   setPublic,
   stopShare,
 } from "../../lib/api.js";
-import { expiryLabel, shareUrl } from "../../lib/share.js";
-import { dayLabel, groupByDay, todayOnly } from "./days.js";
-import { FILTERS, bySource } from "./filter.js";
+import { expiryLabel, shareUrl } from "../../shared/share.js";
+import { dayLabel, groupByDay, todayOnly } from "../../shared/days.js";
+import { FILTERS, bySource } from "../../shared/filter.js";
 
 export default function Saved({ today = false, initial = null }) {
   const [token, setTokenState] = useState(null);
