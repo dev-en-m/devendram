@@ -1,0 +1,23 @@
+{
+  "framework": null,
+  "installCommand": "bun install",
+  "buildCommand": "bun run build",
+  "outputDirectory": "out",
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/gems/:hash", "destination": "https://api.devendram.com/share/:hash" },
+    { "source": "/essays", "destination": "https://api.devendram.com/essays" },
+    { "source": "/essays/:path*", "destination": "https://api.devendram.com/essays/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.devendram.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "Content-Security-Policy-Report-Only", "value": "require-trusted-types-for 'script'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
