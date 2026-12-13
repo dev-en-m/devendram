@@ -5,6 +5,7 @@ import {
   describeError,
   listBoard,
   moveCard,
+  splitLinks,
   tagsToText,
   textToTags,
   updateCard,
@@ -74,4 +75,28 @@ test("errors map by status", async () => {
   await expect(listBoard("t")).rejects.toThrow("not found");
   request.mockReturnValue(reply(500, {}));
   await expect(deleteCard("t", 1)).rejects.toThrow("failed");
+});
+
+describe("splitLinks", () => {
+  test("returns one text part when there is no link", () => {
+    expect(splitLinks("a note")).toEqual([{ text: "a note" }]);
+  });
+
+  test("returns no parts for empty text", () => {
+    expect(splitLinks("")).toEqual([]);
+  });
+
+  test("splits text and links", () => {
+    expect(splitLinks("Chat: https://a.test/x and https://b.test/y.\nEnd")).toEqual([
+      { text: "Chat: " },
+      { text: "https://a.test/x", url: "https://a.test/x" },
+      { text: " and " },
+      { text: "https://b.test/y", url: "https://b.test/y" },
+      { text: ".\nEnd" },
+    ]);
+  });
+
+  test("returns a link alone", () => {
+    expect(splitLinks("http://a.test")).toEqual([{ text: "http://a.test", url: "http://a.test" }]);
+  });
 });
