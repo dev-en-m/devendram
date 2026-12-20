@@ -41,7 +41,7 @@ export default function RootLayout({ children }) {
           {children}
         </main>
         <footer>
-          <p>© 2026 Devendra Mulewa</p>
+          <p>© Devendra Mulewa</p>
           <ul>
             <li>
               <a href="/essays">Essays</a>

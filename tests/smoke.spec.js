@@ -153,3 +153,21 @@ test("the phone layout starts below 760 pixels", async ({ page }) => {
   const wide = await page.locator("body").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
   expect(wide).toBe(2);
 });
+
+test("the footer shows the copyright without a rule", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText("© Devendra Mulewa");
+  await expect(footer).not.toContainText("2026");
+  await expect(footer).toHaveCSS("border-top-width", "0px");
+  await expect(footer).toHaveCSS("font-size", "14px");
+});
+
+test("the home page has three paragraphs in the serif face, 20 pixels apart", async ({ page }) => {
+  await page.goto("/");
+  const paragraphs = page.locator("main > p:not(.site-name)");
+  await expect(paragraphs).toHaveCount(3);
+  await expect(paragraphs.first()).toHaveCSS("font-family", /PT Serif/);
+  await expect(paragraphs.first()).toHaveCSS("line-height", "28px");
+  await expect(paragraphs.first()).toHaveCSS("margin-bottom", "20px");
+});
