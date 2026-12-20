@@ -149,7 +149,7 @@ export default function Write() {
     <>
       <h1>Write</h1>
       <p>
-        <button type="button" onClick={() => open(blank)}>
+        <button type="button" className="action" onClick={() => open(blank)}>
           New essay
         </button>
       </p>

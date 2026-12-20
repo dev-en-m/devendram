@@ -6,3 +6,4 @@
 - Write and Board stay owner-only in the menu, as `CLAUDE.md` says. The design shows them to everyone.
 - Things (step 6): the design shows a compact list with a title link and a date, newest first. I removed the descriptions, tags and extra links from the page. Loop links to GitHub only. The old text stays in git history.
 - Work (step 6): the design has placeholder bullets and lacks three entries. I kept the real text and all entries, and used only the design layout.
+- Board (step 9): the board now uses the standard page shell (side menu, 824px main column), as the design shows. Cards have no fixed height. The old test that required equal card heights was replaced by a test that a long link stays inside its card. The drag test drops at y 40 because cards are now shorter.

@@ -7,6 +7,7 @@
   --muted: #6a7282;
   --rule: #e5e7eb;
   --faint: #f3f4f6;
+  --surface: #fafafa;
   --link: #15803d;
   --brand: #16a34a;
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -37,6 +38,7 @@
     --muted: #99a1af;
     --rule: #364153;
     --faint: #27272a;
+    --surface: #1a2234;
     --link: #4ade80;
     --brand: #22c55e;
   }
@@ -63,12 +65,6 @@ body {
   line-height: 28px;
 }
 
-body:has(.board) {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 76rem;
-  padding-top: 40px;
-}
-
 header {
   grid-column: 1;
   grid-row: 1 / 3;
@@ -86,34 +82,15 @@ main {
   max-width: var(--size-measure);
 }
 
+main:has(.board) {
+  max-width: 824px;
+}
+
 footer {
   grid-column: 2;
   grid-row: 2;
   margin-top: 80px;
   max-width: var(--size-measure);
-}
-
-body:has(.board) header,
-body:has(.board) main,
-body:has(.board) footer {
-  grid-column: 1;
-}
-
-body:has(.board) header {
-  grid-row: 1;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-6);
-}
-
-body:has(.board) main {
-  grid-row: 2;
-  max-width: none;
-}
-
-body:has(.board) footer {
-  grid-row: 3;
-  max-width: none;
 }
 
 @media (max-width: 760px) {
@@ -562,8 +539,10 @@ button + button {
 }
 
 input {
-  padding: 4px 8px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--rule);
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -610,30 +589,41 @@ button[aria-pressed="true"] {
 }
 
 .board {
-  position: relative;
-  left: 50%;
-  width: min(72rem, calc(100vw - 48px));
-  transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px;
-  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+  margin-top: var(--space-8);
+}
+
+.board-col {
+  flex: 1 1 180px;
+  min-width: 0;
 }
 
 .board-col h2 {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin: 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--text);
-  font-size: 18px;
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .board-col h2 span {
   color: var(--muted);
   font-size: 14px;
   font-weight: 400;
+}
+
+.board-col > button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  text-decoration: none;
 }
 
 .board-list {
@@ -646,11 +636,12 @@ button[aria-pressed="true"] {
 .board-card {
   position: relative;
   box-sizing: border-box;
-  height: 156px;
-  margin-bottom: 8px;
-  padding: 12px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
   overflow: hidden;
   border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface);
 }
 
 .board-card[draggable="true"] {
@@ -665,9 +656,10 @@ button[aria-pressed="true"] {
   display: block;
   width: 100%;
   text-align: left;
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -676,24 +668,24 @@ button[aria-pressed="true"] {
 }
 
 .board-note {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
+  margin-top: var(--space-2);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--prose);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .board-link {
   display: flex;
-  gap: 10px;
-  margin-top: 4px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 20px;
 }
 
 .board-link a {
@@ -710,9 +702,9 @@ button[aria-pressed="true"] {
 }
 
 .board-meta {
-  margin-top: 6px;
+  margin-top: var(--space-2);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 20px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -852,4 +844,31 @@ button[aria-pressed="true"] {
 
 .board-save {
   color: var(--text);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.action:hover {
+  border-color: var(--muted);
+}
+
+[role="search"] input,
+input[type="search"] {
+  width: 100%;
+  max-width: 320px;
+  font-size: 16px;
+  line-height: 24px;
 }
