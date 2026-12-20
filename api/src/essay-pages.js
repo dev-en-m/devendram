@@ -6,7 +6,7 @@ const feedLink = '<link rel="alternate" type="application/rss+xml" title="Essays
 
 export function renderEssayIndex(rows, { owner = false } = {}) {
   const list = rows.length
-    ? `<ul style="list-style:none;padding:0">\n${rows
+    ? `<ul class="rows">\n${rows
         .map(
           (row) =>
             `<li><a href="/essays/${esc(row.slug)}">${esc(row.title)}</a> <span class="m">${row.published_at ? monthYear.format(row.published_at) : "Draft"}</span></li>`
