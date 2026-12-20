@@ -39,7 +39,6 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <h1 className="visually-hidden">Devendra Mulewa</h1>
       <p>
         I am Devendra, a holistic software engineer based in India. I design and build software systems and user
         experiences for businesses, currently on{" "}
