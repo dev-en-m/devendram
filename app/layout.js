@@ -1,10 +1,11 @@
-import { Figtree } from "next/font/google";
+import { Inter, PT_Serif } from "next/font/google";
 import Link from "next/link";
 import Nav from "./components/Nav";
 import "./globals.css";
 import { baseOpenGraph, siteDescription, siteTitle, twitter } from "../lib/og";
 
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "600"], display: "swap" });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-sans" });
+const serif = PT_Serif({ subsets: ["latin"], weight: ["400", "700"], display: "swap", variable: "--font-serif" });
 
 const site = "https://devendram.com";
 
@@ -26,17 +27,22 @@ export const socials = [
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={figtree.className}>
+    <html lang="en" className={`${inter.variable} ${serif.variable}`}>
       <body>
         <header>
-          <p className="site-title">
-            <Link href="/">Devendra</Link>
-          </p>
+          <Link href="/" className="monogram" aria-label="Devendra Mulewa, home">
+            DM
+          </Link>
           <Nav />
         </header>
-        <main>{children}</main>
+        <main>
+          <p className="site-name">
+            <Link href="/">Devendra Mulewa</Link>
+          </p>
+          {children}
+        </main>
         <footer>
-          <p>Devendra Mulewa</p>
+          <p>© 2026 Devendra Mulewa</p>
           <ul>
             <li>
               <a href="/essays">Essays</a>

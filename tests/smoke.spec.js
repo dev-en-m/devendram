@@ -11,10 +11,18 @@ for (const path of pages) {
       await expect(page.locator(".btn")).toHaveCount(0);
     });
 
-    test("uses the Figtree font", async ({ page }) => {
+    test("uses Inter for the interface and PT Serif for the text", async ({ page }) => {
       await page.goto(path);
-      const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-      expect(font).toContain("Figtree");
+      const font = (selector) =>
+        page.evaluate((s) => getComputedStyle(document.querySelector(s)).fontFamily, selector);
+      expect(await font("body")).toContain("Inter");
+      expect(await font("main")).toContain("PT Serif");
+    });
+
+    test("shows the monogram link and the site name", async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("link", { name: "Devendra Mulewa, home" })).toHaveText("DM");
+      await expect(page.locator(".site-name")).toHaveText("Devendra Mulewa");
     });
 
     test("has no horizontal scroll on mobile", async ({ page }) => {
