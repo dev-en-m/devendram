@@ -23,6 +23,10 @@ test("vercel.json keeps the .html urls and builds the static export", () => {
   expect(config.outputDirectory).toBe("out");
 });
 
+test("vercel.json deploys only the main branch", () => {
+  expect(config.git).toEqual({ deploymentEnabled: { main: true, "*": false } });
+});
+
 test("no exported file under /gems/ can match a 12 character share hash", () => {
   const hash = /^[A-Za-z0-9_-]{12}$/;
   const names = readdirSync("out/gems");
