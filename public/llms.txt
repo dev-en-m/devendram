@@ -9,7 +9,6 @@
 - [Things](https://devendram.com/things.html): Personal projects, strongest first. User Core (observability and load testing), Loop (live at https://loop.devendram.com), Deploy Kit (multi-project Docker hosting), Lead Flow (n8n lead automation), Profile RAG, Career RAG, LLM Judge Harness, pls, and Interests Filter for X (Chrome extension).
 - [Gems](https://devendram.com/gems.html): Curated list of external resources and links.
 - [Essays](https://devendram.com/essays): Essays in plain text, newest first. RSS feed at https://devendram.com/essays/feed.xml.
-- [Archive](https://devendram.com/archive.html): Older projects and shipped frontend work.
 
 ## Contact
 

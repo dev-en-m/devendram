@@ -11,6 +11,9 @@
   "buildCommand": "bun run build",
   "outputDirectory": "out",
   "cleanUrls": false,
+  "redirects": [
+    { "source": "/archive.html", "destination": "/work.html", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/gems/:hash", "destination": "https://api.devendram.com/share/:hash" },
     { "source": "/essays", "destination": "https://api.devendram.com/essays" },

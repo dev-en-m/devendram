@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const pages = ["/", "/work.html", "/gems.html", "/things.html", "/archive.html", "/write.html"];
+const pages = ["/", "/work.html", "/gems.html", "/things.html", "/write.html"];
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -227,24 +227,10 @@ test("work items have a 17 pixel title and a hairline between them", async ({ pa
   await expect(items.first().locator(".work-points")).toBeVisible();
 });
 
-test("archive has a breadcrumb back to work and plain Website links", async ({ page }) => {
-  await page.goto("/archive.html");
-  const crumb = page.locator("p.crumb");
-  await expect(crumb).toHaveText("Work / Archive");
-  await expect(crumb.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/work.html");
-  await expect(crumb).toHaveCSS("font-size", "14px");
-  await expect(page.getByRole("link", { name: "Site Link" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Website" })).toHaveCount(9);
-});
-
-test("archive items have a hairline between them and the intro is serif", async ({ page }) => {
-  await page.goto("/archive.html");
-  const items = page.locator(".work-item");
-  await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
-  await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
-  await expect(page.locator(".archive-intro")).toHaveCSS("font-family", /PT Serif/);
-  await expect(page.locator(".archive-intro")).toHaveCSS("margin-bottom", "32px");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("margin-bottom", "8px");
+test("the archive page is gone and the work page does not link to it", async ({ page, request }) => {
+  expect((await request.get("/archive.html")).status()).toBe(404);
+  await page.goto("/work.html");
+  await expect(page.locator('a[href*="archive"]')).toHaveCount(0);
 });
 
 test("a page title with no intro has 32 pixels under it", async ({ page }) => {

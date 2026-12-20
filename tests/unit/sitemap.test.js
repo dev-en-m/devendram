@@ -25,11 +25,11 @@ test("gitDate falls back when git has no date", () => {
   expect(gitDate("no/such/file.js", "2026-12-01")).toBe("2026-12-01");
 });
 
-test("generate writes all six urls, and the essays date when it is known", () => {
+test("generate writes all five urls, and the essays date when it is known", () => {
   const out = join(mkdtempSync(join(tmpdir(), "sm-")), "sitemap.xml");
   generate(out, () => "2026-05-05", "2026-12-01");
   const xml = readFileSync(out, "utf8");
-  expect(xml.match(/<url>/g).length).toBe(6);
+  expect(xml.match(/<url>/g).length).toBe(5);
   expect(xml).toContain("<loc>https://devendram.com/essays</loc>\n    </url>");
   generate(out, () => "2026-05-05", "2026-12-01", "2026-11-20");
   expect(readFileSync(out, "utf8")).toContain("<loc>https://devendram.com/essays</loc>\n        <lastmod>2026-11-20</lastmod>");
