@@ -2,6 +2,8 @@ import { excerpt, renderBody } from "./essay-text.js";
 import { esc, page, site } from "./share-page.js";
 
 const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const indexDescription =
+  "Essays by Devendra Mulewa, a software engineer in India. Plain text notes on building software, developer tools, AI products, and the work behind them.";
 const feedLink = '<link rel="alternate" type="application/rss+xml" title="Essays" href="/essays/feed.xml">\n';
 
 export function renderEssayIndex(rows, { owner = false } = {}) {
@@ -15,7 +17,15 @@ export function renderEssayIndex(rows, { owner = false } = {}) {
     : "<p>Nothing here yet.</p>";
   return page({
     title: "Essays",
-    head: `${feedLink}<link rel="canonical" href="${esc(site())}/essays">\n`,
+    head: `${feedLink}<link rel="canonical" href="${esc(site())}/essays">
+<meta name="description" content="${esc(indexDescription)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Essays - Devendra Mulewa">
+<meta property="og:description" content="${esc(indexDescription)}">
+<meta property="og:url" content="${esc(site())}/essays">
+<meta property="og:image" content="${esc(site())}/images/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+`,
     body: `<h1>Essays</h1>\n${owner ? '<p class="m"><a href="/write.html">Write</a></p>\n' : ""}${list}`,
     index: true,
   });
