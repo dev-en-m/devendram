@@ -238,3 +238,13 @@ test("a page title with no intro has 32 pixels under it", async ({ page }) => {
   await page.goto("/work.html");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("margin-bottom", "32px");
 });
+
+test("the monogram has enough contrast in light and dark", async ({ page }) => {
+  await page.goto("/");
+  const monogram = page.locator(".monogram");
+  await expect(monogram).toHaveCSS("background-color", "rgb(21, 128, 61)");
+  await expect(monogram).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(monogram).toHaveCSS("background-color", "rgb(74, 222, 128)");
+  await expect(monogram).toHaveCSS("color", "rgb(16, 24, 40)");
+});
