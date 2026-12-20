@@ -355,13 +355,99 @@ nav a[aria-current="page"]::before {
   line-height: 20px;
 }
 
-.gems-section ul {
-  padding: 0;
-  list-style: none;
+.gems-section,
+[data-saved] {
+  margin-top: var(--space-8);
 }
 
-.gems-section li + li {
-  margin-top: 0.4em;
+.gems-section h2,
+[data-saved] h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.gems-section ul,
+[data-saved] ul {
+  margin: 0;
+  padding-left: var(--space-6);
+  list-style: disc;
+}
+
+.gems-section li,
+[data-saved] li {
+  padding-left: var(--space-1);
+}
+
+.gems-section li + li,
+[data-saved] li + li {
+  margin-top: var(--space-2);
+}
+
+[data-saved] li {
+  display: flex;
+  flex-direction: column;
+}
+
+.saved-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.saved-head h2 {
+  margin: 0;
+}
+
+[data-saved] > div + div {
+  margin-top: var(--space-5);
+}
+
+[data-saved] h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+[data-saved] button {
+  padding: var(--space-3) 0;
+  margin: calc(var(--space-3) * -1) 0;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+[data-saved] button + button {
+  margin-left: 0;
+}
+
+[data-saved] .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  margin-left: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+[data-saved] .filter {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  font-family: var(--sans);
+}
+
+[data-saved] .filter button {
+  color: var(--text);
+}
+
+[data-saved] .filter button[aria-pressed="true"] {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 footer {
