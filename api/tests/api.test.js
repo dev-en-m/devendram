@@ -355,6 +355,16 @@ describe("public essay pages", () => {
     expect(await res.text()).toContain("Nothing here yet.");
   });
 
+  test("the index has a description and social tags", async () => {
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('<meta name="description" content="Essays by Devendra Mulewa');
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain('<meta property="og:title" content="Essays - Devendra Mulewa">');
+    expect(html).toContain('<meta property="og:url" content="https://devendram.com/essays">');
+    expect(html).toContain('<meta property="og:image" content="https://devendram.com/images/og.jpg">');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+  });
+
   test("the index lists published essays newest first with month and year, and no drafts", async () => {
     await publish({ title: "Older essay", body: "a" });
     await new Promise((r) => setTimeout(r, 5));

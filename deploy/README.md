@@ -46,7 +46,7 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `DELETE /api/bookmarks/:id` | Bearer token | Remove an item. |
 | `POST /api/bookmarks/:id/share` | Bearer token | Make a share link: `{ share_id, share_expires_at }`. The link lasts 7 days. An active link is returned again. |
 | `DELETE /api/bookmarks/:id/share` | Bearer token | Stop sharing. |
-| `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Netlify sends `devendram.com/gems/:hash` here. |
+| `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Vercel sends `devendram.com/gems/:hash` here. |
 | `GET /api/essays` | Bearer token | List all essays, drafts too, without the text. |
 | `GET /api/essays/:id` | Bearer token | One essay with its text. |
 | `POST /api/essays` | Bearer token | Make a draft from `{ title, body, slug }`. Only `title` is required. The slug comes from the title if you give none. |

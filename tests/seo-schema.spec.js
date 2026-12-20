@@ -59,6 +59,9 @@ for (const [path, name] of [
     expect(data.url).toBe(`https://devendram.com${path}`);
     expect(data.numberOfItems).toBe(titles.length);
     expect(data.itemListElement.map((item) => item.name)).toEqual(titles);
+    const urls = data.itemListElement.filter((item) => item.url).map((item) => item.url);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) await expect(page.locator(`a[href="${url}"]`).first()).toBeAttached();
   });
 }
 

@@ -3,7 +3,16 @@ import { itemList } from "../../lib/schema";
 
 export const metadata = pageMeta("/work.html", 'Work by Devendra Mulewa, Software Engineer and Builder', 'Selected work by Devendra Mulewa, a software engineer. See developer tools, AI products, API tooling, QA and cross-platform apps, and a healthcare web app.');
 
-const items = ["AI Operator, Confidential Client", "Pre-Release QA, Confidential Client", "Daintree", "Kluff", "Slurp AI", "Bruno", "NOWAQ - AI-enabled Quality Assurance Solution", "Doctor Appointment Platform"];
+const items = [
+  "AI Operator, Confidential Client",
+  "Pre-Release QA, Confidential Client",
+  { name: "Daintree", url: "https://daintree.org" },
+  { name: "Kluff", url: "https://kluff.com" },
+  { name: "Slurp AI", url: "https://slurpai.com/engineering" },
+  { name: "Bruno", url: "https://www.usebruno.com" },
+  { name: "NOWAQ - AI-enabled Quality Assurance Solution", url: "https://app.storylane.io/share/qzhsnafqdmor" },
+  { name: "Doctor Appointment Platform", url: "https://appointment.motherlandhospital.com/" },
+];
 
 export default function Page() {
   return (
