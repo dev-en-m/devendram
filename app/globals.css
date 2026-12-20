@@ -275,6 +275,29 @@ nav a[aria-current="page"]::before {
   }
 }
 
+.crumb {
+  margin: 0 0 var(--space-8);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.crumb span {
+  color: var(--muted);
+}
+
+.page-head {
+  margin-bottom: var(--space-8);
+}
+
+.page-head:has(+ p) {
+  margin-bottom: var(--space-2);
+}
+
+.page-head + p {
+  margin-bottom: var(--space-8);
+}
+
 .work-item {
   display: flex;
   flex-direction: column;
