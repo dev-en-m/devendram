@@ -256,17 +256,6 @@ nav a[aria-current="page"]::before {
   }
 }
 
-.crumb {
-  margin: 0 0 var(--space-8);
-  font-family: var(--sans);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.crumb span {
-  color: var(--muted);
-}
-
 .page-head {
   margin-bottom: var(--space-8);
 }

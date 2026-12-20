@@ -91,9 +91,6 @@ export default function Page() {
                     </div>
                 ))}
             </section>
-            <p className="archive-link">
-                <a href="archive.html">View older projects in the archive</a>
-            </p>
     </>
   );
 }

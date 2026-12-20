@@ -65,11 +65,9 @@ for (const [path, name] of [
   });
 }
 
-test("the archive and gems pages have no JSON-LD", async ({ page }) => {
-  for (const path of ["/archive.html", "/gems.html"]) {
-    await page.goto(path);
-    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
-  }
+test("the gems page has no JSON-LD", async ({ page }) => {
+  await page.goto("/gems.html");
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
 
 test("the profile picture is not published", async ({ request }) => {

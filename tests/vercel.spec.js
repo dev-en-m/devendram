@@ -13,6 +13,10 @@ test("vercel.json proxies /essays and /essays/:path* to the essay pages on the A
   expect(rule("/essays/:path*")).toEqual({ source: "/essays/:path*", destination: "https://api.devendram.com/essays/:path*" });
 });
 
+test("vercel.json sends the removed archive page to the work page with a permanent redirect", () => {
+  expect(config.redirects).toContainEqual({ source: "/archive.html", destination: "/work.html", permanent: true });
+});
+
 test("vercel.json uses rewrites and no routes, so real files win", () => {
   expect(config.rewrites.length).toBeGreaterThanOrEqual(3);
   expect(config.routes).toBeUndefined();
