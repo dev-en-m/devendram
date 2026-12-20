@@ -4,3 +4,5 @@
 - The current page dot is hidden on phone. The current page shows in green only.
 - Step 3: `public/resume.pdf` is a placeholder. Replace it with the real file.
 - Write and Board stay owner-only in the menu, as `CLAUDE.md` says. The design shows them to everyone.
+- Things (step 6): the design shows a compact list with a title link and a date, newest first. I removed the descriptions, tags and extra links from the page. Loop links to GitHub only. The old text stays in git history.
+- Work (step 6): the design has placeholder bullets and lacks three entries. I kept the real text and all entries, and used only the design layout.

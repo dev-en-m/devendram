@@ -171,3 +171,45 @@ test("the home page has three paragraphs in the serif face, 20 pixels apart", as
   await expect(paragraphs.first()).toHaveCSS("line-height", "28px");
   await expect(paragraphs.first()).toHaveCSS("margin-bottom", "20px");
 });
+
+test("things lists a linked title and a date in each row, newest first", async ({ page }) => {
+  await page.goto("/things.html");
+  const rows = page.locator("main article");
+  await expect(rows).toHaveCount(9);
+  await expect(rows.locator("h2")).toHaveText([
+    "Lead Flow",
+    "Deploy Kit",
+    "Interests Filter for X",
+    "User Core",
+    "pls",
+    "LLM Judge Harness",
+    "Career RAG",
+    "Profile RAG",
+    "Loop",
+  ]);
+  await expect(rows.locator("time")).toHaveCount(9);
+  await expect(rows.locator("h2 a")).toHaveCount(8);
+  await expect(page.getByRole("link", { name: "Loop", exact: true })).toHaveAttribute("href", "https://github.com/dev-en-m/loop");
+  await expect(page.locator(".work-tags")).toHaveCount(0);
+});
+
+test("a things row puts the date on the right with a hairline between rows", async ({ page }) => {
+  await page.goto("/things.html");
+  const rows = page.locator("main article");
+  await expect(rows.nth(0)).toHaveCSS("border-top-width", "0px");
+  await expect(rows.nth(1)).toHaveCSS("border-top-width", "1px");
+  await expect(rows.nth(1)).toHaveCSS("justify-content", "space-between");
+  const title = await rows.nth(1).locator("h2").evaluate((el) => el.getBoundingClientRect().left);
+  const date = await rows.nth(1).locator("time").evaluate((el) => el.getBoundingClientRect().left);
+  expect(date).toBeGreaterThan(title);
+});
+
+test("work items have a 17 pixel title and a hairline between them", async ({ page }) => {
+  await page.goto("/work.html");
+  const items = page.locator(".work-item");
+  await expect(items.first().locator("h2")).toHaveCSS("font-size", "17px");
+  await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
+  await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
+  await expect(items.nth(1)).toHaveCSS("padding-top", "32px");
+  await expect(items.first().locator(".work-tags")).toBeVisible();
+});
