@@ -23,12 +23,12 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Visitors see public items only. The owner logs in at `/login.html` with `API_TOKEN`. The token stays in `localStorage`.
 - The landing page shows a Today section: only gems saved on the current India day (public for visitors, plus private when logged in).
 - When logged in, the Gems page shows a filter (All, Chrome, X) by `source`. Visitors do not see it.
-- When logged in, each gem on the Gems page has Share (7 day link `/gems/<hash>`, copied to the clipboard), Copy link, and Stop sharing. The page for a link is made by the API and proxied by Netlify.
+- When logged in, each gem on the Gems page has Share (7 day link `/gems/<hash>`, copied to the clipboard), Copy link, and Stop sharing. The page for a link is made by the API and proxied by Vercel.
 - Playwright tests mock the API at `http://api.test`.
 
 ## Essays
 
-- Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Netlify proxies those paths to the API.
+- Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Vercel proxies those paths to the API.
 - The owner writes at `/write.html` after logging in. The page shows only a log in link to visitors. The header menu has no Essays link, on purpose. The footer has an Essays link on every page, so crawlers can find `/essays`. When the owner is logged in, the header shows a Write link instead. Login also asks the API for the `gems_owner` cookie (`POST /api/session`), so the API-made pages `/essays` and `/essays/<slug>` show drafts to the owner only.
 
 ## Board
@@ -57,7 +57,8 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Security headers
 
-- `netlify.toml` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
+- The site is hosted on Vercel. `vercel.json` sets the rewrites to the API and the security headers. `netlify.toml` has the same rules and is not in use. Keep the two files the same until `netlify.toml` is removed.
+- `vercel.json` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
 - `tests/csp.spec.js` applies the same policy in Playwright and checks for violations.
 
 ## Git workflow
