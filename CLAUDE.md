@@ -57,7 +57,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Security headers
 
-- The site is hosted on Vercel. `vercel.json` sets the rewrites to the API and the security headers. `netlify.toml` has the same rules and is not in use. Keep the two files the same until `netlify.toml` is removed.
+- The site is hosted on Vercel. `vercel.json` sets the rewrites to the API and the security headers. `tests/vercel.spec.js` and `tests/csp.spec.js` check it.
 - `vercel.json` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
 - `tests/csp.spec.js` applies the same policy in Playwright and checks for violations.
 
