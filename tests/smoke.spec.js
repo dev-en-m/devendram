@@ -74,3 +74,32 @@ test("static files are served", async ({ request }) => {
     expect((await request.get(file)).ok()).toBe(true);
   }
 });
+
+test("the home page shows the site name as its visible h1", async ({ page }) => {
+  await page.goto("/");
+  const h1 = page.getByRole("heading", { level: 1, name: "Devendra Mulewa" });
+  await expect(h1).toBeVisible();
+  await expect(h1).toHaveCSS("text-transform", "uppercase");
+  await expect(page.locator("p.site-name")).toHaveCount(0);
+});
+
+test("other pages show the site name as a paragraph", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.locator("p.site-name")).toHaveText("Devendra Mulewa");
+});
+
+test("the layout uses the design widths on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const width = (selector) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(await width("body")).toBe(1024);
+  expect(await width("header")).toBe(200);
+  const text = await page.locator("main p").first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(text).toBeLessThanOrEqual(624);
+});
+
+test("the page has the design top space on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveCSS("padding-top", "128px");
+});

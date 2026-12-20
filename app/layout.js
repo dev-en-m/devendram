@@ -1,6 +1,7 @@
 import { Inter, PT_Serif } from "next/font/google";
 import Link from "next/link";
 import Nav from "./components/Nav";
+import SiteName from "./components/SiteName";
 import "./globals.css";
 import { baseOpenGraph, siteDescription, siteTitle, twitter } from "../lib/og";
 
@@ -36,9 +37,7 @@ export default function RootLayout({ children }) {
           <Nav />
         </header>
         <main>
-          <p className="site-name">
-            <Link href="/">Devendra Mulewa</Link>
-          </p>
+          <SiteName />
           {children}
         </main>
         <footer>
