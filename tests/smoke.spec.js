@@ -129,3 +129,27 @@ test("the current page dot is 4 pixels", async ({ page }) => {
     });
   expect(size).toEqual(["4px", "4px"]);
 });
+
+test("on a phone the monogram sits above a wrapping menu row", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const box = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
+  const monogram = await box(page.locator(".monogram"));
+  const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
+  const first = await box(links.nth(0));
+  const second = await box(links.nth(1));
+  expect(first.top).toBeGreaterThanOrEqual(monogram.bottom);
+  expect(second.top).toBe(first.top);
+  await expect(page.locator("body")).toHaveCSS("padding-top", "48px");
+  await expect(page.locator("body")).toHaveCSS("padding-left", "20px");
+});
+
+test("the phone layout starts below 760 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/");
+  const columns = await page.locator("body").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(1);
+  await page.setViewportSize({ width: 800, height: 900 });
+  const wide = await page.locator("body").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(wide).toBe(2);
+});
