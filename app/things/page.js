@@ -1,17 +1,15 @@
 import { pageMeta } from "../../lib/og";
 import { itemList } from "../../lib/schema";
 
-export const metadata = pageMeta("/things.html", 'Things Built by Devendra Mulewa, Software Engineer', 'Things built and explored by Devendra Mulewa, a software engineer. See AI and RAG tools, workflow automation, deploy kits, and open source side projects.');
+export const metadata = pageMeta("/things.html", 'Things Built by Devendra Mulewa, Software Engineer', 'Things built by Devendra Mulewa, a software engineer: a Rust HTTP client, a sharded Go search engine, an AI data agent, n8n workflows, and a Docker deploy kit.');
 
 const things = [
-  { title: "Lead Flow", date: "2026-11", label: "November 2026", repo: null },
+  { title: "Group Chat Awards", date: "2026-12-16", label: "December 16, 2026", repo: "group-chat-awards" },
+  { title: "Tern", date: "2026-12-14", label: "December 14, 2026", repo: "tern" },
+  { title: "Pulse", date: "2026-12-09", label: "December 9, 2026", repo: "pulse" },
+  { title: "Search Engine", date: "2026-12-05", label: "December 5, 2026", repo: "search-engine" },
+  { title: "Lead Flow", date: "2026-11", label: "November 2026", repo: "durable-n8n-workflow" },
   { title: "Deploy Kit", date: "2026-10", label: "October 2026", repo: "deployment-kit" },
-  { title: "Interests Filter for X", date: "2026-10", label: "October 2026", repo: "x-interests-filter" },
-  { title: "User Core", date: "2026-08-05", label: "August 5, 2026", repo: "user-core" },
-  { title: "pls", date: "2026-08-05", label: "August 5, 2026", repo: "pls" },
-  { title: "LLM Judge Harness", date: "2026-07-29", label: "July 29, 2026", repo: "special-octa-harness" },
-  { title: "Career RAG", date: "2026-07-20", label: "July 20, 2026", repo: "career-rag" },
-  { title: "Profile RAG", date: "2026-07-15", label: "July 15, 2026", repo: "profile-rag" },
   { title: "Loop", date: "2026-02-20", label: "February 20, 2026", repo: "loop" },
 ];
 
