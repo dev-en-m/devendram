@@ -11,10 +11,18 @@ for (const path of pages) {
       await expect(page.locator(".btn")).toHaveCount(0);
     });
 
-    test("uses the Figtree font", async ({ page }) => {
+    test("uses Inter for the interface and PT Serif for the text", async ({ page }) => {
       await page.goto(path);
-      const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-      expect(font).toContain("Figtree");
+      const font = (selector) =>
+        page.evaluate((s) => getComputedStyle(document.querySelector(s)).fontFamily, selector);
+      expect(await font("body")).toContain("Inter");
+      expect(await font("main")).toContain("PT Serif");
+    });
+
+    test("shows the monogram link and the site name", async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("link", { name: "Devendra Mulewa, home" })).toHaveText("DM");
+      await expect(page.locator(".site-name")).toHaveText("Devendra Mulewa");
     });
 
     test("has no horizontal scroll on mobile", async ({ page }) => {
@@ -29,8 +37,8 @@ for (const path of pages) {
     test("navigation links to every page", async ({ page }) => {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "Main navigation" });
-      for (const name of ["Work", "Gems", "Things"]) {
-        await expect(nav.getByRole("link", { name })).toBeVisible();
+      for (const name of ["Home", "Work", "Gems", "Things", "Resume"]) {
+        await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
       }
     });
   });
@@ -62,7 +70,181 @@ test("dark color scheme changes the page background", async ({ page }) => {
 });
 
 test("static files are served", async ({ request }) => {
-  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico"]) {
+  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/resume.pdf"]) {
     expect((await request.get(file)).ok()).toBe(true);
   }
+});
+
+test("the home page shows the site name as its visible h1", async ({ page }) => {
+  await page.goto("/");
+  const h1 = page.getByRole("heading", { level: 1, name: "Devendra Mulewa" });
+  await expect(h1).toBeVisible();
+  await expect(h1).toHaveCSS("text-transform", "uppercase");
+  await expect(page.locator("p.site-name")).toHaveCount(0);
+});
+
+test("other pages show the site name as a paragraph", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.locator("p.site-name")).toHaveText("Devendra Mulewa");
+});
+
+test("the layout uses the design widths on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const width = (selector) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(await width("body")).toBe(1024);
+  expect(await width("header")).toBe(200);
+  const text = await page.locator("main p").first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(text).toBeLessThanOrEqual(624);
+});
+
+test("the page has the design top space on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveCSS("padding-top", "128px");
+});
+
+test("the menu starts with Home and ends with Resume", async ({ page }) => {
+  await page.goto("/work.html");
+  const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
+  await expect(links).toHaveText(["Home", "Work", "Gems", "Things", "Resume"]);
+  await expect(links.last()).toHaveAttribute("href", "/resume.pdf");
+});
+
+test("Home is the current page on the home page", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Work", exact: true })).not.toHaveAttribute("aria-current", "page");
+});
+
+test("the current page dot is 4 pixels", async ({ page }) => {
+  await page.goto("/");
+  const size = await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Home", exact: true })
+    .evaluate((el) => {
+      const style = getComputedStyle(el, "::before");
+      return [style.width, style.height];
+    });
+  expect(size).toEqual(["4px", "4px"]);
+});
+
+test("on a phone the monogram sits above a wrapping menu row", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const box = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
+  const monogram = await box(page.locator(".monogram"));
+  const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
+  const first = await box(links.nth(0));
+  const second = await box(links.nth(1));
+  expect(first.top).toBeGreaterThanOrEqual(monogram.bottom);
+  expect(second.top).toBe(first.top);
+  await expect(page.locator("body")).toHaveCSS("padding-top", "48px");
+  await expect(page.locator("body")).toHaveCSS("padding-left", "20px");
+});
+
+test("the phone layout starts below 760 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/");
+  const columns = await page.locator("body").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(1);
+  await page.setViewportSize({ width: 800, height: 900 });
+  const wide = await page.locator("body").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(wide).toBe(2);
+});
+
+test("the footer shows the copyright without a rule", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText("© Devendra Mulewa");
+  await expect(footer).not.toContainText("2026");
+  await expect(footer).toHaveCSS("border-top-width", "0px");
+  await expect(footer).toHaveCSS("font-size", "14px");
+});
+
+test("the home page has three paragraphs in the serif face, 20 pixels apart", async ({ page }) => {
+  await page.goto("/");
+  const paragraphs = page.locator("main > p:not(.site-name)");
+  await expect(paragraphs).toHaveCount(3);
+  await expect(paragraphs.first()).toHaveCSS("font-family", /PT Serif/);
+  await expect(paragraphs.first()).toHaveCSS("line-height", "28px");
+  await expect(paragraphs.first()).toHaveCSS("margin-bottom", "20px");
+});
+
+test("things lists a linked title and a date in each row, newest first", async ({ page }) => {
+  await page.goto("/things.html");
+  const rows = page.locator("main article");
+  await expect(rows).toHaveCount(9);
+  await expect(rows.locator("h2")).toHaveText([
+    "Lead Flow",
+    "Deploy Kit",
+    "Interests Filter for X",
+    "User Core",
+    "pls",
+    "LLM Judge Harness",
+    "Career RAG",
+    "Profile RAG",
+    "Loop",
+  ]);
+  await expect(rows.locator("time")).toHaveCount(9);
+  await expect(rows.locator("h2 a")).toHaveCount(8);
+  await expect(page.getByRole("link", { name: "Loop", exact: true })).toHaveAttribute("href", "https://github.com/dev-en-m/loop");
+  await expect(page.locator(".work-tags")).toHaveCount(0);
+});
+
+test("a things row puts the date on the right with a hairline between rows", async ({ page }) => {
+  await page.goto("/things.html");
+  const rows = page.locator("main article");
+  await expect(rows.nth(0)).toHaveCSS("border-top-width", "0px");
+  await expect(rows.nth(1)).toHaveCSS("border-top-width", "1px");
+  await expect(rows.nth(1)).toHaveCSS("justify-content", "space-between");
+  const title = await rows.nth(1).locator("h2").evaluate((el) => el.getBoundingClientRect().left);
+  const date = await rows.nth(1).locator("time").evaluate((el) => el.getBoundingClientRect().left);
+  expect(date).toBeGreaterThan(title);
+});
+
+test("work items have a 17 pixel title and a hairline between them", async ({ page }) => {
+  await page.goto("/work.html");
+  const items = page.locator(".work-item");
+  await expect(items.first().locator("h2")).toHaveCSS("font-size", "17px");
+  await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
+  await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
+  await expect(items.nth(1)).toHaveCSS("padding-top", "32px");
+  await expect(items.first().locator(".work-tags")).toBeVisible();
+});
+
+test("archive has a breadcrumb back to work and plain Website links", async ({ page }) => {
+  await page.goto("/archive.html");
+  const crumb = page.locator("p.crumb");
+  await expect(crumb).toHaveText("Work / Archive");
+  await expect(crumb.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/work.html");
+  await expect(crumb).toHaveCSS("font-size", "14px");
+  await expect(page.getByRole("link", { name: "Site Link" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Website" })).toHaveCount(9);
+});
+
+test("archive items have a hairline between them and the intro is serif", async ({ page }) => {
+  await page.goto("/archive.html");
+  const items = page.locator(".work-item");
+  await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
+  await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
+  await expect(page.locator(".archive-intro")).toHaveCSS("font-family", /PT Serif/);
+  await expect(page.locator(".archive-intro")).toHaveCSS("margin-bottom", "32px");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("margin-bottom", "8px");
+});
+
+test("a page title with no intro has 32 pixels under it", async ({ page }) => {
+  await page.goto("/work.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("margin-bottom", "32px");
+});
+
+test("the monogram has enough contrast in light and dark", async ({ page }) => {
+  await page.goto("/");
+  const monogram = page.locator(".monogram");
+  await expect(monogram).toHaveCSS("background-color", "rgb(21, 128, 61)");
+  await expect(monogram).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(monogram).toHaveCSS("background-color", "rgb(74, 222, 128)");
+  await expect(monogram).toHaveCSS("color", "rgb(16, 24, 40)");
 });

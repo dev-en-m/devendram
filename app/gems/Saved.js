@@ -72,16 +72,18 @@ export default function Saved({ today = false, initial = null }) {
 
   return (
     <section data-saved aria-labelledby="saved-heading">
-      <h2 id="saved-heading">{today ? "Today" : "Saved"}</h2>
-      {owner && (
-        <p role="group" aria-label="Filter by source" className="filter">
-          {FILTERS.map(({ value, label }) => (
-            <button key={value} type="button" aria-pressed={source === value} onClick={() => setSource(value)}>
-              {label}
-            </button>
-          ))}
-        </p>
-      )}
+      <div className="saved-head">
+        <h2 id="saved-heading">{today ? "Today" : "Saved"}</h2>
+        {owner && (
+          <p role="group" aria-label="Filter by source" className="filter">
+            {FILTERS.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={source === value} onClick={() => setSource(value)}>
+                {label}
+              </button>
+            ))}
+          </p>
+        )}
+      </div>
       {owner && visible.length === 0 && (
         <p className="muted">Nothing saved from {FILTERS.find((f) => f.value === source).label}.</p>
       )}

@@ -6,6 +6,9 @@ export default function Page() {
   return (
     <>
 <section id="work-items" aria-labelledby="archive-heading">
+                <p className="crumb">
+                    <a href="/work.html">Work</a> <span>/ Archive</span>
+                </p>
                 <h1 id="archive-heading" className="page-head">Archive</h1>
                 <p className="archive-intro">
                     Older projects, experiments, and shipped work.
@@ -24,7 +27,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://devendra-alt.github.io/portfolio/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -42,7 +45,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://devendra-alt.github.io/nft-marketplace/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -60,7 +63,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://devendra-alt.github.io/art-gallery/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -78,7 +81,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://devendra-alt.github.io/new-landing-page/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -96,7 +99,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://devendra-alt.github.io/sneaker-world/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -114,7 +117,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://devendra-alt.github.io/capstone-hackBlitz/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -132,7 +135,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://shabdshodh.in/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -150,7 +153,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://odhaventerprise.com/" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>
@@ -169,7 +172,7 @@ export default function Page() {
                         </ul>
                         <p className="work-links">
                             <a href="https://siddhifood.com/index.html" target="_blank" rel="noopener noreferrer">
-                                Site Link
+                                Website
                             </a>
                         </p>
                     </div>

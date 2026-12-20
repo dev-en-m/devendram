@@ -5,7 +5,8 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Design rules
 
 - Minimal and zen. No hero, no images, no call-to-action buttons.
-- Font: Figtree, loaded with `next/font/google`.
+- Design source: the "devendram.com dm" claude.ai artifact (Serif Notes). Left sidebar with a green DM monogram and the menu, uppercase site name, serif text.
+- Fonts: Inter for the interface and PT Serif for the text, loaded with `next/font/google`. Colors are CSS variables in `app/globals.css`, with a dark theme.
 - Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/archive.html`.
 - Removed on purpose: grass footer, wind cursor, bug game, terminal.
 

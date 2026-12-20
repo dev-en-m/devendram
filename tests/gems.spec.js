@@ -60,3 +60,59 @@ test("the curated gems list still shows", async ({ page }) => {
   await page.goto("/gems.html");
   await expect(page.getByRole("link", { name: "Arpit Bhayani" })).toBeVisible();
 });
+
+const savedRows = () => [
+  { id: 2, url: "https://example.com/two", title: "Two", is_public: true, source: "chrome", created_at: "2026-12-12T10:00:00Z" },
+  { id: 1, url: "https://example.com/one", title: "One", is_public: false, source: "x", created_at: "2026-12-11T10:00:00Z" },
+];
+
+const asOwner = async (page) => {
+  await mock(page, savedRows());
+  await page.addInitScript(() => localStorage.setItem("gems_token", "e2e-token"));
+  await page.goto("/gems.html");
+  await expect(page.locator("[data-saved] li")).toHaveCount(2);
+};
+
+test("the resources heading is visible and the list has bullets", async ({ page }) => {
+  await mock(page, []);
+  await page.goto("/gems.html");
+  await expect(page.getByRole("heading", { name: "Resources" })).toBeVisible();
+  const list = page.locator(".gems-section ul");
+  await expect(list).toHaveCSS("list-style-type", "disc");
+  await expect(list).toHaveCSS("padding-left", "24px");
+});
+
+test("the day label is a 14 pixel muted line", async ({ page }) => {
+  await mock(page, savedRows());
+  await page.goto("/gems.html");
+  const day = page.locator("[data-saved] h3").first();
+  await expect(day).toHaveCSS("font-size", "14px");
+  await expect(day).toHaveCSS("color", "rgb(106, 114, 130)");
+});
+
+test("the owner sees the filter on the heading row, with the active one in green", async ({ page }) => {
+  await asOwner(page);
+  const heading = await page.locator("#saved-heading").evaluate((el) => el.getBoundingClientRect().toJSON());
+  const group = page.getByRole("group", { name: "Filter by source" });
+  const box = await group.evaluate((el) => el.getBoundingClientRect().toJSON());
+  expect(box.left).toBeGreaterThan(heading.right);
+  expect(Math.abs(box.top - heading.top)).toBeLessThan(24);
+  const all = group.getByRole("button", { name: "All" });
+  await expect(all).toHaveCSS("color", "rgb(21, 128, 61)");
+  await expect(all).toHaveCSS("text-decoration-line", "underline");
+  const chrome = group.getByRole("button", { name: "Chrome" });
+  await expect(chrome).toHaveCSS("color", "rgb(30, 41, 57)");
+  await expect(chrome).toHaveCSS("text-decoration-line", "none");
+});
+
+test("the owner controls sit under each link with a 44 pixel hit area", async ({ page }) => {
+  await asOwner(page);
+  const item = page.locator("[data-saved] li").first();
+  const link = await item.getByRole("link").evaluate((el) => el.getBoundingClientRect().toJSON());
+  const share = item.getByRole("button", { name: "Share" });
+  const box = await share.evaluate((el) => el.getBoundingClientRect().toJSON());
+  expect(box.top).toBeGreaterThanOrEqual(link.bottom - 12);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await expect(share).toHaveCSS("color", "rgb(106, 114, 130)");
+  await expect(share).toHaveCSS("font-size", "14px");
+});

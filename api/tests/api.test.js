@@ -204,6 +204,23 @@ describe("sharing", () => {
     expect(html).toMatch(/This link expires on [A-Z][a-z]+ \d{1,2}, \d{4}/);
   });
 
+  test("the share page uses the site design", async () => {
+    const row = await save({ url: "https://a.com/design", title: "Design check" });
+    const { share_id } = await (await share(row.id)).json();
+    const html = await (await call(`/share/${share_id}`)).text();
+    expect(html).toContain("Inter");
+    expect(html).toContain("PT Serif");
+    expect(html).toContain("#15803d");
+    expect(html).toContain("max-width:624px");
+    expect(html).not.toContain("Figtree");
+    expect(html).not.toMatch(/https?:\/\/fonts\./);
+    expect(html).toContain('aria-label="Devendra Mulewa, home"');
+    expect(html).toContain("&copy; Devendra Mulewa");
+    expect(html).toContain('<a href="/work.html">Work</a>');
+    expect(html).toContain('<a href="/resume.pdf">Resume</a>');
+    expect(html).toContain("<h1>Design check</h1>");
+  });
+
   test("the share page escapes a hostile title and url", async () => {
     const title = `<script>alert(1)</script>"'<img src=x onerror=alert(2)>`;
     const row = await save({ url: 'https://a.com/"onmouseover="alert(3)', title });
@@ -354,6 +371,27 @@ describe("public essay pages", () => {
     expect(res.headers.get("x-robots-tag")).toBeNull();
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
+  });
+
+  test("an essay page uses the site design and keeps its footer links", async () => {
+    await publish({ title: "Design Essay", body: "Body." });
+    const html = await (await call("/essays/design-essay")).text();
+    expect(html).toContain("PT Serif");
+    expect(html).toContain("#15803d");
+    expect(html).not.toContain("Figtree");
+    expect(html).toContain('aria-label="Devendra Mulewa, home"');
+    expect(html).toContain('<a href="/essays">Essays</a>');
+    expect(html).toContain('<a href="https://github.com/dev-en-m"');
+    expect(html).toContain("&copy; Devendra Mulewa");
+    expect(html).toContain('<a href="/essays">All essays</a>');
+  });
+
+  test("the essay index uses a plain list with the month and year on the right", async () => {
+    await publish({ title: "Index Essay", body: "Body." });
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('class="rows"');
+    expect(html).toContain("justify-content:space-between");
+    expect(html).toContain("<h1>Essays</h1>");
   });
 
   test("an essay page shows the title, month and year, text, and preview tags", async () => {

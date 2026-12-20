@@ -106,7 +106,7 @@ test("the owner drags a card to another column", async ({ page }) => {
   await mockApi(page, [], [], seed());
   await owner(page);
   await page.goto("/board.html");
-  await page.getByRole("button", { name: "Write report" }).dragTo(column(page, /^Done/).locator(".board-list"), { targetPosition: { x: 20, y: 150 } });
+  await page.getByRole("button", { name: "Write report" }).dragTo(column(page, /^Done/).locator(".board-list"), { targetPosition: { x: 20, y: 40 } });
   await expectTitles(page, /^Done/, ["Ship gems", "Write report"]);
   await page.reload();
   await expectTitles(page, /^Done/, ["Ship gems", "Write report"]);
@@ -201,15 +201,47 @@ test("a card note with a link shows the link apart, and Copy copies it", async (
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://example.com/a");
 });
 
-test("a card keeps a fixed height and a long link does not overflow it", async ({ page }) => {
+test("a long link does not overflow its card", async ({ page }) => {
   const long = "https://example.com/" + "a".repeat(200);
   await mockApi(page, [], [], [card(1, "ideas", "T ".repeat(80), { note: `x ${long}`, tags: ["t ".repeat(80)] }), card(2, "ideas", "Short")]);
   await owner(page);
   await page.goto("/board.html");
-  const cards = page.locator(".board-card");
-  const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
-  expect(a.height).toBe(b.height);
+  const a = await page.locator(".board-card").first().boundingBox();
   const link = await page.locator(".board-link a").boundingBox();
   expect(link.x + link.width).toBeLessThanOrEqual(a.x + a.width);
   await expect(page.getByRole("button", { name: "Copy link" })).toBeInViewport();
+});
+
+test("the board uses the design card and column style", async ({ page }) => {
+  await mockApi(page, [], [], seed());
+  await owner(page);
+  await page.goto("/board.html");
+  const first = page.locator(".board-card").first();
+  await expect(first).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(first).toHaveCSS("border-top-color", "rgb(229, 231, 235)");
+  await expect(first).toHaveCSS("border-top-left-radius", "4px");
+  await expect(first).toHaveCSS("height", await first.evaluate((el) => `${el.getBoundingClientRect().height}px`));
+  await expect(page.locator(".board-col h2").first()).toHaveCSS("border-bottom-color", "rgb(229, 231, 235)");
+  await expect(page.locator(".board-col h2").first()).toHaveCSS("font-size", "15px");
+  await expect(page.getByRole("button", { name: "+ Add a card" }).first()).toHaveCSS("color", "rgb(21, 128, 61)");
+});
+
+test("the board sits in the standard page width with the side menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page, [], [], seed());
+  await owner(page);
+  await page.goto("/board.html");
+  const width = (selector) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(await width("body")).toBe(1024);
+  expect(await width("header")).toBe(200);
+  expect(await width("main")).toBeLessThanOrEqual(824);
+  await expect(page.getByRole("searchbox", { name: "Search cards" })).toHaveCSS("min-height", "44px");
+});
+
+test("a board card has no fixed height", async ({ page }) => {
+  await mockApi(page, [], [], seed());
+  await owner(page);
+  await page.goto("/board.html");
+  const plain = await column(page, /^To do/).locator(".board-card").first().evaluate((el) => el.getBoundingClientRect().height);
+  expect(plain).toBeLessThan(100);
 });

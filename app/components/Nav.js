@@ -6,10 +6,13 @@ import { useEffect, useState } from "react";
 import { ensureSession, getToken } from "../../lib/api.js";
 
 const links = [
+  { href: "/", label: "Home", path: "/" },
   { href: "/work.html", label: "Work", path: "/work" },
   { href: "/gems.html", label: "Gems", path: "/gems" },
   { href: "/things.html", label: "Things", path: "/things" },
 ];
+
+const resume = { href: "/resume.pdf", label: "Resume" };
 
 const ownerLinks = [
   { href: "/write.html", label: "Write", path: "/write" },
@@ -41,6 +44,9 @@ export default function Nav() {
             </Link>
           </li>
         ))}
+        <li>
+          <a href={resume.href}>{resume.label}</a>
+        </li>
       </ul>
     </nav>
   );
