@@ -1,8 +1,8 @@
 const { test, expect } = require("@playwright/test");
 const { readFileSync } = require("node:fs");
 
-const toml = readFileSync("netlify.toml", "utf8");
-const header = (name) => toml.match(new RegExp(`${name}\\s*=\\s*"([^"]+)"`))?.[1];
+const all = JSON.parse(readFileSync("vercel.json", "utf8")).headers.find((h) => h.source === "/(.*)").headers;
+const header = (name) => all.find((h) => h.key === name)?.value;
 const policy = () => header("Content-Security-Policy")?.replace("https://api.devendram.com", "http://api.test");
 
 const rows = [
@@ -20,7 +20,7 @@ async function withHeaders(page, violations) {
       body: JSON.stringify(rows),
     })
   );
-  await page.route("http://localhost:4173/**", async (route) => {
+  await page.route("http://localhost:*/**", async (route) => {
     const response = await route.fetch();
     await route.fulfill({
       response,
@@ -35,11 +35,11 @@ async function withHeaders(page, violations) {
   });
 }
 
-test("netlify.toml reports Trusted Types violations without blocking", () => {
+test("vercel.json reports Trusted Types violations without blocking", () => {
   expect(header("Content-Security-Policy-Report-Only")).toBe("require-trusted-types-for 'script'");
 });
 
-test("netlify.toml defines the security headers", () => {
+test("vercel.json defines the security headers", () => {
   expect(policy()).toContain("default-src 'self'");
   expect(policy()).toContain("frame-ancestors 'none'");
   expect(header("X-Content-Type-Options")).toBe("nosniff");
