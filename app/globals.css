@@ -10,6 +10,8 @@
   --surface: #fafafa;
   --link: #15803d;
   --brand: #16a34a;
+  --mark: #15803d;
+  --on-mark: #ffffff;
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: var(--font-serif), Georgia, "Times New Roman", serif;
   --display: "Nimbus Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -41,6 +43,8 @@
     --surface: #1a2234;
     --link: #4ade80;
     --brand: #22c55e;
+    --mark: #4ade80;
+    --on-mark: #101828;
   }
 }
 
@@ -192,8 +196,8 @@ h2 {
   width: 36px;
   height: 36px;
   border-radius: 9999px;
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--mark);
+  color: var(--on-mark);
   font-family: var(--display);
   font-size: 13px;
   font-weight: 700;
