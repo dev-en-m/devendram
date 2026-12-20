@@ -37,8 +37,8 @@ for (const path of pages) {
     test("navigation links to every page", async ({ page }) => {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "Main navigation" });
-      for (const name of ["Work", "Gems", "Things"]) {
-        await expect(nav.getByRole("link", { name })).toBeVisible();
+      for (const name of ["Home", "Work", "Gems", "Things", "Resume"]) {
+        await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
       }
     });
   });
@@ -70,7 +70,7 @@ test("dark color scheme changes the page background", async ({ page }) => {
 });
 
 test("static files are served", async ({ request }) => {
-  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico"]) {
+  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/resume.pdf"]) {
     expect((await request.get(file)).ok()).toBe(true);
   }
 });
@@ -102,4 +102,30 @@ test("the page has the design top space on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("body")).toHaveCSS("padding-top", "128px");
+});
+
+test("the menu starts with Home and ends with Resume", async ({ page }) => {
+  await page.goto("/work.html");
+  const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
+  await expect(links).toHaveText(["Home", "Work", "Gems", "Things", "Resume"]);
+  await expect(links.last()).toHaveAttribute("href", "/resume.pdf");
+});
+
+test("Home is the current page on the home page", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Work", exact: true })).not.toHaveAttribute("aria-current", "page");
+});
+
+test("the current page dot is 4 pixels", async ({ page }) => {
+  await page.goto("/");
+  const size = await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Home", exact: true })
+    .evaluate((el) => {
+      const style = getComputedStyle(el, "::before");
+      return [style.width, style.height];
+    });
+  expect(size).toEqual(["4px", "4px"]);
 });
