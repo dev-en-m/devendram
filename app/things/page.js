@@ -15,7 +15,7 @@ const things = [
   { title: "Loop", date: "2026-02-20", label: "February 20, 2026", repo: "loop" },
 ];
 
-const items = things.map((thing) => thing.title);
+const items = things.map((thing) => (thing.repo ? { name: thing.title, url: `https://github.com/dev-en-m/${thing.repo}` } : thing.title));
 
 export default function Page() {
   return (
