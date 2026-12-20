@@ -351,6 +351,15 @@ nav a[aria-current="page"]::before {
   content: " · ";
 }
 
+.work-item .work-points {
+  margin: var(--space-2) 0;
+  padding-left: 1.2em;
+}
+
+.work-points li + li {
+  margin-top: var(--space-1);
+}
+
 .work-links {
   display: flex;
   flex-wrap: wrap;

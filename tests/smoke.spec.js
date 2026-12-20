@@ -49,6 +49,19 @@ test("the work page shows its h1", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
 });
 
+test("the work page lists each role from the resume, without college or awards", async ({ page }) => {
+  await page.goto("/work.html");
+  for (const name of [
+    "Senior Software Engineer, Independent",
+    "Technical Head, Emeelan Private Limited",
+    "Lead Software Engineer, HPH Technology LLP",
+    "Student Mentor, Microverse",
+  ]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  await expect(page.locator("main")).not.toContainText(/GLS University|CYBER SHADEZ|lakh/);
+});
+
 test("the footer links to the essays on every page, and the header does not", async ({ page }) => {
   for (const path of pages) {
     await page.goto(path);
@@ -211,7 +224,7 @@ test("work items have a 17 pixel title and a hairline between them", async ({ pa
   await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
   await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
   await expect(items.nth(1)).toHaveCSS("padding-top", "32px");
-  await expect(items.first().locator(".work-tags")).toBeVisible();
+  await expect(items.first().locator(".work-points")).toBeVisible();
 });
 
 test("archive has a breadcrumb back to work and plain Website links", async ({ page }) => {
