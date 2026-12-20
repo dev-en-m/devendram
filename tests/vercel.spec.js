@@ -1,25 +1,26 @@
 const { test, expect } = require("@playwright/test");
 const { readFileSync, readdirSync, existsSync } = require("node:fs");
 
-const toml = readFileSync("netlify.toml", "utf8");
-const rules = [...toml.matchAll(/\[\[redirects\]\]([\s\S]*?)(?=\n\[|$)/g)].map(([, text]) => {
-  const value = (key) => text.match(new RegExp(`${key}\\s*=\\s*"?([^"\\n]+)"?`))?.[1].trim();
-  return { text, from: value("from"), to: value("to"), status: value("status") };
-});
-const rule = (from) => rules.find((r) => r.from === from);
+const config = JSON.parse(readFileSync("vercel.json", "utf8"));
+const rule = (source) => config.rewrites.find((r) => r.source === source);
 
-test("netlify.toml proxies /gems/* to the share page on the API", () => {
-  expect(rule("/gems/*")).toMatchObject({ to: "https://api.devendram.com/share/:splat", status: "200" });
+test("vercel.json proxies /gems/:hash to the share page on the API", () => {
+  expect(rule("/gems/:hash")).toEqual({ source: "/gems/:hash", destination: "https://api.devendram.com/share/:hash" });
 });
 
-test("netlify.toml proxies /essays and /essays/* to the essay pages on the API", () => {
-  expect(rule("/essays")).toMatchObject({ to: "https://api.devendram.com/essays", status: "200" });
-  expect(rule("/essays/*")).toMatchObject({ to: "https://api.devendram.com/essays/:splat", status: "200" });
+test("vercel.json proxies /essays and /essays/:path* to the essay pages on the API", () => {
+  expect(rule("/essays")).toEqual({ source: "/essays", destination: "https://api.devendram.com/essays" });
+  expect(rule("/essays/:path*")).toEqual({ source: "/essays/:path*", destination: "https://api.devendram.com/essays/:path*" });
 });
 
-test("no rule is forced, so real files win", () => {
-  expect(rules.length).toBeGreaterThanOrEqual(3);
-  for (const { text } of rules) expect(text).not.toMatch(/force\s*=\s*true/);
+test("vercel.json uses rewrites and no routes, so real files win", () => {
+  expect(config.rewrites.length).toBeGreaterThanOrEqual(3);
+  expect(config.routes).toBeUndefined();
+});
+
+test("vercel.json keeps the .html urls and builds the static export", () => {
+  expect(config.cleanUrls).toBe(false);
+  expect(config.outputDirectory).toBe("out");
 });
 
 test("no exported file under /gems/ can match a 12 character share hash", () => {
@@ -35,7 +36,7 @@ test("the site exports no file at /essays, so the proxy answers", () => {
 });
 
 test("the Content-Security-Policy still allows inline styles for the proxied page", () => {
-  expect(toml).toMatch(/style-src 'self' 'unsafe-inline'/);
+  expect(JSON.stringify(config.headers)).toMatch(/style-src 'self' 'unsafe-inline'/);
 });
 
 test("llms.txt and the sitemap list the essays page", () => {
