@@ -256,17 +256,6 @@ nav a[aria-current="page"]::before {
   }
 }
 
-.crumb {
-  margin: 0 0 var(--space-8);
-  font-family: var(--sans);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.crumb span {
-  color: var(--muted);
-}
-
 .page-head {
   margin-bottom: var(--space-8);
 }
@@ -349,6 +338,15 @@ nav a[aria-current="page"]::before {
 
 .work-tags li + li::before {
   content: " · ";
+}
+
+.work-item .work-points {
+  margin: var(--space-2) 0;
+  padding-left: 1.2em;
+}
+
+.work-points li + li {
+  margin-top: var(--space-1);
 }
 
 .work-links {
