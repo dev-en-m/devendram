@@ -83,7 +83,7 @@ test("dark color scheme changes the page background", async ({ page }) => {
 });
 
 test("static files are served", async ({ request }) => {
-  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/resume.pdf"]) {
+  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico"]) {
     expect((await request.get(file)).ok()).toBe(true);
   }
 });
@@ -121,7 +121,8 @@ test("the menu starts with Home and ends with Resume", async ({ page }) => {
   await page.goto("/work.html");
   const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
   await expect(links).toHaveText(["Home", "Work", "Gems", "Things", "Resume"]);
-  await expect(links.last()).toHaveAttribute("href", "/resume.pdf");
+  await expect(links.last()).toHaveAttribute("href", "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing");
+  await expect(links.last()).toHaveAttribute("target", "_blank");
 });
 
 test("Home is the current page on the home page", async ({ page }) => {

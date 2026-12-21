@@ -12,7 +12,7 @@ const links = [
   { href: "/things.html", label: "Things", path: "/things" },
 ];
 
-const resume = { href: "/resume.pdf", label: "Resume" };
+const resume = { href: "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing", label: "Resume" };
 
 const ownerLinks = [
   { href: "/write.html", label: "Write", path: "/write" },
@@ -45,7 +45,9 @@ export default function Nav() {
           </li>
         ))}
         <li>
-          <a href={resume.href}>{resume.label}</a>
+          <a href={resume.href} target="_blank" rel="noopener noreferrer">
+            {resume.label}
+          </a>
         </li>
       </ul>
     </nav>

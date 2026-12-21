@@ -34,8 +34,9 @@ const menu = [
   ["/work.html", "Work"],
   ["/gems.html", "Gems"],
   ["/things.html", "Things"],
-  ["/resume.pdf", "Resume"],
 ];
+
+const resume = "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing";
 
 const social = [
   ["X", "https://x.com/Devendra5101"],
@@ -50,6 +51,7 @@ const chrome = (body) => `<div class="page">
 <nav aria-label="Main navigation">
 <ul>
 ${menu.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("\n")}
+<li><a href="${esc(resume)}" target="_blank" rel="noopener noreferrer">Resume</a></li>
 </ul>
 </nav>
 </aside>
