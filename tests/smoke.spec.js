@@ -21,7 +21,7 @@ for (const path of pages) {
 
     test("shows the monogram link and the site name", async ({ page }) => {
       await page.goto(path);
-      await expect(page.getByRole("link", { name: "Devendra Mulewa, home" })).toHaveText("DM");
+      await expect(page.getByRole("link", { name: "DM, Devendra Mulewa, home", exact: true })).toHaveText("DM");
       await expect(page.locator(".site-name")).toHaveText("Devendra Mulewa");
     });
 
