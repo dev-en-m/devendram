@@ -25,6 +25,16 @@ for (const path of pages) {
       await expect(page.locator(".site-name")).toHaveText("Devendra Mulewa");
     });
 
+    test("asks the site for no missing files", async ({ page, baseURL }) => {
+      const missing = [];
+      page.on("response", (r) => {
+        if (r.url().startsWith(baseURL) && r.status() === 404) missing.push(r.url());
+      });
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      expect(missing).toEqual([]);
+    });
+
     test("has no horizontal scroll on mobile", async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 800 });
       await page.goto(path);
