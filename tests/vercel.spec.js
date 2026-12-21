@@ -13,6 +13,10 @@ test("vercel.json proxies /essays and /essays/:path* to the essay pages on the A
   expect(rule("/essays/:path*")).toEqual({ source: "/essays/:path*", destination: "https://api.devendram.com/essays/:path*" });
 });
 
+test("vercel.json sends /resume.pdf to the resume on Google Drive with a temporary redirect", () => {
+  expect(config.redirects).toContainEqual({ source: "/resume.pdf", destination: "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing", permanent: false });
+});
+
 test("vercel.json sends the removed archive page to the work page with a permanent redirect", () => {
   expect(config.redirects).toContainEqual({ source: "/archive.html", destination: "/work.html", permanent: true });
 });
