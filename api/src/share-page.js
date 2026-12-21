@@ -46,7 +46,7 @@ const social = [
 
 const chrome = (body) => `<div class="page">
 <aside>
-<a class="mono" href="${esc(site())}" aria-label="Devendra Mulewa, home">DM</a>
+<a class="mono" href="${esc(site())}" aria-label="DM, Devendra Mulewa, home">DM</a>
 <nav aria-label="Main navigation">
 <ul>
 ${menu.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("\n")}

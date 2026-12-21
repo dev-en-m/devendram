@@ -214,7 +214,7 @@ describe("sharing", () => {
     expect(html).toContain("max-width:624px");
     expect(html).not.toContain("Figtree");
     expect(html).not.toMatch(/https?:\/\/fonts\./);
-    expect(html).toContain('aria-label="Devendra Mulewa, home"');
+    expect(html).toContain('aria-label="DM, Devendra Mulewa, home"');
     expect(html).toContain("&copy; Devendra Mulewa");
     expect(html).toContain('<a href="/work.html">Work</a>');
     expect(html).toContain('<a href="/resume.pdf">Resume</a>');
@@ -389,7 +389,7 @@ describe("public essay pages", () => {
     expect(html).toContain("PT Serif");
     expect(html).toContain("#15803d");
     expect(html).not.toContain("Figtree");
-    expect(html).toContain('aria-label="Devendra Mulewa, home"');
+    expect(html).toContain('aria-label="DM, Devendra Mulewa, home"');
     expect(html).toContain('<a href="/essays">Essays</a>');
     expect(html).toContain('<a href="https://github.com/dev-en-m"');
     expect(html).toContain("&copy; Devendra Mulewa");
