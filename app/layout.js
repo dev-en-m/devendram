@@ -31,7 +31,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${inter.variable} ${serif.variable}`}>
       <body>
         <header>
-          <Link href="/" className="monogram" aria-label="Devendra Mulewa, home">
+          <Link href="/" className="monogram" aria-label="DM, Devendra Mulewa, home">
             DM
           </Link>
           <Nav />

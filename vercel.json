@@ -11,6 +11,10 @@
   "buildCommand": "bun run build",
   "outputDirectory": "out",
   "cleanUrls": false,
+  "redirects": [
+    { "source": "/archive.html", "destination": "/work.html", "permanent": true },
+    { "source": "/resume.pdf", "destination": "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/gems/:hash", "destination": "https://api.devendram.com/share/:hash" },
     { "source": "/essays", "destination": "https://api.devendram.com/essays" },

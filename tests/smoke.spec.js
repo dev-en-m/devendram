@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const pages = ["/", "/work.html", "/gems.html", "/things.html", "/archive.html", "/write.html"];
+const pages = ["/", "/work.html", "/gems.html", "/things.html", "/write.html"];
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -21,8 +21,18 @@ for (const path of pages) {
 
     test("shows the monogram link and the site name", async ({ page }) => {
       await page.goto(path);
-      await expect(page.getByRole("link", { name: "Devendra Mulewa, home" })).toHaveText("DM");
+      await expect(page.getByRole("link", { name: "DM, Devendra Mulewa, home", exact: true })).toHaveText("DM");
       await expect(page.locator(".site-name")).toHaveText("Devendra Mulewa");
+    });
+
+    test("asks the site for no missing files", async ({ page, baseURL }) => {
+      const missing = [];
+      page.on("response", (r) => {
+        if (r.url().startsWith(baseURL) && r.status() === 404) missing.push(r.url());
+      });
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      expect(missing).toEqual([]);
     });
 
     test("has no horizontal scroll on mobile", async ({ page }) => {
@@ -49,6 +59,22 @@ test("the work page shows its h1", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
 });
 
+test("the work page lists each role from the resume, without college or awards", async ({ page }) => {
+  await page.goto("/work.html");
+  for (const name of [
+    "IC Lead Software Engineer, Independent",
+    "Tech Lead, Emeelan Private Limited",
+    "Lead Software Development Engineer, HPH Technology LLP",
+    "Student Mentor, Microverse Inc.",
+  ]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  for (const text of ["MachineCert", "Software Factory Platform", "Legal Document Suite", "DigiLocker"]) {
+    await expect(page.locator("main")).toContainText(text);
+  }
+  await expect(page.locator("main")).not.toContainText(/GLS University|CYBER SHADEZ|lakh/);
+});
+
 test("the footer links to the essays on every page, and the header does not", async ({ page }) => {
   for (const path of pages) {
     await page.goto(path);
@@ -70,7 +96,7 @@ test("dark color scheme changes the page background", async ({ page }) => {
 });
 
 test("static files are served", async ({ request }) => {
-  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/resume.pdf"]) {
+  for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico"]) {
     expect((await request.get(file)).ok()).toBe(true);
   }
 });
@@ -108,7 +134,8 @@ test("the menu starts with Home and ends with Resume", async ({ page }) => {
   await page.goto("/work.html");
   const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
   await expect(links).toHaveText(["Home", "Work", "Gems", "Things", "Resume"]);
-  await expect(links.last()).toHaveAttribute("href", "/resume.pdf");
+  await expect(links.last()).toHaveAttribute("href", "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing");
+  await expect(links.last()).toHaveAttribute("target", "_blank");
 });
 
 test("Home is the current page on the home page", async ({ page }) => {
@@ -175,21 +202,20 @@ test("the home page has three paragraphs in the serif face, 20 pixels apart", as
 test("things lists a linked title and a date in each row, newest first", async ({ page }) => {
   await page.goto("/things.html");
   const rows = page.locator("main article");
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(7);
   await expect(rows.locator("h2")).toHaveText([
+    "Group Chat Awards",
+    "Tern",
+    "Pulse",
+    "Search Engine",
     "Lead Flow",
     "Deploy Kit",
-    "Interests Filter for X",
-    "User Core",
-    "pls",
-    "LLM Judge Harness",
-    "Career RAG",
-    "Profile RAG",
     "Loop",
   ]);
-  await expect(rows.locator("time")).toHaveCount(9);
-  await expect(rows.locator("h2 a")).toHaveCount(8);
+  await expect(rows.locator("time")).toHaveCount(7);
+  await expect(rows.locator("h2 a")).toHaveCount(7);
   await expect(page.getByRole("link", { name: "Loop", exact: true })).toHaveAttribute("href", "https://github.com/dev-en-m/loop");
+  await expect(page.getByRole("link", { name: "Lead Flow", exact: true })).toHaveAttribute("href", "https://github.com/dev-en-m/durable-n8n-workflow");
   await expect(page.locator(".work-tags")).toHaveCount(0);
 });
 
@@ -211,27 +237,13 @@ test("work items have a 17 pixel title and a hairline between them", async ({ pa
   await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
   await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
   await expect(items.nth(1)).toHaveCSS("padding-top", "32px");
-  await expect(items.first().locator(".work-tags")).toBeVisible();
+  await expect(items.first().locator(".work-points")).toBeVisible();
 });
 
-test("archive has a breadcrumb back to work and plain Website links", async ({ page }) => {
-  await page.goto("/archive.html");
-  const crumb = page.locator("p.crumb");
-  await expect(crumb).toHaveText("Work / Archive");
-  await expect(crumb.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/work.html");
-  await expect(crumb).toHaveCSS("font-size", "14px");
-  await expect(page.getByRole("link", { name: "Site Link" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Website" })).toHaveCount(9);
-});
-
-test("archive items have a hairline between them and the intro is serif", async ({ page }) => {
-  await page.goto("/archive.html");
-  const items = page.locator(".work-item");
-  await expect(items.nth(0)).toHaveCSS("border-top-width", "0px");
-  await expect(items.nth(1)).toHaveCSS("border-top-width", "1px");
-  await expect(page.locator(".archive-intro")).toHaveCSS("font-family", /PT Serif/);
-  await expect(page.locator(".archive-intro")).toHaveCSS("margin-bottom", "32px");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("margin-bottom", "8px");
+test("the archive page is gone and the work page does not link to it", async ({ page, request }) => {
+  expect((await request.get("/archive.html")).status()).toBe(404);
+  await page.goto("/work.html");
+  await expect(page.locator('a[href*="archive"]')).toHaveCount(0);
 });
 
 test("a page title with no intro has 32 pixels under it", async ({ page }) => {
