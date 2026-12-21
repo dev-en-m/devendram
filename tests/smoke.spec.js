@@ -175,21 +175,20 @@ test("the home page has three paragraphs in the serif face, 20 pixels apart", as
 test("things lists a linked title and a date in each row, newest first", async ({ page }) => {
   await page.goto("/things.html");
   const rows = page.locator("main article");
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(7);
   await expect(rows.locator("h2")).toHaveText([
+    "Group Chat Awards",
+    "Tern",
+    "Pulse",
+    "Search Engine",
     "Lead Flow",
     "Deploy Kit",
-    "Interests Filter for X",
-    "User Core",
-    "pls",
-    "LLM Judge Harness",
-    "Career RAG",
-    "Profile RAG",
     "Loop",
   ]);
-  await expect(rows.locator("time")).toHaveCount(9);
-  await expect(rows.locator("h2 a")).toHaveCount(8);
+  await expect(rows.locator("time")).toHaveCount(7);
+  await expect(rows.locator("h2 a")).toHaveCount(7);
   await expect(page.getByRole("link", { name: "Loop", exact: true })).toHaveAttribute("href", "https://github.com/dev-en-m/loop");
+  await expect(page.getByRole("link", { name: "Lead Flow", exact: true })).toHaveAttribute("href", "https://github.com/dev-en-m/durable-n8n-workflow");
   await expect(page.locator(".work-tags")).toHaveCount(0);
 });
 
