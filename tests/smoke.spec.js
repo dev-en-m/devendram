@@ -52,12 +52,15 @@ test("the work page shows its h1", async ({ page }) => {
 test("the work page lists each role from the resume, without college or awards", async ({ page }) => {
   await page.goto("/work.html");
   for (const name of [
-    "Senior Software Engineer, Independent",
-    "Technical Head, Emeelan Private Limited",
-    "Lead Software Engineer, HPH Technology LLP",
-    "Student Mentor, Microverse",
+    "IC Lead Software Engineer, Independent",
+    "Tech Lead, Emeelan Private Limited",
+    "Lead Software Development Engineer, HPH Technology LLP",
+    "Student Mentor, Microverse Inc.",
   ]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  for (const text of ["MachineCert", "Software Factory Platform", "Legal Document Suite", "DigiLocker"]) {
+    await expect(page.locator("main")).toContainText(text);
   }
   await expect(page.locator("main")).not.toContainText(/GLS University|CYBER SHADEZ|lakh/);
 });
