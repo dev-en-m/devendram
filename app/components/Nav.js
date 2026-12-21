@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ensureSession, getToken } from "../../lib/api.js";
@@ -39,9 +38,9 @@ export default function Nav() {
       <ul>
         {(owner ? [...links, ...ownerLinks] : links).map(({ href, label, path }) => (
           <li key={href}>
-            <Link href={href} aria-current={pathname === path ? "page" : undefined}>
+            <a href={href} aria-current={pathname === path ? "page" : undefined}>
               {label}
-            </Link>
+            </a>
           </li>
         ))}
         <li>
