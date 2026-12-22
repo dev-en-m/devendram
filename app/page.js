@@ -55,7 +55,7 @@ export default function Home() {
       <p>
         You can see my work on my <a href="https://github.com/dev-en-m" {...external}>GitHub</a>. I try to keep myself
         busy with whatever I can get my hands on, and I love to learn new <a href="/things.html">things</a>.
-        I also write <a href="/essays">essays</a>.
+        I also write <a href="/essays">essays</a> and share <a href="/skills.html">skills</a> I make for Claude.
       </p>
       <p>
         I am open to work on any technical challenge, and I am looking for my people, those who think and build this

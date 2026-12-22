@@ -48,6 +48,7 @@ test("home page has Person and WebSite JSON-LD", async ({ page }) => {
 for (const [path, name] of [
   ["/work.html", "Work"],
   ["/things.html", "Things"],
+  ["/skills.html", "Skills"],
 ]) {
   test(`${path} has an ItemList that matches its headings`, async ({ page }) => {
     await page.goto(path);
@@ -60,7 +61,7 @@ for (const [path, name] of [
     expect(data.itemListElement.map((item) => item.name)).toEqual(titles);
     const urls = data.itemListElement.filter((item) => item.url).map((item) => item.url);
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) await expect(page.locator(`a[href="${url}"]`).first()).toBeAttached();
+    for (const url of urls) await expect(page.locator(`a[href="${url.replace("https://devendram.com", "")}"]`).first()).toBeAttached();
   });
 }
 
