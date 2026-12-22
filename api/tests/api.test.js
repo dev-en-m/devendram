@@ -361,7 +361,7 @@ describe("public essay pages", () => {
     expect(html).toContain('<meta property="og:type" content="website">');
     expect(html).toContain('<meta property="og:title" content="Essays - Devendra Mulewa">');
     expect(html).toContain('<meta property="og:url" content="https://devendram.com/essays">');
-    expect(html).toContain('<meta property="og:image" content="https://devendram.com/images/og.jpg">');
+    expect(html).toContain('<meta property="og:image" content="https://devendram.com/images/share-card.png">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
   });
 
