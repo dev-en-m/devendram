@@ -21,6 +21,10 @@ test("vercel.json sends the removed archive page to the work page with a permane
   expect(config.redirects).toContainEqual({ source: "/archive.html", destination: "/work.html", permanent: true });
 });
 
+test("vercel.json sends the removed portrait share image to the share card", () => {
+  expect(config.redirects).toContainEqual({ source: "/images/og.jpg", destination: "/images/share-card.png", permanent: true });
+});
+
 test("vercel.json uses rewrites and no routes, so real files win", () => {
   expect(config.rewrites.length).toBeGreaterThanOrEqual(3);
   expect(config.routes).toBeUndefined();

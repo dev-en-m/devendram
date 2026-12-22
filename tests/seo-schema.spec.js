@@ -73,3 +73,8 @@ test("the profile picture is not published", async ({ request }) => {
   const response = await request.get("/images/devm.png");
   expect(response.status()).toBe(404);
 });
+
+test("the old portrait share image is not published", async ({ request }) => {
+  const response = await request.get("/images/og.jpg");
+  expect(response.status()).toBe(404);
+});

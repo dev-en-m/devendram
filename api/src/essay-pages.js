@@ -23,7 +23,7 @@ export function renderEssayIndex(rows, { owner = false } = {}) {
 <meta property="og:title" content="Essays - Devendra Mulewa">
 <meta property="og:description" content="${esc(indexDescription)}">
 <meta property="og:url" content="${esc(site())}/essays">
-<meta property="og:image" content="${esc(site())}/images/og.jpg">
+<meta property="og:image" content="${esc(site())}/images/share-card.png">
 <meta name="twitter:card" content="summary_large_image">
 `,
     body: `<h1>Essays</h1>\n${owner ? '<p class="m"><a href="/write.html">Write</a></p>\n' : ""}${list}`,
