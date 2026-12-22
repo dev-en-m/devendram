@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const { mockApi } = require("./mock-api");
 
-for (const path of ["/", "/work.html", "/gems.html", "/things.html"]) {
+for (const path of ["/", "/work.html", "/gems.html", "/things.html", "/skills.html"]) {
   test(`og:url equals canonical on ${path}`, async ({ page }) => {
     await mockApi(page, []);
     await page.goto(path);
@@ -16,7 +16,7 @@ test("login is noindex and has its own title", async ({ page }) => {
   await expect(page).toHaveTitle("Log in - Devendra Mulewa");
 });
 
-for (const path of ["/", "/work.html", "/gems.html", "/things.html"]) {
+for (const path of ["/", "/work.html", "/gems.html", "/things.html", "/skills.html"]) {
   test(`og:title and og:description match the page on ${path}`, async ({ page }) => {
     await mockApi(page, []);
     await page.goto(path);

@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const paths = ["/", "/work.html", "/gems.html", "/things.html"];
+const paths = ["/", "/work.html", "/gems.html", "/things.html", "/skills.html"];
 
 test("titles and descriptions are sized and unique", async ({ page }) => {
   const titles = [];
