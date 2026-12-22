@@ -30,14 +30,14 @@ test("the owner also sees today's private gems on the landing page", async ({ pa
 test("the landing page shows no Today section when nothing was saved today", async ({ page }) => {
   await mockApi(page, rows().slice(2));
   await page.goto("/");
-  await expect(page.locator("main").getByRole("link", { name: "Upwork" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Paul Graham" })).toBeVisible();
   await expect(page.locator("[data-saved]")).toHaveCount(0);
 });
 
 test("the landing page still works when the API is down", async ({ page }) => {
   await page.route("http://api.test/**", (route) => route.abort());
   await page.goto("/");
-  await expect(page.locator("main").getByRole("link", { name: "Upwork" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Paul Graham" })).toBeVisible();
   await expect(page.locator("[data-saved]")).toHaveCount(0);
 });
 
@@ -46,4 +46,12 @@ test("the landing page links to the essays page, and the header menu does not", 
   await page.goto("/");
   await expect(page.locator("main").getByRole("link", { name: "essays" })).toHaveAttribute("href", "/essays");
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: /essays/i })).toHaveCount(0);
+});
+
+test("the landing page thinks from first principles and has no Upwork link", async ({ page }) => {
+  await mockApi(page, []);
+  await page.goto("/");
+  await expect(page.locator("main")).toContainText("I think from first principles.");
+  await expect(page.locator("main").getByRole("link", { name: "Paul Graham" })).toHaveAttribute("href", "https://paulgraham.com/think.html");
+  await expect(page.locator('a[href*="upwork.com"]')).toHaveCount(0);
 });
