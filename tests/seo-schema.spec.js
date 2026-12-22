@@ -37,7 +37,6 @@ test("home page has Person and WebSite JSON-LD", async ({ page }) => {
     "https://x.com/Devendra5101",
     "https://linkedin.com/in/devendramulewa",
     "https://github.com/dev-en-m",
-    "https://www.upwork.com/freelancers/~01f65a9370e897fcef?mp_source=share",
   ]);
   const site = data["@graph"].find((node) => node["@type"] === "WebSite");
   expect(site.url).toBe("https://devendram.com");

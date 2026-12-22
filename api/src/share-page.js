@@ -42,7 +42,6 @@ const social = [
   ["X", "https://x.com/Devendra5101"],
   ["LinkedIn", "https://linkedin.com/in/devendramulewa"],
   ["GitHub", "https://github.com/dev-en-m"],
-  ["Upwork", "https://www.upwork.com/freelancers/~01f65a9370e897fcef?mp_source=share"],
 ];
 
 const chrome = (body) => `<div class="page">

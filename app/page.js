@@ -41,8 +41,16 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <p>
         I am Devendra, a holistic software engineer based in India. I design and build software systems and user
-        experiences for businesses, currently on{" "}
-        <a href="https://www.upwork.com/freelancers/~01f65a9370e897fcef?mp_source=share" {...external}>Upwork</a>.
+        experiences for businesses.
+      </p>
+      <p>
+        I think from first principles. I start from what must be true, not from how things are usually done. Curiosity
+        is my compass, as <a href="https://paulgraham.com/think.html" {...external}>Paul Graham</a> puts it, so I
+        follow the questions that do not leave me alone.
+      </p>
+      <p>
+        I build a lot of proofs of concept, because I understand a problem best when I build it. I know a little about
+        many things, and I use that breadth to see the trade-offs before I choose one.
       </p>
       <p>
         You can see my work on my <a href="https://github.com/dev-en-m" {...external}>GitHub</a>. I try to keep myself
@@ -50,7 +58,8 @@ export default function Home() {
         I also write <a href="/essays">essays</a>.
       </p>
       <p>
-        Always available for{" "}
+        I am open to work on any technical challenge, and I am looking for my people, those who think and build this
+        way. Always available for{" "}
         <a href="https://calendly.com/devendramulewa171/30min" {...external}>help and collaboration</a>. You can find me
         online on <a href="https://x.com/Devendra5101" {...external}>X</a> or{" "}
         <a href="https://linkedin.com/in/devendramulewa" {...external}>LinkedIn</a>.
