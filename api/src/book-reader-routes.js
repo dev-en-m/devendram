@@ -9,6 +9,7 @@ import {
   saveReader,
   visitorMayAsk,
 } from "./book-readers.js";
+import { findPublished } from "./books.js";
 
 export function bookReaderRoutes(app, requireOwner, error) {
   app.post("/api/books/readers", async (req, res) => {
@@ -20,14 +21,16 @@ export function bookReaderRoutes(app, requireOwner, error) {
     const reservation = await reserveEmail(reader.email);
     if (!reservation) return error(res, 429, "too many requests");
     const token = confirmToken(await saveReader(reader));
-    if (await sendBookEmail(reader.email, token, `book-email-${reservation}`)) return res.sendStatus(204);
+    const book = await findPublished(reader.book);
+    if (await sendBookEmail(reader.email, token, `book-email-${reservation}`, book?.title)) return res.sendStatus(204);
     await releaseEmail(reservation);
     error(res, 502, "email not sent");
   });
 
   app.post("/api/books/readers/confirm", async (req, res) => {
     const reader = await confirmReader(req.body?.token);
-    reader ? res.json(reader) : error(res, 400, "invalid link");
+    if (!reader) return error(res, 400, "invalid link");
+    res.json({ ...reader, title: (await findPublished(reader.book))?.title });
   });
 
   app.get("/api/books/readers", requireOwner, async (_req, res) => {
