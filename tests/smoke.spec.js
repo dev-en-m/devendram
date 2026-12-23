@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const pages = ["/", "/work.html", "/gems.html", "/things.html", "/skills.html", "/write.html"];
+const pages = ["/", "/work.html", "/gems.html", "/things.html", "/skills.html", "/books.html", "/write.html"];
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -47,7 +47,7 @@ for (const path of pages) {
     test("navigation links to every page", async ({ page }) => {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "Main navigation" });
-      for (const name of ["Home", "Work", "Gems", "Things", "Resume"]) {
+      for (const name of ["Home", "Work", "Gems", "Things", "Books", "Resume"]) {
         await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
       }
     });
@@ -133,7 +133,7 @@ test("the page has the design top space on desktop", async ({ page }) => {
 test("the menu starts with Home and ends with Resume", async ({ page }) => {
   await page.goto("/work.html");
   const links = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
-  await expect(links).toHaveText(["Home", "Work", "Gems", "Things", "Resume"]);
+  await expect(links).toHaveText(["Home", "Work", "Gems", "Things", "Books", "Resume"]);
   await expect(links.last()).toHaveAttribute("href", "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing");
   await expect(links.last()).toHaveAttribute("target", "_blank");
 });

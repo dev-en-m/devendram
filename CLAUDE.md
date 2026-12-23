@@ -7,7 +7,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Minimal and zen. No hero, no images, no call-to-action buttons.
 - Design source: the "devendram.com dm" claude.ai artifact (Serif Notes). Left sidebar with a green DM monogram and the menu, uppercase site name, serif text.
 - Fonts: Inter for the interface and PT Serif for the text, loaded with `next/font/google`. Colors are CSS variables in `app/globals.css`, with a dark theme.
-- Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/skills.html`. The archive page was removed on purpose. `vercel.json` redirects `/archive.html` to `/work.html` (301).
+- Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/skills.html`, `/books.html`. The archive page was removed on purpose. `vercel.json` redirects `/archive.html` to `/work.html` (301).
 - Removed on purpose: grass footer, wind cursor, bug game, terminal.
 
 ## Commands
@@ -30,6 +30,14 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 - Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Vercel proxies those paths to the API.
 - The owner writes at `/write.html` after logging in. The page shows only a log in link to visitors. The header menu has no Essays link, on purpose. The footer has an Essays link on every page, so crawlers can find `/essays`. When the owner is logged in, the header shows a Write link instead. Login also asks the API for the `gems_owner` cookie (`POST /api/session`), so the API-made pages `/essays` and `/essays/<slug>` show drafts to the owner only.
+
+## Books
+
+- `/books.html` lists the free PDF books and has one download form. The header menu links to it.
+- To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. A unit test checks that each entry has a file.
+- The form sends the email to `POST /api/books/readers`, and then the download starts. The download also starts if the API is down. The form stops only when the API refuses the email.
+- The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.
+- `vercel.json` sends `X-Robots-Tag: noindex` for `/books/*`, so search engines show the page and not the files.
 
 ## Skills
 

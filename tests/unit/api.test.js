@@ -17,6 +17,7 @@ import {
   publishEssay,
   removeBookmark,
   saveEssay,
+  saveReader,
   setPublic,
   setToken,
   startSession,
@@ -293,5 +294,22 @@ describe("board calls", () => {
     responses.push({ ok: false, status: 401 }, { ok: false, status: 404 });
     await expect(listBoard("tok")).rejects.toThrow("unauthorized");
     await expect(deleteCard("tok", 9)).rejects.toThrow("not found");
+  });
+});
+
+describe("saveReader", () => {
+  test("posts the email and the book without a token, with a time limit", async () => {
+    await saveReader("a@example.com", "lead-flow");
+    const { url, init } = calls[0];
+    expect(url).toBe("https://api.devendram.com/api/books/readers");
+    expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({ "content-type": "application/json" });
+    expect(JSON.parse(init.body)).toEqual({ email: "a@example.com", book: "lead-flow" });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  test("reports an email that the API refuses", async () => {
+    responses = [{ ok: false, status: 400 }];
+    await expect(saveReader("a@b", "lead-flow")).rejects.toThrow("invalid");
   });
 });

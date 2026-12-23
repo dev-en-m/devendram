@@ -540,7 +540,8 @@ button + button {
   margin-left: 12px;
 }
 
-input {
+input,
+select {
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--rule);
@@ -548,6 +549,31 @@ input {
   background: transparent;
   color: var(--text);
   font: inherit;
+}
+
+.book-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--faint);
+}
+
+.book-form label {
+  width: 100%;
+  max-width: 400px;
+}
+
+.book-form input,
+.book-form select {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.book-form p {
+  margin: 0;
 }
 
 .filter {

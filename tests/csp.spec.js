@@ -46,7 +46,7 @@ test("vercel.json defines the security headers", () => {
   expect(header("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
 });
 
-for (const path of ["/", "/work.html", "/gems.html", "/things.html", "/skills.html", "/login.html", "/write.html"]) {
+for (const path of ["/", "/work.html", "/gems.html", "/things.html", "/skills.html", "/books.html", "/login.html", "/write.html"]) {
   test(`${path} works under the policy with no violations`, async ({ page }) => {
     const violations = [];
     await withHeaders(page, violations);
