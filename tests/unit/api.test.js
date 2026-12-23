@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   clearToken,
+  confirmReader,
   createCard,
   createShare,
   deleteCard,
@@ -308,8 +309,26 @@ describe("saveReader", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  test("reports an email that the API refuses", async () => {
+  test("reports a refused email, a limit, and an email that did not go out", async () => {
+    for (const [status, message] of [[400, "invalid"], [429, "limit"], [502, "failed"]]) {
+      responses = [{ ok: false, status }];
+      await expect(saveReader("a@b", "lead-flow")).rejects.toThrow(message);
+    }
+  });
+});
+
+describe("confirmReader", () => {
+  test("posts the token and gives the book", async () => {
+    responses = [{ ok: true, status: 200, json: async () => ({ book: "lead-flow" }) }];
+    expect(await confirmReader("1.2.abc")).toEqual({ book: "lead-flow" });
+    const { url, init } = calls[0];
+    expect(url).toBe("https://api.devendram.com/api/books/readers/confirm");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({ token: "1.2.abc" });
+  });
+
+  test("reports a link that the API refuses", async () => {
     responses = [{ ok: false, status: 400 }];
-    await expect(saveReader("a@b", "lead-flow")).rejects.toThrow("invalid");
+    await expect(confirmReader("x")).rejects.toThrow("invalid");
   });
 });

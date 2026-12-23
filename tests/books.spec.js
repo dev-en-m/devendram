@@ -2,87 +2,150 @@ const { test, expect } = require("@playwright/test");
 const { readFileSync } = require("node:fs");
 const { api } = require("./mock-api");
 
-const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
+const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "content-type": "application/json" };
+const reply = (status, body = "{}") => (route) => route.fulfill({ status, headers, body: status === 204 ? "" : body });
 
-async function readers(page, answer = (route) => route.fulfill({ status: 204, headers })) {
-  const saved = [];
+async function open(page, path, endpoint, answer) {
+  const sent = [];
+  const box = { answer };
   await page.route(`${api}/**`, (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
-    if (new URL(request.url()).pathname !== "/api/books/readers") return route.abort();
-    saved.push(request.postDataJSON());
-    return answer(route);
+    if (new URL(request.url()).pathname !== endpoint) return route.abort();
+    sent.push(request.postDataJSON());
+    return box.answer(route);
   });
-  await page.goto("/books.html");
-  return saved;
+  await page.goto(path);
+  return { sent, box };
 }
 
-const button = (page) => page.getByRole("button", { name: "Download" });
+const form = (page, answer = reply(204)) => open(page, "/books.html", "/api/books/readers", answer);
+const link = (page, answer = reply(200, '{"book":"lead-flow"}'), hash = "#1.2.abc") =>
+  open(page, `/books/confirm.html${hash}`, "/api/books/readers/confirm", answer);
+const ask = (page) => page.getByRole("button", { name: "Email me the link" });
+const confirm = (page) => page.getByRole("button", { name: "Confirm and download" });
+const alert = (page) => page.locator("main").getByRole("alert");
 
 test("the books page lists each book with its page count", async ({ page }) => {
-  await readers(page);
+  await form(page);
   await expect(page.locator("main article h2")).toHaveText(["The Speed Limit Is Memory", "Lead Flow: Durable n8n Workflows"]);
   await expect(page.locator("main article").first()).toContainText("33 pages");
   await expect(page.locator("main article").last()).toContainText("58 pages");
-  await expect(page.locator("main")).toContainText("I will email you when I publish a new book. You can unsubscribe at any time.");
+  await expect(page.locator("main")).toContainText("I will also email you when I publish a new book. You can unsubscribe at any time.");
   await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
 });
 
 test("the structured data lists the books without the file links", async ({ page }) => {
-  await readers(page);
+  await form(page);
   const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(data.itemListElement.map((item) => item.name)).toEqual(await page.locator("main article h2").allTextContents());
   expect(JSON.stringify(data)).not.toContain(".pdf");
 });
 
-test("a reader selects a book, gives an email, and gets the PDF", async ({ page }) => {
-  const saved = await readers(page);
+test("a reader asks for a book and must check the inbox, with no download", async ({ page }) => {
+  const { sent } = await form(page);
+  let downloads = 0;
+  page.on("download", () => downloads++);
   await page.getByRole("combobox", { name: "Book" }).selectOption({ label: "Lead Flow: Durable n8n Workflows" });
   await page.getByLabel("Email").fill("reader@example.com");
-  const download = page.waitForEvent("download");
-  await button(page).click();
-  expect((await download).suggestedFilename()).toBe("lead-flow.pdf");
-  expect(saved).toEqual([{ email: "reader@example.com", book: "lead-flow" }]);
-  await expect(page.getByRole("status")).toContainText("The download started.");
-  await expect(page.getByRole("status").getByRole("link")).toHaveAttribute("href", "/books/lead-flow.pdf");
+  await ask(page).click();
+  await expect(page.getByRole("status")).toHaveText("Check your inbox. I sent a link to reader@example.com. It works for 24 hours.");
+  expect(sent).toEqual([{ email: "reader@example.com", book: "lead-flow" }]);
+  await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
+  expect(downloads).toBe(0);
 });
 
 test("the form needs an email", async ({ page }) => {
-  const saved = await readers(page);
-  await button(page).click();
+  const { sent } = await form(page);
+  await ask(page).click();
   await page.getByLabel("Email").fill("no-at-sign");
-  await button(page).click();
+  await ask(page).click();
   await expect(page.getByLabel("Email")).toBeFocused();
-  expect(saved).toEqual([]);
+  expect(sent).toEqual([]);
   await expect(page.getByRole("status")).toBeEmpty();
 });
 
-test("an email that the API refuses shows an error and no download", async ({ page }) => {
-  await readers(page, (route) => route.fulfill({ status: 400, headers, body: "{}" }));
-  await page.getByLabel("Email").fill("reader@localhost");
-  await button(page).click();
-  await expect(page.locator("main").getByRole("alert")).toHaveText("Check the email address");
+test("an email that the API refuses shows an error on the field", async ({ page }) => {
+  await form(page, reply(400));
+  await page.getByLabel("Email").fill("reader@gmial.con");
+  await ask(page).click();
+  await expect(alert(page)).toHaveText("Check the email address");
   await expect(page.getByLabel("Email")).toBeFocused();
-  await expect(page.getByRole("status")).toBeEmpty();
-  await page.getByLabel("Email").fill("reader@example.com");
-  await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
+  await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+  await page.getByLabel("Email").fill("reader@gmail.com");
+  await expect(alert(page)).toHaveCount(0);
 });
 
-for (const [name, answer] of [
-  ["is down", (route) => route.abort()],
-  ["is at its limit", (route) => route.fulfill({ status: 429, headers, body: "{}" })],
+for (const [name, answer, message] of [
+  ["is at its limit", reply(429), "There are too many requests now. Try again tomorrow."],
+  ["cannot send the email", reply(502), "The email was not sent. Try again later."],
+  ["is down", (route) => route.abort(), "The email was not sent. Try again later."],
 ]) {
-  test(`the reader still gets the PDF when the API ${name}`, async ({ page }) => {
-    await readers(page, answer);
+  test(`the form shows a message when the API ${name}, and works again`, async ({ page }) => {
+    const { box } = await form(page, answer);
     await page.getByLabel("Email").fill("reader@example.com");
-    const download = page.waitForEvent("download");
-    await button(page).click();
-    expect((await download).suggestedFilename()).toBe("the-speed-limit-is-memory.pdf");
+    await ask(page).click();
+    await expect(alert(page)).toHaveText(message);
+    await expect(page.getByLabel("Email")).not.toHaveAttribute("aria-invalid", "true");
+    box.answer = reply(204);
+    await ask(page).click();
+    await expect(page.getByRole("status")).toContainText("Check your inbox.");
+    await expect(alert(page)).toHaveCount(0);
   });
 }
 
+test("the confirm page sends nothing before the reader selects the button", async ({ page }) => {
+  const { sent } = await link(page);
+  await expect(confirm(page)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(sent).toEqual([]);
+});
+
+test("the confirm page confirms the reader and downloads the book", async ({ page }) => {
+  const { sent } = await link(page);
+  const download = page.waitForEvent("download");
+  await confirm(page).click();
+  expect((await download).suggestedFilename()).toBe("lead-flow.pdf");
+  expect(sent).toEqual([{ token: "1.2.abc" }]);
+  await expect(page.getByRole("status")).toContainText("Thank you. The download of Lead Flow: Durable n8n Workflows started.");
+  await expect(page.getByRole("status").getByRole("link")).toHaveAttribute("href", "/books/lead-flow.pdf");
+});
+
+test("an old link, a link without a token, and an unknown book send the reader back to the books", async ({ page }) => {
+  for (const [answer, hash] of [
+    [reply(400), "#1.2.abc"],
+    [reply(400), ""],
+    [reply(200, '{"book":"no-such-book"}'), "#1.2.abc"],
+  ]) {
+    await page.goto("about:blank");
+    await page.unrouteAll();
+    await link(page, answer, hash);
+    await confirm(page).click();
+    await expect(alert(page)).toContainText("This link is not valid, or it is older than 24 hours.");
+    await expect(alert(page).getByRole("link")).toHaveAttribute("href", "/books.html");
+    await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
+  }
+});
+
+test("the reader can try again when the API is down", async ({ page }) => {
+  const { box } = await link(page, (route) => route.abort());
+  await confirm(page).click();
+  await expect(alert(page)).toHaveText("The confirmation did not work. Try again.");
+  box.answer = reply(200, '{"book":"lead-flow"}');
+  const download = page.waitForEvent("download");
+  await confirm(page).click();
+  await download;
+  await expect(alert(page)).toHaveCount(0);
+});
+
+test("the confirm page asks search engines to skip it, and the sitemap does not list it", async ({ page }) => {
+  await link(page);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(readFileSync("public/sitemap.xml", "utf8")).not.toContain("confirm");
+});
+
 test("each book in the form is a real PDF file", async ({ page, request }) => {
-  await readers(page);
+  await form(page);
   for (const slug of await page.getByRole("combobox", { name: "Book" }).locator("option").evaluateAll((all) => all.map((o) => o.value))) {
     const file = await (await request.get(`/books/${slug}.pdf`)).body();
     expect(file.subarray(0, 5).toString()).toBe("%PDF-");

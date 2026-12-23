@@ -2,40 +2,39 @@
 
 import { useRef, useState } from "react";
 import { saveReader } from "../../lib/api.js";
-import { bookFile } from "../../shared/books.js";
 
-function download(file) {
-  const link = document.createElement("a");
-  link.href = file;
-  link.download = "";
-  link.click();
-}
+const messages = {
+  invalid: "Check the email address",
+  limit: "There are too many requests now. Try again tomorrow.",
+  failed: "The email was not sent. Try again later.",
+};
 
-export default function Download({ books }) {
+export default function AskForm({ books }) {
   const [busy, setBusy] = useState(false);
-  const [invalid, setInvalid] = useState(false);
-  const [file, setFile] = useState(null);
+  const [problem, setProblem] = useState(null);
+  const [sentTo, setSentTo] = useState(null);
   const field = useRef(null);
+  const invalid = problem === "invalid";
 
   async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const book = form.get("book");
+    const email = form.get("email");
     setBusy(true);
-    setFile(null);
-    const refused = await saveReader(form.get("email"), book).then(
-      () => false,
-      (error) => error.message === "invalid"
-    );
+    setProblem(null);
+    setSentTo(null);
+    try {
+      await saveReader(email, form.get("book"));
+      setSentTo(email);
+    } catch ({ message }) {
+      setProblem(message in messages ? message : "failed");
+      if (message === "invalid") field.current.focus();
+    }
     setBusy(false);
-    setInvalid(refused);
-    if (refused) return field.current.focus();
-    setFile(bookFile(book));
-    download(bookFile(book));
   }
 
   return (
-    <form className="book-form" aria-label="Download a book" onSubmit={submit}>
+    <form className="book-form" aria-label="Get a book" onSubmit={submit}>
       <label>
         Book
         <select name="book">
@@ -57,27 +56,22 @@ export default function Download({ books }) {
           required
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? "book-error book-note" : "book-note"}
-          onInput={() => setInvalid(false)}
+          onInput={() => setProblem(null)}
         />
       </label>
-      {invalid && (
+      {problem && (
         <p id="book-error" role="alert">
-          Check the email address
+          {messages[problem]}
         </p>
       )}
       <p id="book-note" className="muted">
-        I will email you when I publish a new book. You can unsubscribe at any time.
+        I will email you a link to the book. I will also email you when I publish a new book. You can unsubscribe at any
+        time.
       </p>
       <button type="submit" className="action" disabled={busy}>
-        Download
+        Email me the link
       </button>
-      <p role="status">
-        {file && (
-          <>
-            The download started. If it did not, <a href={file} download>open the PDF</a>.
-          </>
-        )}
-      </p>
+      <p role="status">{sentTo && `Check your inbox. I sent a link to ${sentTo}. It works for 24 hours.`}</p>
     </form>
   );
 }
