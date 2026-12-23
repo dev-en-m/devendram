@@ -44,6 +44,13 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - The header shows a Board link to the owner only, next to Write.
 - A drag and drop move works with a mouse. The edit panel has buttons for touch and keyboard.
 
+## Book readers
+
+- The API stores the email of each person who downloads a book in the `book_readers` table (`api/src/book-readers.js`, `api/src/book-reader-routes.js`).
+- `POST /api/books/readers` with `email` and `book` is public. It gives the same answer for a new email and a repeat. It saves at most 200 new rows in one hour, for all visitors together, and then answers 429.
+- `GET /api/books/readers` needs the bearer token and gives a CSV file: `curl -H "Authorization: Bearer <API_TOKEN>" https://api.devendram.com/api/books/readers -o book-readers.csv`.
+- The site sends no emails. Import the CSV file into an email tool that handles the unsubscribe requests.
+
 ## MCP server
 
 - The API serves a remote MCP server (Streamable HTTP, stateless) at `https://api.devendram.com/mcp/<API_TOKEN>`. It has tools for essays, gems, and the board (`api/src/mcp.js`). The board tools are `list_cards`, `add_card`, `add_cards` (up to 50, all or nothing), `update_card`, `move_card`, and `delete_card`.
