@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { confirmReader } from "../../../lib/api.js";
+import { bookPdf, confirmReader } from "../../../lib/api.js";
 import { bookFile, books } from "../../../shared/books.js";
 
 function download(file) {
@@ -20,11 +20,13 @@ export default function Confirm() {
     setBusy(true);
     setProblem(null);
     try {
-      const { book: slug } = await confirmReader(window.location.hash.slice(1));
-      const found = books.find((item) => item.slug === slug);
+      const token = window.location.hash.slice(1);
+      const { book: slug, title } = await confirmReader(token);
+      const found = title ? { title, file: bookPdf(token) } : books.find((item) => item.slug === slug);
       if (!found) throw new Error("invalid");
-      setBook(found);
-      download(bookFile(slug));
+      const file = found.file ?? bookFile(slug);
+      setBook({ title: found.title, file });
+      download(file);
     } catch ({ message }) {
       setProblem(message === "invalid" ? "invalid" : "failed");
     }
@@ -52,7 +54,7 @@ export default function Confirm() {
       <p role="status">
         {book && (
           <>
-            Thank you. The download of {book.title} started. If it did not, <a href={bookFile(book.slug)} download>open the PDF</a>.
+            Thank you. The download of {book.title} started. If it did not, <a href={book.file} download>open the PDF</a>.
           </>
         )}
       </p>

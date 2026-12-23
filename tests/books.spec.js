@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { readFileSync } = require("node:fs");
-const { api } = require("./mock-api");
+const { api, mockApi } = require("./mock-api");
 
 const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "content-type": "application/json" };
 const reply = (status, body = "{}") => (route) => route.fulfill({ status, headers, body: status === 204 ? "" : body });
@@ -172,4 +172,35 @@ test("each book in the form is a real PDF file", async ({ page, request }) => {
 
 test("llms.txt lists the books page", () => {
   expect(readFileSync("public/llms.txt", "utf8")).toContain("https://devendram.com/books.html");
+});
+
+const uploaded = (slug, title, published_at) => ({
+  id: 1, slug, title, summary: `About ${title}.`, pages: 12, has_pdf: true, published_at, updated_at: published_at,
+});
+
+test("an uploaded book shows on the books page, in the form, and on the home page", async ({ page }) => {
+  await mockApi(page, [], [], [], [uploaded("new-book", "New book", "2026-12-30T10:00:00Z"), uploaded("secret", "Secret draft", null)]);
+  await page.goto("/books.html");
+  await expect(page.locator("main article h2")).toHaveText(["New book", "The Speed Limit Is Memory", "Lead Flow: Durable n8n Workflows"]);
+  const first = page.locator("main article").first();
+  await expect(first).toContainText("About New book.");
+  await expect(first).toContainText("12 pages");
+  await expect(first.locator("img")).toHaveAttribute("src", `${api}/api/books/new-book/cover?v=${Date.parse("2026-12-30T10:00:00Z")}`);
+  await expect(page.getByRole("combobox", { name: "Book" }).locator("option")).toHaveCount(3);
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Books" }).getByRole("link").first()).toHaveText("New book");
+});
+
+test("an uploaded book downloads from the API with the token of the reader", async ({ page }) => {
+  await link(page, reply(200, '{"book":"new-book","title":"New book"}'));
+  const wanted = `${api}/api/books/pdf?token=1.2.abc`;
+  await page.route(wanted, (route) =>
+    route.fulfill({ body: "%PDF-", contentType: "application/pdf", headers: { "content-disposition": 'attachment; filename="new-book.pdf"' } })
+  );
+  const download = page.waitForEvent("download");
+  await confirm(page).click();
+  expect((await download).suggestedFilename()).toBe("new-book.pdf");
+  await expect(page.getByRole("status")).toContainText("Thank you. The download of New book started.");
+  await expect(page.getByRole("status").getByRole("link")).toHaveAttribute("href", wanted);
+  await expect(page).toHaveURL(/confirm\.html/);
 });

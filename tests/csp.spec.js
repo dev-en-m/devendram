@@ -3,11 +3,16 @@ const { readFileSync } = require("node:fs");
 
 const all = JSON.parse(readFileSync("vercel.json", "utf8")).headers.find((h) => h.source === "/(.*)").headers;
 const header = (name) => all.find((h) => h.key === name)?.value;
-const policy = () => header("Content-Security-Policy")?.replace("https://api.devendram.com", "http://api.test");
+const policy = () => header("Content-Security-Policy")?.replaceAll("https://api.devendram.com", "http://api.test");
 
 const rows = [
   { id: 1, url: "https://example.com/one", title: "One", is_public: true, created_at: "2026-12-01T10:00:00Z" },
 ];
+
+const uploaded = {
+  id: 1, slug: "uploaded", title: "Uploaded", summary: "Text.", pages: 5, has_pdf: true,
+  published_at: "2026-12-30T10:00:00Z", updated_at: "2026-12-30T10:00:00Z",
+};
 
 test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
@@ -20,6 +25,10 @@ async function withHeaders(page, violations) {
       body: JSON.stringify(rows),
     })
   );
+  await page.route("http://api.test/api/books*", (route) =>
+    route.fulfill({ json: [uploaded], headers: { "access-control-allow-origin": "*" } })
+  );
+  await page.route("http://api.test/api/books/*/cover*", (route) => route.fulfill({ path: "tests/cover.jpg", contentType: "image/jpeg" }));
   await page.route("http://localhost:*/**", async (route) => {
     const response = await route.fetch();
     await route.fulfill({
@@ -63,6 +72,15 @@ test("the saved list still loads from the API under the policy", async ({ page }
   await page.goto("/gems.html");
   await expect(page.locator("[data-saved] li a")).toHaveText(["One"]);
   await page.waitForTimeout(300);
+  expect(violations).toEqual([]);
+});
+
+test("the cover of an uploaded book loads from the API under the policy", async ({ page }) => {
+  const violations = [];
+  await withHeaders(page, violations);
+  await page.goto("/books.html");
+  const cover = page.locator("main article", { hasText: "Uploaded" }).locator("img");
+  await expect.poll(() => cover.evaluate((img) => img.naturalWidth)).toBe(300);
   expect(violations).toEqual([]);
 });
 

@@ -20,6 +20,14 @@ export const books = [
 export const bookFile = (slug) => `/books/${slug}.pdf`;
 export const bookCover = (slug) => `/images/books/${slug}.jpg`;
 
+export function mergeBooks(rows) {
+  const uploaded = (rows ?? []).map((row) => ({ ...row, date: row.published_at }));
+  const kept = books.filter(({ slug }) => !uploaded.some((book) => book.slug === slug));
+  return [...uploaded, ...kept.map((book) => ({ ...book, cover: bookCover(book.slug) }))].sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date)
+  );
+}
+
 export const MAX_PDF = 15 * 1024 * 1024;
 
 export const bookMessages = {
