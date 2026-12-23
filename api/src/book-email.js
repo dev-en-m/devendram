@@ -1,4 +1,5 @@
 import { promises as dns } from "node:dns";
+import { bookEmailHtml } from "./book-email-html.js";
 import { site } from "./share-page.js";
 
 const FROM = "Devendra Mulewa <books@mail.devendram.com>";
@@ -17,11 +18,13 @@ export async function canReceiveEmail(address) {
   return Promise.race([lookup, slow]).finally(() => clearTimeout(timer));
 }
 
-const text = (token) => `Hi,
+const linkFor = (token) => `${site()}/books/confirm.html#${token}`;
+
+const text = (link) => `Hi,
 
 You asked for a free book from devendram.com. Open this link to confirm your email and download the book:
 
-${site()}/books/confirm.html#${token}
+${link}
 
 The link works for 24 hours. After you confirm, I will also email you when I publish a new book. You can unsubscribe at any time.
 
@@ -37,7 +40,7 @@ const post = (to, token, key) =>
       "content-type": "application/json",
       "idempotency-key": key,
     },
-    body: JSON.stringify({ from: FROM, to: [to], subject: "Your book from devendram.com", text: text(token) }),
+    body: JSON.stringify({ from: FROM, to: [to], subject: "Your book from devendram.com", text: text(linkFor(token)), html: bookEmailHtml(linkFor(token)) }),
     signal: AbortSignal.timeout(SEND_WAIT),
   }).then(
     (res) => res.status,
