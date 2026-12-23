@@ -1,7 +1,9 @@
+import NewBooks from "./books/NewBooks";
 import Saved from "./gems/Saved";
 import { socials } from "./layout";
+import { publicBooks } from "../lib/api.js";
 import { openGraphFor, siteDescription } from "../lib/og";
-import { books } from "../shared/books.js";
+import { mergeBooks } from "../shared/books.js";
 
 export const metadata = {
   alternates: { canonical: "/", types: { "application/rss+xml": "/essays/feed.xml" } },
@@ -36,7 +38,7 @@ const schema = {
   ],
 };
 
-export default function Home() {
+export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
@@ -67,13 +69,7 @@ export default function Home() {
       </p>
       <section className="gems-section" aria-labelledby="books-heading">
         <h2 id="books-heading">Books</h2>
-        <ul>
-          {books.slice(0, 3).map(({ slug, title }) => (
-            <li key={slug}>
-              <a href="/books.html">{title}</a>
-            </li>
-          ))}
-        </ul>
+        <NewBooks initial={mergeBooks(await publicBooks())} />
       </section>
       <Saved today />
     </>

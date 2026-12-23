@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
+  bookPdf,
   clearToken,
   confirmReader,
   createCard,
@@ -17,6 +18,7 @@ import {
   listPublicBookmarks,
   moveCard,
   listEssays,
+  publicBooks,
   publishBook,
   publishEssay,
   removeBookmark,
@@ -136,6 +138,19 @@ describe("book calls", () => {
     await deleteBook("tok", 1);
     expect(sent()).toEqual([["GET", "", undefined], ["POST", "/1/publish", undefined], ["DELETE", "/1/publish", undefined], ["DELETE", "/1", undefined]]);
     expect(calls.every((c) => c.init.headers.authorization === "Bearer tok")).toBe(true);
+  });
+
+  test("publicBooks adds the cover address, and gives null when the API does not answer", async () => {
+    responses.push(ok([{ slug: "one", updated_at: "2026-12-01T00:00:00Z" }]), { ok: false, status: 404 });
+    expect(await publicBooks()).toEqual([
+      { slug: "one", updated_at: "2026-12-01T00:00:00Z", cover: "https://api.devendram.com/api/books/one/cover?v=1796083200000" },
+    ]);
+    expect(calls[0].init.headers.authorization).toBeUndefined();
+    expect(await publicBooks()).toBeNull();
+  });
+
+  test("bookPdf gives the address of the PDF for a reader", () => {
+    expect(bookPdf("1.2.a b")).toBe("https://api.devendram.com/api/books/pdf?token=1.2.a%20b");
   });
 
   test("saveBook sends the slug only for a new book that has one", async () => {

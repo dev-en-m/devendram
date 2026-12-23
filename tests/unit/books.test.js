@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
-import { bookCover, bookFile, books } from "../../shared/books.js";
+import { bookCover, bookFile, books, mergeBooks } from "../../shared/books.js";
 
 test("each book has its details and a slug that the API accepts", () => {
   expect(books.length).toBeGreaterThan(0);
@@ -27,4 +27,18 @@ test("the newest book is first", () => {
 
 test("bookFile gives the path of the PDF", () => {
   expect(bookFile("lead-flow")).toBe("/books/lead-flow.pdf");
+});
+
+test("mergeBooks shows uploaded books first by date, and an uploaded book replaces the one with the same slug", () => {
+  const row = (slug, published_at) => ({ slug, title: slug, published_at, cover: `api/${slug}` });
+  const all = mergeBooks([row("lead-flow", "2026-12-24T10:00:00Z"), row("older", "2026-12-01T10:00:00Z")]);
+  expect(all.map(({ slug, cover }) => [slug, cover])).toEqual([
+    ["lead-flow", "api/lead-flow"],
+    ["the-speed-limit-is-memory", "/images/books/the-speed-limit-is-memory.jpg"],
+    ["older", "api/older"],
+  ]);
+});
+
+test("mergeBooks gives the books of the repo when the API does not answer", () => {
+  expect(mergeBooks(null).map(({ slug }) => slug)).toEqual(books.map(({ slug }) => slug));
 });

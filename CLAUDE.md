@@ -34,7 +34,8 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Books
 
 - `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
-- To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. Then make the cover from the first page: `sips -s format jpeg -s formatOptions 75 -Z 480 public/books/<slug>.pdf --out public/images/books/<slug>.jpg`. Unit tests check that each entry has both files.
+- The site shows two groups of books: the books that the owner publishes on `/upload.html` (from `GET /api/books`), and the books in `shared/books.js`. A book from the API replaces a book with the same slug. The build reads the API, and the browser reads it again (`app/books/useBooks.js`), so a new book shows without a deploy.
+- To add a book, use `/upload.html`. The old method still works: put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. Then make the cover from the first page: `sips -s format jpeg -s formatOptions 75 -Z 480 public/books/<slug>.pdf --out public/images/books/<slug>.jpg`. Unit tests check that each entry has both files.
 - The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
 - The confirm page sends nothing before the reader selects the button, because some email scanners open links.
 - The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.
@@ -94,7 +95,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Security headers
 
 - The site is hosted on Vercel. `vercel.json` sets the rewrites to the API and the security headers. `tests/vercel.spec.js` and `tests/csp.spec.js` check it.
-- `vercel.json` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
+- `vercel.json` sets a Content-Security-Policy. `connect-src` and `img-src` allow only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
 - `tests/csp.spec.js` applies the same policy in Playwright and checks for violations.
 
 ## Git workflow
