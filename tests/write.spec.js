@@ -113,7 +113,7 @@ test("login sends the owner back to the write page, and ignores other targets", 
   await page.goto("/login.html?next=/write.html");
   await page.getByLabel("Token").fill("e2e-token");
   await page.getByRole("button", { name: "Log in" }).click();
-  await page.waitForURL("**/write.html");
+  await page.waitForURL("/write.html");
 
   await page.evaluate(() => localStorage.clear());
   await page.goto("/login.html?next=https://evil.test");
