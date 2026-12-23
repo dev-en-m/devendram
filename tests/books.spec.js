@@ -35,6 +35,24 @@ test("the books page lists each book with its page count", async ({ page }) => {
   await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
 });
 
+test("each book shows its cover, small and without a layout shift", async ({ page, request }) => {
+  await form(page);
+  const covers = page.locator("main article img.book-cover");
+  await expect(covers).toHaveCount(await page.locator("main article").count());
+  for (const cover of await covers.all()) {
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate((img) => img.naturalWidth)).toBeGreaterThanOrEqual(192);
+    const { ratio, natural, width } = await cover.evaluate((img) => ({
+      ratio: img.getAttribute("width") / img.getAttribute("height"),
+      natural: img.naturalWidth / img.naturalHeight,
+      width: img.getBoundingClientRect().width,
+    }));
+    expect(Math.abs(ratio - natural)).toBeLessThan(0.02);
+    expect(width).toBe(96);
+    expect((await (await request.get(await cover.getAttribute("src"))).body()).length).toBeLessThan(40000);
+  }
+});
+
 test("the structured data lists the books without the file links", async ({ page }) => {
   await form(page);
   const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());

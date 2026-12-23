@@ -18,3 +18,4 @@ export const books = [
 ];
 
 export const bookFile = (slug) => `/books/${slug}.pdf`;
+export const bookCover = (slug) => `/images/books/${slug}.jpg`;
