@@ -16,6 +16,8 @@ import {
 import { isOwner } from "./auth.js";
 import { boardRoutes } from "./board-routes.js";
 import { ensureBoardSchema } from "./board.js";
+import { bookReaderRoutes } from "./book-reader-routes.js";
+import { ensureBookReaderSchema } from "./book-readers.js";
 import { essayRoutes } from "./essay-routes.js";
 import { mcpRoutes } from "./mcp.js";
 import { cookieHeader, sessionValue } from "./session.js";
@@ -118,6 +120,7 @@ function createApp() {
 
   essayRoutes(app, requireOwner, error);
   boardRoutes(app, requireOwner, error);
+  bookReaderRoutes(app, requireOwner, error);
   mcpRoutes(app);
 
   app.use((_err, _req, res, _next) => error(res, 400, "invalid request"));
@@ -129,6 +132,7 @@ export async function start({ port }) {
   await ensureSchema();
   await ensureEssaySchema();
   await ensureBoardSchema();
+  await ensureBookReaderSchema();
   return new Promise((resolve) => {
     const server = createApp().listen(port, () => resolve(server));
   });
