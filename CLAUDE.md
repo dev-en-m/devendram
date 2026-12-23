@@ -4,7 +4,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Design rules
 
-- Minimal and zen. No hero, no images, no call-to-action buttons.
+- Minimal and zen. No hero, no images, no call-to-action buttons. One exception: the Books page shows a small cover for each book.
 - Design source: the "devendram.com dm" claude.ai artifact (Serif Notes). Left sidebar with a green DM monogram and the menu, uppercase site name, serif text.
 - Fonts: Inter for the interface and PT Serif for the text, loaded with `next/font/google`. Colors are CSS variables in `app/globals.css`, with a dark theme.
 - Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/skills.html`, `/books.html`. The archive page was removed on purpose. `vercel.json` redirects `/archive.html` to `/work.html` (301).
@@ -34,7 +34,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Books
 
 - `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
-- To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. A unit test checks that each entry has a file.
+- To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. Then make the cover from the first page: `sips -s format jpeg -s formatOptions 75 -Z 480 public/books/<slug>.pdf --out public/images/books/<slug>.jpg`. Unit tests check that each entry has both files.
 - The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
 - The confirm page sends nothing before the reader selects the button, because some email scanners open links.
 - The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
-import { bookFile, books } from "../../shared/books.js";
+import { bookCover, bookFile, books } from "../../shared/books.js";
 
 test("each book has its details and a slug that the API accepts", () => {
   expect(books.length).toBeGreaterThan(0);
@@ -14,6 +14,10 @@ test("each book has its details and a slug that the API accepts", () => {
 
 test("each book has one PDF file, and each PDF file has a book", () => {
   expect(books.map(({ slug }) => `${slug}.pdf`).sort()).toEqual(readdirSync("public/books").sort());
+});
+
+test("each book has one cover image, and each cover image has a book", () => {
+  expect(books.map(({ slug }) => bookCover(slug)).sort()).toEqual(readdirSync("public/images/books").map((name) => `/images/books/${name}`).sort());
 });
 
 test("the newest book is first", () => {
