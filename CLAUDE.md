@@ -59,6 +59,11 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - A book starts as a draft. It needs a PDF (15 MB or less), a JPEG cover (300 KB or less), and a summary before the owner can publish it. The slug does not change after the book is made.
 - `GET /api/books/pdf?token=` gives the PDF only to a confirmed reader, and only for a published book. The API reads the file in parts of 1 MB, because the container has 256 MB of memory.
 
+## Upload page
+
+- `/upload.html` is an owner-only page to add, change, publish, and delete books. Visitors see only a log in link. The header shows an Upload link to the owner only, next to Board.
+- The owner selects a PDF. The browser reads the title and the page count, and makes the cover from the first page (`app/upload/pdf.js`, with `pdfjs-dist`). The library loads only when the owner selects a file.
+
 ## Book readers
 
 - A reader asks for a book, gets an email with a link, and confirms. The code is in `api/src/book-readers.js`, `api/src/book-email.js`, and `api/src/book-reader-routes.js`.

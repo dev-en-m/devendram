@@ -6,6 +6,7 @@ test("robots.txt hides owner pages and lists both sitemaps", async ({ request })
     "Disallow: /login.html",
     "Disallow: /write.html",
     "Disallow: /board.html",
+    "Disallow: /upload.html",
     "Sitemap: https://devendram.com/sitemap.xml",
     "Sitemap: https://devendram.com/essays/sitemap.xml",
   ]) {
