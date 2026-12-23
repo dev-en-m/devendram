@@ -12,7 +12,7 @@ export const books = [
     title: "Lead Flow: Durable n8n Workflows",
     summary:
       "A step-by-step guide to duplicate-proof workflows, crash recovery, and honest load tests, with n8n and PostgreSQL.",
-    pages: 58,
+    pages: 33,
     date: "2026-12-14",
   },
 ];

@@ -30,7 +30,7 @@ test("the books page lists each book with its page count", async ({ page }) => {
   await form(page);
   await expect(page.locator("main article h2")).toHaveText(["The Speed Limit Is Memory", "Lead Flow: Durable n8n Workflows"]);
   await expect(page.locator("main article").first()).toContainText("33 pages");
-  await expect(page.locator("main article").last()).toContainText("58 pages");
+  await expect(page.locator("main article").last()).toContainText("33 pages");
   await expect(page.locator("main")).toContainText("I will also email you when I publish a new book. You can unsubscribe at any time.");
   await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
 });
