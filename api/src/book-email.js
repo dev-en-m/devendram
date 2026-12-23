@@ -20,7 +20,7 @@ export async function canReceiveEmail(address) {
 
 const linkFor = (token) => `${site()}/books/confirm.html#${token}`;
 
-const intro = (title) => `You asked for ${title ? `the free book “${title}”` : "a free book"} from devendram.com.`;
+const intro = (title) => `You asked for the free book “${title}” from devendram.com.`;
 
 const text = (link, title) => `Hi,
 

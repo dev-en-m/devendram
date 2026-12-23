@@ -34,12 +34,11 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Books
 
 - `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
-- The site shows two groups of books: the books that the owner publishes on `/upload.html` (from `GET /api/books`), and the books in `shared/books.js`. A book from the API replaces a book with the same slug. The build reads the API, and the browser reads it again (`app/books/useBooks.js`), so a new book shows without a deploy.
-- To add a book, use `/upload.html`. The old method still works: put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. Then make the cover from the first page: `sips -s format jpeg -s formatOptions 75 -Z 480 public/books/<slug>.pdf --out public/images/books/<slug>.jpg`. Unit tests check that each entry has both files.
+- The owner publishes books on `/upload.html`. The repo has no book files and no list of books.
+- The build reads the list from `GET /api/books`, and the browser reads it again (`app/books/useBooks.js`), so a new book shows without a deploy.
 - The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
 - The confirm page sends nothing before the reader selects the button, because some email scanners open links.
-- The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.
-- `vercel.json` sends `X-Robots-Tag: noindex` for `/books/*`, so search engines show the page and not the files.
+- Only a confirmed reader gets the PDF. A reader can still give the file to other people. The first two books are also in the public git history.
 
 ## Skills
 
@@ -68,7 +67,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Book readers
 
 - A reader asks for a book, gets an email with a link, and confirms. The code is in `api/src/book-readers.js`, `api/src/book-email.js`, and `api/src/book-reader-routes.js`.
-- `POST /api/books/readers` with `email` and `book` is public. It checks that the domain has mail servers, saves the reader as not confirmed, and sends one email through Resend. It answers 204, 400 (bad address), 429 (limit), or 502 (email not sent).
+- `POST /api/books/readers` with `email` and `book` is public. It checks that the domain has mail servers, saves the reader as not confirmed, and sends one email through Resend. It answers 204, 400 (bad address), 404 (book not published), 429 (limit), or 502 (email not sent).
 - `POST /api/books/readers/confirm` with `token` is public. It sets `confirmed_at` and gives the `book`. The token is signed with `API_TOKEN` and works for 24 hours. A new `API_TOKEN` stops all open links.
 - Limits (`LIMITS`): 100 emails in 24 hours (the free Resend plan), 3 for each address in 24 hours, and 10 requests for each visitor in one hour. The visitor count stays in memory only.
 - The API removes readers who do not confirm in 7 days.
