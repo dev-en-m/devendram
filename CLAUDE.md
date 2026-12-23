@@ -33,7 +33,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Books
 
-- `/books.html` lists the free PDF books and has one download form. The header menu links to it.
+- `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
 - To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. A unit test checks that each entry has a file.
 - The form sends the email to `POST /api/books/readers`, and then the download starts. The download also starts if the API is down. The form stops only when the API refuses the email.
 - The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.
