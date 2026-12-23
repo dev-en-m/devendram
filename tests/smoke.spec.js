@@ -1,13 +1,13 @@
 const { test, expect } = require("@playwright/test");
 
-const pages = ["/", "/work.html", "/gems.html", "/things.html", "/skills.html", "/books.html", "/books/confirm.html", "/write.html"];
+const pages = ["/", "/work.html", "/gems.html", "/things.html", "/skills.html", "/books.html", "/books/confirm.html", "/write.html", "/upload.html"];
 
 for (const path of pages) {
   test.describe(path, () => {
-    test("has one h1, no images, no button style", async ({ page }) => {
+    test("has one h1, no images except book covers, no button style", async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      await expect(page.locator("img")).toHaveCount(0);
+      await expect(page.locator("img:not(.book-cover)")).toHaveCount(0);
       await expect(page.locator(".btn")).toHaveCount(0);
     });
 

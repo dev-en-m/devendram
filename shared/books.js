@@ -18,3 +18,24 @@ export const books = [
 ];
 
 export const bookFile = (slug) => `/books/${slug}.pdf`;
+export const bookCover = (slug) => `/images/books/${slug}.jpg`;
+
+export function mergeBooks(rows) {
+  const uploaded = (rows ?? []).map((row) => ({ ...row, date: row.published_at }));
+  const kept = books.filter(({ slug }) => !uploaded.some((book) => book.slug === slug));
+  return [...uploaded, ...kept.map((book) => ({ ...book, cover: bookCover(book.slug) }))].sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date)
+  );
+}
+
+export const MAX_PDF = 15 * 1024 * 1024;
+
+export const bookMessages = {
+  "slug taken": "That slug is taken.",
+  invalid: "Check the title, the summary, and the slug.",
+  "not ready": "Select a PDF and write a summary first.",
+  "bad file": "The API did not accept this PDF.",
+  "too large": "The PDF is larger than 15 MB.",
+  unreadable: "The page cannot read this file. Select a PDF file.",
+  "not found": "That book no longer exists.",
+};

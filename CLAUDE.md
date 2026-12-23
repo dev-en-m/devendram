@@ -4,7 +4,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Design rules
 
-- Minimal and zen. No hero, no images, no call-to-action buttons.
+- Minimal and zen. No hero, no images, no call-to-action buttons. One exception: the Books page shows a small cover for each book.
 - Design source: the "devendram.com dm" claude.ai artifact (Serif Notes). Left sidebar with a green DM monogram and the menu, uppercase site name, serif text.
 - Fonts: Inter for the interface and PT Serif for the text, loaded with `next/font/google`. Colors are CSS variables in `app/globals.css`, with a dark theme.
 - Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/skills.html`, `/books.html`. The archive page was removed on purpose. `vercel.json` redirects `/archive.html` to `/work.html` (301).
@@ -34,7 +34,8 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Books
 
 - `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
-- To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. A unit test checks that each entry has a file.
+- The site shows two groups of books: the books that the owner publishes on `/upload.html` (from `GET /api/books`), and the books in `shared/books.js`. A book from the API replaces a book with the same slug. The build reads the API, and the browser reads it again (`app/books/useBooks.js`), so a new book shows without a deploy.
+- To add a book, use `/upload.html`. The old method still works: put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. Then make the cover from the first page: `sips -s format jpeg -s formatOptions 75 -Z 480 public/books/<slug>.pdf --out public/images/books/<slug>.jpg`. Unit tests check that each entry has both files.
 - The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
 - The confirm page sends nothing before the reader selects the button, because some email scanners open links.
 - The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.
@@ -52,6 +53,17 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - The API stores the cards in the `board_cards` table (`api/src/board.js`, `api/src/board-routes.js`). Endpoints: `GET/POST /api/board`, `PATCH/DELETE /api/board/:id`, `PATCH /api/board/:id/move` with `col` and `index`. All need the bearer token.
 - The header shows a Board link to the owner only, next to Write.
 - A drag and drop move works with a mouse. The edit panel has buttons for touch and keyboard.
+
+## Books in the API
+
+- The `books` table keeps the text, the PDF, and the cover of each book, so a new book needs no pull request. The code is in `api/src/books.js` and `api/src/book-routes.js`.
+- A book starts as a draft. It needs a PDF (15 MB or less), a JPEG cover (300 KB or less), and a summary before the owner can publish it. The slug does not change after the book is made.
+- `GET /api/books/pdf?token=` gives the PDF only to a confirmed reader, and only for a published book. The API reads the file in parts of 1 MB, because the container has 256 MB of memory.
+
+## Upload page
+
+- `/upload.html` is an owner-only page to add, change, publish, and delete books. Visitors see only a log in link. The header shows an Upload link to the owner only, next to Board.
+- The owner selects a PDF. The browser reads the title and the page count, and makes the cover from the first page (`app/upload/pdf.js`, with `pdfjs-dist`). The library loads only when the owner selects a file.
 
 ## Book readers
 
@@ -83,7 +95,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Security headers
 
 - The site is hosted on Vercel. `vercel.json` sets the rewrites to the API and the security headers. `tests/vercel.spec.js` and `tests/csp.spec.js` check it.
-- `vercel.json` sets a Content-Security-Policy. `connect-src` allows only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
+- `vercel.json` sets a Content-Security-Policy. `connect-src` and `img-src` allow only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
 - `tests/csp.spec.js` applies the same policy in Playwright and checks for violations.
 
 ## Git workflow

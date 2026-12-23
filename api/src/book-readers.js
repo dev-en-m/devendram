@@ -83,12 +83,20 @@ export function confirmToken(id, now = Date.now()) {
   return `${id}.${expires}.${sign(id, expires)}`;
 }
 
-export async function confirmReader(token) {
+function readerId(token) {
   const [, id, expires, signature] = (process.env.API_TOKEN && TOKEN.exec(token)) || [];
   if (!id || Number(expires) < Date.now()) return null;
-  if (!timingSafeEqual(Buffer.from(signature), Buffer.from(sign(id, expires)))) return null;
+  return timingSafeEqual(Buffer.from(signature), Buffer.from(sign(id, expires))) ? Number(id) : null;
+}
+
+export async function confirmReader(token) {
   const [row] = await db()`
-    update book_readers set confirmed_at = coalesce(confirmed_at, now()) where id = ${Number(id)} returning book`;
+    update book_readers set confirmed_at = coalesce(confirmed_at, now()) where id = ${readerId(token)} returning book`;
+  return row ?? null;
+}
+
+export async function confirmedBook(token) {
+  const [row] = await db()`select book from book_readers where id = ${readerId(token)} and confirmed_at is not null`;
   return row ?? null;
 }
 

@@ -24,6 +24,7 @@ describe("describeError", () => {
     expect(describeError(new Error("invalid"))).toBe("Check the title, the slug, and the text.");
     expect(describeError(new Error("empty"))).toBe("Write some text first.");
     expect(describeError(new Error("not found"))).toBe("That essay no longer exists.");
+    expect(describeError(new Error("not found"), { "not found": "Gone." })).toBe("Gone.");
   });
   test("falls back to a general message", () => {
     expect(describeError(new Error("failed"))).toBe("Something went wrong. Try again.");
@@ -35,6 +36,7 @@ describe("safeNext", () => {
   test("allows only the write and gems pages", () => {
     expect(safeNext("?next=/write.html")).toBe("/write.html");
     expect(safeNext("?next=/gems.html")).toBe("/gems.html");
+    expect(safeNext("?next=/upload.html")).toBe("/upload.html");
   });
   test("falls back to the gems page for anything else", () => {
     expect(safeNext("")).toBe("/gems.html");

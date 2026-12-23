@@ -1,5 +1,6 @@
 import { promises as dns } from "node:dns";
-import { site } from "./share-page.js";
+import { bookEmailHtml } from "./book-email-html.js";
+import { esc, site } from "./share-page.js";
 
 const FROM = "Devendra Mulewa <books@mail.devendram.com>";
 const DNS_WAIT = 2000;
@@ -17,11 +18,15 @@ export async function canReceiveEmail(address) {
   return Promise.race([lookup, slow]).finally(() => clearTimeout(timer));
 }
 
-const text = (token) => `Hi,
+const linkFor = (token) => `${site()}/books/confirm.html#${token}`;
 
-You asked for a free book from devendram.com. Open this link to confirm your email and download the book:
+const intro = (title) => `You asked for ${title ? `the free book “${title}”` : "a free book"} from devendram.com.`;
 
-${site()}/books/confirm.html#${token}
+const text = (link, title) => `Hi,
+
+${intro(title)} Open this link to confirm your email and download the book:
+
+${link}
 
 The link works for 24 hours. After you confirm, I will also email you when I publish a new book. You can unsubscribe at any time.
 
@@ -29,7 +34,7 @@ If you did not ask for this, ignore this email.
 
 Devendra`;
 
-const post = (to, token, key) =>
+const post = (to, token, key, title) =>
   fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -37,16 +42,16 @@ const post = (to, token, key) =>
       "content-type": "application/json",
       "idempotency-key": key,
     },
-    body: JSON.stringify({ from: FROM, to: [to], subject: "Your book from devendram.com", text: text(token) }),
+    body: JSON.stringify({ from: FROM, to: [to], subject: "Your book from devendram.com", text: text(linkFor(token), title), html: bookEmailHtml(linkFor(token), esc(intro(title))) }),
     signal: AbortSignal.timeout(SEND_WAIT),
   }).then(
     (res) => res.status,
     () => 0
   );
 
-export async function sendBookEmail(to, token, key) {
-  let status = await post(to, token, key);
-  if (status === 0 || status === 429 || status >= 500) status = await post(to, token, key);
+export async function sendBookEmail(to, token, key, title) {
+  let status = await post(to, token, key, title);
+  if (status === 0 || status === 429 || status >= 500) status = await post(to, token, key, title);
   if (status >= 200 && status < 300) return true;
   console.error("book email failed", status);
   return false;

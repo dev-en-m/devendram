@@ -17,6 +17,7 @@ const resume = { href: "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33
 const ownerLinks = [
   { href: "/write.html", label: "Write", path: "/write" },
   { href: "/board.html", label: "Board", path: "/board" },
+  { href: "/upload.html", label: "Upload", path: "/upload" },
 ];
 
 export default function Nav() {

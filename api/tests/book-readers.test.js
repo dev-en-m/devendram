@@ -73,6 +73,19 @@ describe("asking for a book", () => {
     expect(mails[0].text).not.toContain("lead-flow");
   });
 
+  test("sends the same link as text and as HTML, and the HTML loads nothing from the internet", async () => {
+    await ask();
+    const { html, text } = mails[0];
+    const link = `https://devendram.com/books/confirm.html#${tokenOf(mails[0])}`;
+    expect(html.match(/href="([^"]+)"/g)).toEqual([`href="${link}"`, `href="${link}"`, 'href="https://devendram.com"']);
+    expect(html).toContain("Get the book");
+    expect(html).not.toMatch(/<img|<script|<link|url\(|src=|lead-flow/);
+    for (const words of ["You asked for a free book from devendram.com.", "works for 24 hours", "unsubscribe at any time", "If you did not ask for this, ignore this email."]) {
+      expect(html).toContain(words);
+      expect(text).toContain(words);
+    }
+  });
+
   test("keeps one row for a repeat, and sends a new link", async () => {
     expect((await ask()).status).toBe(204);
     expect((await ask("A@example.com")).status).toBe(204);

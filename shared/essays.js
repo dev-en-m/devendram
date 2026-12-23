@@ -11,4 +11,4 @@ export const MESSAGES = {
   "not found": "That essay no longer exists.",
 };
 
-export const describeError = (error) => MESSAGES[error.message] ?? "Something went wrong. Try again.";
+export const describeError = (error, messages = MESSAGES) => messages[error.message] ?? "Something went wrong. Try again.";

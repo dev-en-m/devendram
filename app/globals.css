@@ -551,6 +551,29 @@ select {
   font: inherit;
 }
 
+.book-item {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.book-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.book-cover {
+  flex: none;
+  width: 96px;
+  height: auto;
+  aspect-ratio: 5 / 8;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
 .book-form {
   display: flex;
   flex-direction: column;
