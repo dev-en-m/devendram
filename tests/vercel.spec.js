@@ -69,3 +69,8 @@ test("robots.txt lists the site sitemap and the essays sitemap", () => {
   expect(robots).toContain("Sitemap: https://devendram.com/sitemap.xml");
   expect(robots).toContain("Sitemap: https://devendram.com/essays/sitemap.xml");
 });
+
+test("vercel.json asks search engines to skip the book files, but not the books page", () => {
+  const { headers } = config.headers.find((h) => h.source === "/books/(.*)");
+  expect(headers).toEqual([{ key: "X-Robots-Tag", value: "noindex" }]);
+});

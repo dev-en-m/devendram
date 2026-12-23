@@ -9,6 +9,7 @@ const links = [
   { href: "/work.html", label: "Work", path: "/work" },
   { href: "/gems.html", label: "Gems", path: "/gems" },
   { href: "/things.html", label: "Things", path: "/things" },
+  { href: "/books.html", label: "Books", path: "/books" },
 ];
 
 const resume = { href: "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing", label: "Resume" };

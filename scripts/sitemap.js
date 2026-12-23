@@ -8,6 +8,7 @@ const PAGES = [
   ["/gems.html", "app/gems/page.js"],
   ["/things.html", "app/things/page.js"],
   ["/skills.html", "app/skills/page.js"],
+  ["/books.html", "shared/books.js"],
 ];
 
 function buildSitemap(entries) {
