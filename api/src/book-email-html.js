@@ -5,7 +5,7 @@ const SERIF = "'PT Serif',Georgia,'Times New Roman',serif";
 const paragraph = (content) =>
   `<p class="prose" style="margin:0 0 20px;font-family:${SERIF};font-size:16px;line-height:28px;color:#364153">${content}</p>`;
 
-export const bookEmailHtml = (link) => `<!doctype html>
+export const bookEmailHtml = (link, intro) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,7 +38,7 @@ export const bookEmailHtml = (link) => `<!doctype html>
 </tr>
 </table>
 <h1 class="ink" style="margin:0 0 8px;font-family:${DISPLAY};font-size:17px;line-height:26px;font-weight:700;color:#101828">Your book is ready</h1>
-${paragraph("You asked for a free book from devendram.com. Confirm your email, and the download starts.")}
+${paragraph(`${intro} Confirm your email, and the download starts.`)}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px">
 <tr><td class="action" style="border:1px solid #d1d5dc;border-radius:4px"><a class="ink" href="${link}" style="display:inline-block;padding:12px 16px;font-family:${SANS};font-size:14px;line-height:20px;color:#1e2939;text-decoration:none">Get the book</a></td></tr>
 </table>

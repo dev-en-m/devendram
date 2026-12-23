@@ -53,6 +53,12 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - The header shows a Board link to the owner only, next to Write.
 - A drag and drop move works with a mouse. The edit panel has buttons for touch and keyboard.
 
+## Books in the API
+
+- The `books` table keeps the text, the PDF, and the cover of each book, so a new book needs no pull request. The code is in `api/src/books.js` and `api/src/book-routes.js`.
+- A book starts as a draft. It needs a PDF (15 MB or less), a JPEG cover (300 KB or less), and a summary before the owner can publish it. The slug does not change after the book is made.
+- `GET /api/books/pdf?token=` gives the PDF only to a confirmed reader, and only for a published book. The API reads the file in parts of 1 MB, because the container has 256 MB of memory.
+
 ## Book readers
 
 - A reader asks for a book, gets an email with a link, and confirms. The code is in `api/src/book-readers.js`, `api/src/book-email.js`, and `api/src/book-reader-routes.js`.

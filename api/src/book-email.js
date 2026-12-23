@@ -1,6 +1,6 @@
 import { promises as dns } from "node:dns";
 import { bookEmailHtml } from "./book-email-html.js";
-import { site } from "./share-page.js";
+import { esc, site } from "./share-page.js";
 
 const FROM = "Devendra Mulewa <books@mail.devendram.com>";
 const DNS_WAIT = 2000;
@@ -20,9 +20,11 @@ export async function canReceiveEmail(address) {
 
 const linkFor = (token) => `${site()}/books/confirm.html#${token}`;
 
-const text = (link) => `Hi,
+const intro = (title) => `You asked for ${title ? `the free book “${title}”` : "a free book"} from devendram.com.`;
 
-You asked for a free book from devendram.com. Open this link to confirm your email and download the book:
+const text = (link, title) => `Hi,
+
+${intro(title)} Open this link to confirm your email and download the book:
 
 ${link}
 
@@ -32,7 +34,7 @@ If you did not ask for this, ignore this email.
 
 Devendra`;
 
-const post = (to, token, key) =>
+const post = (to, token, key, title) =>
   fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -40,16 +42,16 @@ const post = (to, token, key) =>
       "content-type": "application/json",
       "idempotency-key": key,
     },
-    body: JSON.stringify({ from: FROM, to: [to], subject: "Your book from devendram.com", text: text(linkFor(token)), html: bookEmailHtml(linkFor(token)) }),
+    body: JSON.stringify({ from: FROM, to: [to], subject: "Your book from devendram.com", text: text(linkFor(token), title), html: bookEmailHtml(linkFor(token), esc(intro(title))) }),
     signal: AbortSignal.timeout(SEND_WAIT),
   }).then(
     (res) => res.status,
     () => 0
   );
 
-export async function sendBookEmail(to, token, key) {
-  let status = await post(to, token, key);
-  if (status === 0 || status === 429 || status >= 500) status = await post(to, token, key);
+export async function sendBookEmail(to, token, key, title) {
+  let status = await post(to, token, key, title);
+  if (status === 0 || status === 429 || status >= 500) status = await post(to, token, key, title);
   if (status >= 200 && status < 300) return true;
   console.error("book email failed", status);
   return false;
