@@ -64,6 +64,7 @@ async function mockApi(page, initial, initialEssays = [], initialCards = [], ini
         route.fulfill({ status, headers, body: data === undefined ? "" : JSON.stringify(data) });
       const method = request.method();
       if (!parts[3] && method === "GET") return reply(200, bearer ? books : books.filter((b) => b.published_at));
+      if (parts[4] === "cover" && method === "GET") return route.fulfill({ path: "tests/cover.jpg", contentType: "image/jpeg" });
       if (!bearer) return reply(401, {});
       const input = parts[4] || method === "DELETE" ? {} : request.postDataJSON();
       if (!parts[4] && method !== "DELETE" && !input.title.trim()) return reply(400, {});

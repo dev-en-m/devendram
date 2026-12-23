@@ -56,10 +56,21 @@ test("the landing page thinks from first principles and has no Upwork link", asy
   await expect(page.locator('a[href*="upwork.com"]')).toHaveCount(0);
 });
 
-test("the landing page lists the newest books, with a link to the books page", async ({ page }) => {
-  await mockApi(page, []);
+test("the landing page lists the three newest books, with a link to the books page", async ({ page }) => {
+  const books = ["Four", "Three", "Two", "One"].map((title, n) => ({
+    id: 4 - n, slug: title.toLowerCase(), title, summary: "Text.", pages: 5, has_pdf: true,
+    published_at: "2026-12-14T10:00:00Z", updated_at: "2026-12-14T10:00:00Z",
+  }));
+  await mockApi(page, [], [], [], books);
   await page.goto("/");
-  const section = page.getByRole("region", { name: "Books" });
-  await expect(section.getByRole("link")).toHaveText(["The Speed Limit Is Memory", "Lead Flow: Durable n8n Workflows"]);
-  for (const link of await section.getByRole("link").all()) await expect(link).toHaveAttribute("href", "/books.html");
+  const links = page.getByRole("region", { name: "Books" }).getByRole("link");
+  await expect(links).toHaveText(["Four", "Three", "Two"]);
+  for (const link of await links.all()) await expect(link).toHaveAttribute("href", "/books.html");
+});
+
+test("the landing page has no Books section when there is no book", async ({ page }) => {
+  await mockApi(page, rows());
+  await page.goto("/");
+  await expect(page.locator("[data-saved] li a")).toHaveText(["Today public"]);
+  await expect(page.getByRole("region", { name: "Books" })).toHaveCount(0);
 });
