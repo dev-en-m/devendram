@@ -11,7 +11,7 @@ import {
   saveBookFiles,
   unpublishBook,
 } from "../../lib/api.js";
-import { bookMessages, MAX_PDF } from "../../shared/books.js";
+import { bookMessages, MAX_PDF, toSlug } from "../../shared/books.js";
 import { describeError, statusLabel } from "../../shared/essays.js";
 import { readPdf } from "./pdf.js";
 
@@ -177,7 +177,13 @@ export default function Upload() {
           </label>
           <label>
             Slug (optional, you cannot change it later)
-            <input value={draft.slug} maxLength={80} readOnly={Boolean(draft.id)} onChange={change("slug")} />
+            <input
+              value={draft.slug}
+              maxLength={80}
+              readOnly={Boolean(draft.id)}
+              onChange={change("slug")}
+              onBlur={() => setDraft((current) => ({ ...current, slug: toSlug(current.slug) }))}
+            />
           </label>
           <p>
             <button type="button" disabled={busy} onClick={save}>
