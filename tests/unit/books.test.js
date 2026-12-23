@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
-import { bookCover, bookFile, books, mergeBooks } from "../../shared/books.js";
+import { bookCover, bookFile, books, mergeBooks, toSlug } from "../../shared/books.js";
 
 test("each book has its details and a slug that the API accepts", () => {
   expect(books.length).toBeGreaterThan(0);
@@ -41,4 +41,12 @@ test("mergeBooks shows uploaded books first by date, and an uploaded book replac
 
 test("mergeBooks gives the books of the repo when the API does not answer", () => {
   expect(mergeBooks(null).map(({ slug }) => slug)).toEqual(books.map(({ slug }) => slug));
+});
+
+test("toSlug makes a slug that the API accepts", () => {
+  expect(toSlug(" Measure First ")).toBe("measure-first");
+  expect(toSlug("Café: 100% -- Go!")).toBe("cafe-100-go");
+  expect(toSlug("lead-flow")).toBe("lead-flow");
+  expect(toSlug(`${"a".repeat(79)} b`)).toBe("a".repeat(79));
+  expect(toSlug("!?")).toBe("");
 });
