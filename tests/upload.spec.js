@@ -163,3 +163,17 @@ test("a failed file upload keeps the draft, and Save tries the files again", asy
   await expect(status(page)).toHaveText("Saved");
   await expect(page.locator("main li")).toHaveCount(1);
 });
+
+test("the page changes the text in the slug field to a correct slug", async ({ page }) => {
+  await open(page);
+  await button(page, "New book").click();
+  await page.getByLabel("PDF file").setInputFiles(pdfFile("Measure First"));
+  await expect(page.getByLabel("Title")).toHaveValue("Measure First");
+  await page.getByLabel("Summary").fill("Text.");
+  await page.getByLabel("Slug").fill("Measure First");
+  const sent = page.waitForRequest((r) => r.url() === `${api}/api/books` && r.method() === "POST");
+  await button(page, "Publish").click();
+  expect((await sent).postDataJSON().slug).toBe("measure-first");
+  await expect(status(page)).toHaveText("Published");
+  await expect(page.getByLabel("Slug")).toHaveValue("measure-first");
+});
