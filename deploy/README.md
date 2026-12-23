@@ -24,6 +24,7 @@ This follows https://github.com/dev-en-m/deployment-kit. The website `devendram.
    API_TOKEN=<output of: openssl rand -hex 32>
    CORS_ORIGINS=https://devendram.com
    SITE_URL=https://devendram.com
+   RESEND_API_KEY=<sending-only key for mail.devendram.com>
    ```
 
    `SITE_URL` is optional. The share page uses it in its preview tags. In production the owner cookie gets the domain of `SITE_URL` (`.devendram.com`). Set `COOKIE_DOMAIN` to change it.
@@ -46,6 +47,9 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `DELETE /api/bookmarks/:id` | Bearer token | Remove an item. |
 | `POST /api/bookmarks/:id/share` | Bearer token | Make a share link: `{ share_id, share_expires_at }`. The link lasts 7 days. An active link is returned again. |
 | `DELETE /api/bookmarks/:id/share` | Bearer token | Stop sharing. |
+| `POST /api/books/readers` | none | Ask for a book with `{ email, book }`. Sends an email with a confirmation link. |
+| `POST /api/books/readers/confirm` | none | Confirm with `{ token }`. Answers `{ book }`. The link lasts 24 hours. |
+| `GET /api/books/readers` | Bearer token | CSV file of the confirmed readers. |
 | `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Vercel sends `devendram.com/gems/:hash` here. |
 | `GET /api/essays` | Bearer token | List all essays, drafts too, without the text. |
 | `GET /api/essays/:id` | Bearer token | One essay with its text. |

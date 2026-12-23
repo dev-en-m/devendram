@@ -55,3 +55,11 @@ test("the landing page thinks from first principles and has no Upwork link", asy
   await expect(page.locator("main").getByRole("link", { name: "Paul Graham" })).toHaveAttribute("href", "https://paulgraham.com/think.html");
   await expect(page.locator('a[href*="upwork.com"]')).toHaveCount(0);
 });
+
+test("the landing page lists the newest books, with a link to the books page", async ({ page }) => {
+  await mockApi(page, []);
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Books" });
+  await expect(section.getByRole("link")).toHaveText(["The Speed Limit Is Memory", "Lead Flow: Durable n8n Workflows"]);
+  for (const link of await section.getByRole("link").all()) await expect(link).toHaveAttribute("href", "/books.html");
+});

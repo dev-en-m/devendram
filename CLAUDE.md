@@ -7,7 +7,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Minimal and zen. No hero, no images, no call-to-action buttons.
 - Design source: the "devendram.com dm" claude.ai artifact (Serif Notes). Left sidebar with a green DM monogram and the menu, uppercase site name, serif text.
 - Fonts: Inter for the interface and PT Serif for the text, loaded with `next/font/google`. Colors are CSS variables in `app/globals.css`, with a dark theme.
-- Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/skills.html`. The archive page was removed on purpose. `vercel.json` redirects `/archive.html` to `/work.html` (301).
+- Keep every existing URL: `/`, `/work.html`, `/gems.html`, `/things.html`, `/skills.html`, `/books.html`. The archive page was removed on purpose. `vercel.json` redirects `/archive.html` to `/work.html` (301).
 - Removed on purpose: grass footer, wind cursor, bug game, terminal.
 
 ## Commands
@@ -31,6 +31,15 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - Essays are plain text (no images, no Markdown), shown with month and year. The API stores them and builds the public pages `/essays`, `/essays/<slug>`, and `/essays/feed.xml`. Vercel proxies those paths to the API.
 - The owner writes at `/write.html` after logging in. The page shows only a log in link to visitors. The header menu has no Essays link, on purpose. The footer has an Essays link on every page, so crawlers can find `/essays`. When the owner is logged in, the header shows a Write link instead. Login also asks the API for the `gems_owner` cookie (`POST /api/session`), so the API-made pages `/essays` and `/essays/<slug>` show drafts to the owner only.
 
+## Books
+
+- `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
+- To add a book, put the PDF file in `public/books/<slug>.pdf` and add one entry at the top of `shared/books.js`. A unit test checks that each entry has a file.
+- The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
+- The confirm page sends nothing before the reader selects the button, because some email scanners open links.
+- The email step is a soft gate, on purpose. The repo is public, so the PDF files are public too. Read a book for private data before you commit it.
+- `vercel.json` sends `X-Robots-Tag: noindex` for `/books/*`, so search engines show the page and not the files.
+
 ## Skills
 
 - `/skills.html` lists the Claude skills that visitors can download. The home page links to it. The header menu has no Skills link, on purpose.
@@ -43,6 +52,16 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - The API stores the cards in the `board_cards` table (`api/src/board.js`, `api/src/board-routes.js`). Endpoints: `GET/POST /api/board`, `PATCH/DELETE /api/board/:id`, `PATCH /api/board/:id/move` with `col` and `index`. All need the bearer token.
 - The header shows a Board link to the owner only, next to Write.
 - A drag and drop move works with a mouse. The edit panel has buttons for touch and keyboard.
+
+## Book readers
+
+- A reader asks for a book, gets an email with a link, and confirms. The code is in `api/src/book-readers.js`, `api/src/book-email.js`, and `api/src/book-reader-routes.js`.
+- `POST /api/books/readers` with `email` and `book` is public. It checks that the domain has mail servers, saves the reader as not confirmed, and sends one email through Resend. It answers 204, 400 (bad address), 429 (limit), or 502 (email not sent).
+- `POST /api/books/readers/confirm` with `token` is public. It sets `confirmed_at` and gives the `book`. The token is signed with `API_TOKEN` and works for 24 hours. A new `API_TOKEN` stops all open links.
+- Limits (`LIMITS`): 100 emails in 24 hours (the free Resend plan), 3 for each address in 24 hours, and 10 requests for each visitor in one hour. The visitor count stays in memory only.
+- The API removes readers who do not confirm in 7 days.
+- The sender is `books@mail.devendram.com`. The server needs `RESEND_API_KEY`, a sending-only key for that domain.
+- `GET /api/books/readers` needs the bearer token and gives a CSV file of the confirmed readers: `curl -H "Authorization: Bearer <API_TOKEN>" https://api.devendram.com/api/books/readers -o book-readers.csv`.
 
 ## MCP server
 
