@@ -46,10 +46,13 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Book readers
 
-- The API stores the email of each person who downloads a book in the `book_readers` table (`api/src/book-readers.js`, `api/src/book-reader-routes.js`).
-- `POST /api/books/readers` with `email` and `book` is public. It gives the same answer for a new email and a repeat. It saves at most 200 new rows in one hour, for all visitors together, and then answers 429.
-- `GET /api/books/readers` needs the bearer token and gives a CSV file: `curl -H "Authorization: Bearer <API_TOKEN>" https://api.devendram.com/api/books/readers -o book-readers.csv`.
-- The site sends no emails. Import the CSV file into an email tool that handles the unsubscribe requests.
+- A reader asks for a book, gets an email with a link, and confirms. The code is in `api/src/book-readers.js`, `api/src/book-email.js`, and `api/src/book-reader-routes.js`.
+- `POST /api/books/readers` with `email` and `book` is public. It checks that the domain has mail servers, saves the reader as not confirmed, and sends one email through Resend. It answers 204, 400 (bad address), 429 (limit), or 502 (email not sent).
+- `POST /api/books/readers/confirm` with `token` is public. It sets `confirmed_at` and gives the `book`. The token is signed with `API_TOKEN` and works for 24 hours. A new `API_TOKEN` stops all open links.
+- Limits (`LIMITS`): 100 emails in 24 hours (the free Resend plan), 3 for each address in 24 hours, and 10 requests for each visitor in one hour. The visitor count stays in memory only.
+- The API removes readers who do not confirm in 7 days.
+- The sender is `books@mail.devendram.com`. The server needs `RESEND_API_KEY`, a sending-only key for that domain.
+- `GET /api/books/readers` needs the bearer token and gives a CSV file of the confirmed readers: `curl -H "Authorization: Bearer <API_TOKEN>" https://api.devendram.com/api/books/readers -o book-readers.csv`.
 
 ## MCP server
 
