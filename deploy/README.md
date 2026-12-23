@@ -57,8 +57,8 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `DELETE /api/books/:id` | Bearer token | Delete a book and its files. |
 | `GET /api/books/:slug/cover` | none | Cover of a published book. |
 | `GET /api/books/pdf?token=` | none | PDF of a published book, for a confirmed reader. The token is the one from the email link. |
-| `POST /api/books/readers` | none | Ask for a book with `{ email, book }`. Sends an email with a confirmation link. |
-| `POST /api/books/readers/confirm` | none | Confirm with `{ token }`. Answers `{ book, title }`. There is a `title` only if the book is published in the API. The link lasts 24 hours. |
+| `POST /api/books/readers` | none | Ask for a book with `{ email, book }`. Sends an email with a confirmation link. A book that is not published answers 404. |
+| `POST /api/books/readers/confirm` | none | Confirm with `{ token }`. Answers `{ book, title }`. The link lasts 24 hours. |
 | `GET /api/books/readers` | Bearer token | CSV file of the confirmed readers. |
 | `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Vercel sends `devendram.com/gems/:hash` here. |
 | `GET /api/essays` | Bearer token | List all essays, drafts too, without the text. |

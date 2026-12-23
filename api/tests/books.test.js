@@ -243,10 +243,13 @@ describe("the email and the confirmation", () => {
     expect(await res.json()).toEqual({ book: "lead-flow", title: "Lead <b>Flow</b> & more" });
   });
 
-  test("still work for a book that is not published in the API", async () => {
-    await create();
+  test("refuse a book that is not published", async () => {
+    expect((await ask("lead-flow")).status).toBe(404);
+    const { id } = await ready();
     expect((await ask("lead-flow")).status).toBe(204);
-    expect(mails[0].text).toContain("You asked for a free book from devendram.com.");
-    expect(await (await confirm(tokenOf(mails[0]))).json()).toEqual({ book: "lead-flow" });
+    await call("DELETE", `/${id}/publish`);
+    expect((await ask("lead-flow")).status).toBe(404);
+    expect(mails).toHaveLength(1);
+    expect((await confirm(tokenOf(mails[0]))).status).toBe(400);
   });
 });

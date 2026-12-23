@@ -21,7 +21,7 @@ export default function BookList({ initial }) {
           </article>
         ))}
       </section>
-      <AskForm books={books} />
+      {books.length ? <AskForm books={books} /> : <p>The books are not available now. Try again later.</p>}
     </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { bookPdf, confirmReader } from "../../../lib/api.js";
-import { bookFile, books } from "../../../shared/books.js";
 
 function download(file) {
   const link = document.createElement("a");
@@ -21,11 +20,9 @@ export default function Confirm() {
     setProblem(null);
     try {
       const token = window.location.hash.slice(1);
-      const { book: slug, title } = await confirmReader(token);
-      const found = title ? { title, file: bookPdf(token) } : books.find((item) => item.slug === slug);
-      if (!found) throw new Error("invalid");
-      const file = found.file ?? bookFile(slug);
-      setBook({ title: found.title, file });
+      const { title } = await confirmReader(token);
+      const file = bookPdf(token);
+      setBook({ title, file });
       download(file);
     } catch ({ message }) {
       setProblem(message === "invalid" ? "invalid" : "failed");

@@ -3,7 +3,6 @@ import Saved from "./gems/Saved";
 import { socials } from "./layout";
 import { publicBooks } from "../lib/api.js";
 import { openGraphFor, siteDescription } from "../lib/og";
-import { mergeBooks } from "../shared/books.js";
 
 export const metadata = {
   alternates: { canonical: "/", types: { "application/rss+xml": "/essays/feed.xml" } },
@@ -39,6 +38,7 @@ const schema = {
 };
 
 export default async function Home() {
+  const books = (await publicBooks()) ?? [];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
@@ -67,10 +67,7 @@ export default async function Home() {
         online on <a href="https://x.com/Devendra5101" {...external}>X</a> or{" "}
         <a href="https://linkedin.com/in/devendramulewa" {...external}>LinkedIn</a>.
       </p>
-      <section className="gems-section" aria-labelledby="books-heading">
-        <h2 id="books-heading">Books</h2>
-        <NewBooks initial={mergeBooks(await publicBooks())} />
-      </section>
+      <NewBooks initial={books} />
       <Saved today />
     </>
   );

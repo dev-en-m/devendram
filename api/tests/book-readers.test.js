@@ -39,7 +39,10 @@ beforeEach(async () => {
   mx.mockImplementation(async () => [{ priority: 1, exchange: "mx.example.com" }]);
   process.env.RESEND_API_KEY = "test-key";
   process.env.API_TOKEN = "test-token";
-  await db()`truncate book_readers, book_emails restart identity`;
+  await db()`truncate books, book_readers, book_emails restart identity`;
+  await db()`
+    insert into books (slug, title, summary, pages, pdf, cover, published_at)
+    select slug, 'Lead Flow', 'Text', 1, '%PDF-', 'x', now() from unnest(${["lead-flow", "one", "book-0", "book-1", "book-2"]}::text[]) as slug`;
 });
 
 const send = (path, body, { ip = `10.0.0.${++visitor}`, raw } = {}) =>
@@ -80,7 +83,7 @@ describe("asking for a book", () => {
     expect(html.match(/href="([^"]+)"/g)).toEqual([`href="${link}"`, `href="${link}"`, 'href="https://devendram.com"']);
     expect(html).toContain("Get the book");
     expect(html).not.toMatch(/<img|<script|<link|url\(|src=|lead-flow/);
-    for (const words of ["You asked for a free book from devendram.com.", "works for 24 hours", "unsubscribe at any time", "If you did not ask for this, ignore this email."]) {
+    for (const words of ["You asked for the free book “Lead Flow” from devendram.com.", "works for 24 hours", "unsubscribe at any time", "If you did not ask for this, ignore this email."]) {
       expect(html).toContain(words);
       expect(text).toContain(words);
     }
@@ -211,7 +214,7 @@ describe("confirming", () => {
     for (let n = 0; n < 2; n++) {
       const res = await confirm(token);
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ book: "lead-flow" });
+      expect(await res.json()).toEqual({ book: "lead-flow", title: "Lead Flow" });
     }
     expect(await rows()).toEqual([{ email: "a@example.com", book: "lead-flow", confirmed: true }]);
   });
