@@ -5,8 +5,8 @@
 ## Pages
 
 - [Home](https://devendram.com/): Bio, contact links (GitHub, LinkedIn, X, Calendly).
-- [Work](https://devendram.com/work.html): Selected professional work with roles and dates, newest first. Two confidential contracts (AI agent operations, pre-release QA), Daintree (QA and cross-platform engineer), Kluff and Slurp AI (full-stack developer, organizational memory and codebase Q&A bot), Bruno (SDE II, API client), NOWAQ (lead engineer, AI quality assurance), and a doctor appointment platform.
-- [Things](https://devendram.com/things.html): Personal projects, strongest first. User Core (observability and load testing), Loop (live at https://loop.devendram.com), Deploy Kit (multi-project Docker hosting), Lead Flow (n8n lead automation), Profile RAG, Career RAG, LLM Judge Harness, pls, and Interests Filter for X (Chrome extension).
+- [Work](https://devendram.com/work.html): Professional roles with dates, newest first. Independent lead engineer (Kluff, Slurp AI, Daintree, MachineCert), Tech Lead at Emeelan Private Limited (API test automation with AI), Lead Software Development Engineer at HPH Technology LLP, and Student Mentor at Microverse Inc.
+- [Things](https://devendram.com/things.html): Personal projects, newest first. Group Chat Awards (year-end awards for a WhatsApp group chat), Tern (macOS HTTP client in Rust), Pulse (AI data agent), Search Engine (sharded, in Go), Lead Flow (n8n lead automation), Deploy Kit (many Docker projects on one server), and Loop (short technology videos, live at https://loop.devendram.com).
 - [Gems](https://devendram.com/gems.html): Curated list of external resources and links.
 - [Skills](https://devendram.com/skills.html): Claude skills to download, with a summary and example prompts for each one.
 - [Books](https://devendram.com/books.html): Free PDF books on software engineering, with a summary for each one.
