@@ -34,6 +34,7 @@ const menu = [
   ["/work.html", "Work"],
   ["/gems.html", "Gems"],
   ["/things.html", "Things"],
+  ["/books.html", "Books"],
 ];
 
 const resume = "https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing";

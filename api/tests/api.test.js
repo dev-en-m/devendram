@@ -396,6 +396,11 @@ describe("public essay pages", () => {
     expect(html).toContain('<a href="/essays">All essays</a>');
   });
 
+  test("the essay menu links to the books page after Things", async () => {
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('<li><a href="/things.html">Things</a></li>\n<li><a href="/books.html">Books</a></li>');
+  });
+
   test("the essay index uses a plain list with the month and year on the right", async () => {
     await publish({ title: "Index Essay", body: "Body." });
     const html = await (await call("/essays")).text();
