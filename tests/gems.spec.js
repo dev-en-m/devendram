@@ -82,6 +82,13 @@ test("the resources heading is visible and the list has bullets", async ({ page 
   await expect(list).toHaveCSS("padding-left", "24px");
 });
 
+test("the resources list does not link to the removed AutoManus channel", async ({ page }) => {
+  await mock(page, []);
+  await page.goto("/gems.html");
+  await expect(page.locator(".gems-section li")).toHaveCount(7);
+  await expect(page.locator('a[href*="AutoManus"]')).toHaveCount(0);
+});
+
 test("the day label is a 14 pixel muted line", async ({ page }) => {
   await mock(page, savedRows());
   await page.goto("/gems.html");
