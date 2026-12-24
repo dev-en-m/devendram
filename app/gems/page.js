@@ -34,11 +34,6 @@ export default async function Page() {
                     </a>
                 </li>
                 <li>
-                    <a href="https://www.youtube.com/@AutoManus" target="_blank" rel="noopener noreferrer">
-                        AutoManus
-                    </a>
-                </li>
-                <li>
                     <a href="https://www.helloanoop.com/" target="_blank" rel="noopener noreferrer">
                         Hello Anoop
                     </a>
