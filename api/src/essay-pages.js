@@ -58,7 +58,7 @@ export function renderFeed(rows) {
 <link>${esc(url)}</link>
 <guid isPermaLink="true">${esc(url)}</guid>
 <pubDate>${row.published_at.toUTCString()}</pubDate>
-<description>${esc(row.body)}</description>
+<description>${esc(renderBody(row.body))}</description>
 </item>`;
     })
     .join("\n");
