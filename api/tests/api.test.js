@@ -396,6 +396,11 @@ describe("public essay pages", () => {
     expect(html).toContain('<a href="/essays">All essays</a>');
   });
 
+  test("the essay menu links to the books page after Things", async () => {
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('<li><a href="/things.html">Things</a></li>\n<li><a href="/books.html">Books</a></li>');
+  });
+
   test("the essay index uses a plain list with the month and year on the right", async () => {
     await publish({ title: "Index Essay", body: "Body." });
     const html = await (await call("/essays")).text();
@@ -463,7 +468,7 @@ describe("public essay pages", () => {
     expect(xml).toContain("<link>https://devendram.com/essays/feed-one</link>");
     expect(xml).toContain('<guid isPermaLink="true">https://devendram.com/essays/feed-one</guid>');
     expect(xml).toMatch(/<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} /);
-    expect(xml).toContain("Body one &amp; more");
+    expect(xml).toContain("Body one &amp;amp; more");
     expect(xml).not.toContain("Draft");
   });
 
@@ -498,6 +503,14 @@ describe("public essay pages", () => {
     await call("/api/essays", { method: "POST", headers: auth, body: { title: "x", body: "y", slug: "sitemap" } });
     const res = await call("/essays/sitemap.xml");
     expect(res.headers.get("content-type")).toContain("application/xml");
+  });
+
+  test("the feed keeps the paragraphs, links, and literal tags of an essay", async () => {
+    await publish({ title: "Feed Format", body: "First.\n\nSee https://example.com/x and <div>." });
+    const xml = await (await call("/essays/feed.xml")).text();
+    expect(xml).toContain(
+      "<description>&lt;p&gt;First.&lt;/p&gt;\n&lt;p&gt;See &lt;a href=&quot;https://example.com/x&quot; rel=&quot;noopener noreferrer&quot;&gt;https://example.com/x&lt;/a&gt; and &amp;lt;div&amp;gt;.&lt;/p&gt;</description>"
+    );
   });
 
   test("an empty feed is still valid", async () => {

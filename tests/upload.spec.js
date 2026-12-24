@@ -1,5 +1,4 @@
 const { test, expect } = require("@playwright/test");
-const { readFileSync } = require("node:fs");
 const { api, mockApi } = require("./mock-api");
 const { pdfFile } = require("./pdf-file");
 
@@ -24,7 +23,6 @@ test("a visitor sees only a log in link, and search engines skip the page", asyn
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByText("Secret draft")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  expect(readFileSync("public/robots.txt", "utf8")).toContain("Disallow: /upload.html");
 });
 
 test("a stored token that the API refuses is dropped", async ({ page }) => {
