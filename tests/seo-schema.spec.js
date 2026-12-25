@@ -37,7 +37,6 @@ test("home page has Person and WebSite JSON-LD", async ({ page }) => {
     "https://x.com/Devendra5101",
     "https://linkedin.com/in/devendramulewa",
     "https://github.com/dev-en-m",
-    "https://www.upwork.com/freelancers/~01f65a9370e897fcef?mp_source=share",
   ]);
   const site = data["@graph"].find((node) => node["@type"] === "WebSite");
   expect(site.url).toBe("https://devendram.com");
@@ -49,6 +48,7 @@ test("home page has Person and WebSite JSON-LD", async ({ page }) => {
 for (const [path, name] of [
   ["/work.html", "Work"],
   ["/things.html", "Things"],
+  ["/skills.html", "Skills"],
 ]) {
   test(`${path} has an ItemList that matches its headings`, async ({ page }) => {
     await page.goto(path);
@@ -59,17 +59,23 @@ for (const [path, name] of [
     expect(data.url).toBe(`https://devendram.com${path}`);
     expect(data.numberOfItems).toBe(titles.length);
     expect(data.itemListElement.map((item) => item.name)).toEqual(titles);
+    const urls = data.itemListElement.filter((item) => item.url).map((item) => item.url);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) await expect(page.locator(`a[href="${url.replace("https://devendram.com", "")}"]`).first()).toBeAttached();
   });
 }
 
-test("the archive and gems pages have no JSON-LD", async ({ page }) => {
-  for (const path of ["/archive.html", "/gems.html"]) {
-    await page.goto(path);
-    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
-  }
+test("the gems page has no JSON-LD", async ({ page }) => {
+  await page.goto("/gems.html");
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
 
 test("the profile picture is not published", async ({ request }) => {
   const response = await request.get("/images/devm.png");
+  expect(response.status()).toBe(404);
+});
+
+test("the old portrait share image is not published", async ({ request }) => {
+  const response = await request.get("/images/og.jpg");
   expect(response.status()).toBe(404);
 });

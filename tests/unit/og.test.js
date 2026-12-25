@@ -3,7 +3,7 @@ import { baseOpenGraph, imageAlt, openGraphFor, pageMeta, siteDescription, siteT
 
 test("base open graph has no url", () => {
   expect(baseOpenGraph.url).toBeUndefined();
-  expect(baseOpenGraph.images).toEqual([{ url: "/images/og.jpg", alt: imageAlt }]);
+  expect(baseOpenGraph.images).toEqual([{ url: "/images/share-card.png", alt: imageAlt }]);
   expect(baseOpenGraph.type).toBe("profile");
 });
 
@@ -31,6 +31,6 @@ test("twitter card names the creator and the image alt", () => {
   expect(twitter).toEqual({
     card: "summary_large_image",
     creator: "@Devendra5101",
-    images: [{ url: "/images/og.jpg", alt: imageAlt }],
+    images: [{ url: "/images/share-card.png", alt: imageAlt }],
   });
 });

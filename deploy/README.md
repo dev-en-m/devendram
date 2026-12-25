@@ -24,6 +24,7 @@ This follows https://github.com/dev-en-m/deployment-kit. The website `devendram.
    API_TOKEN=<output of: openssl rand -hex 32>
    CORS_ORIGINS=https://devendram.com
    SITE_URL=https://devendram.com
+   RESEND_API_KEY=<sending-only key for mail.devendram.com>
    ```
 
    `SITE_URL` is optional. The share page uses it in its preview tags. In production the owner cookie gets the domain of `SITE_URL` (`.devendram.com`). Set `COOKIE_DOMAIN` to change it.
@@ -46,7 +47,20 @@ The table `bookmarks` is created when the service starts. No migration step is n
 | `DELETE /api/bookmarks/:id` | Bearer token | Remove an item. |
 | `POST /api/bookmarks/:id/share` | Bearer token | Make a share link: `{ share_id, share_expires_at }`. The link lasts 7 days. An active link is returned again. |
 | `DELETE /api/bookmarks/:id/share` | Bearer token | Stop sharing. |
-| `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Netlify sends `devendram.com/gems/:hash` here. |
+| `GET /api/books` | none for published books, Bearer token for all | List books, newest first. A wrong token gives 401. |
+| `POST /api/books` | Bearer token | Make a draft from `{ title, summary, slug }`. Only `title` is required. A slug that is taken answers 409. The slug does not change later. |
+| `PATCH /api/books/:id` | Bearer token | Change `title` or `summary`. |
+| `POST /api/books/:id/pdf?pages=33` | Bearer token | Save the PDF. The body is the file (`application/pdf`, 15 MB or less). |
+| `POST /api/books/:id/cover` | Bearer token | Save the cover. The body is the file (`image/jpeg`, 300 KB or less). |
+| `POST /api/books/:id/publish` | Bearer token | Publish. The book needs a PDF, a cover, and a summary. |
+| `DELETE /api/books/:id/publish` | Bearer token | Unpublish. The book becomes a draft and loses its date. |
+| `DELETE /api/books/:id` | Bearer token | Delete a book and its files. |
+| `GET /api/books/:slug/cover` | none | Cover of a published book. |
+| `GET /api/books/pdf?token=` | none | PDF of a published book, for a confirmed reader. The token is the one from the email link. |
+| `POST /api/books/readers` | none | Ask for a book with `{ email, book }`. Sends an email with a confirmation link. A book that is not published answers 404. |
+| `POST /api/books/readers/confirm` | none | Confirm with `{ token }`. Answers `{ book, title }`. The link lasts 24 hours. |
+| `GET /api/books/readers` | Bearer token | CSV file of the confirmed readers. |
+| `GET /share/:hash` | none | HTML page for one shared item. Answers 404 for an unknown or expired link. Vercel sends `devendram.com/gems/:hash` here. |
 | `GET /api/essays` | Bearer token | List all essays, drafts too, without the text. |
 | `GET /api/essays/:id` | Bearer token | One essay with its text. |
 | `POST /api/essays` | Bearer token | Make a draft from `{ title, body, slug }`. Only `title` is required. The slug comes from the title if you give none. |

@@ -2,11 +2,16 @@ import { excerpt, renderBody } from "./essay-text.js";
 import { esc, page, site } from "./share-page.js";
 
 const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const indexDescription =
+  "Essays by Devendra Mulewa, a software engineer in India. Plain text notes on building software, developer tools, AI products, and the work behind them.";
 const feedLink = '<link rel="alternate" type="application/rss+xml" title="Essays" href="/essays/feed.xml">\n';
+const analytics = ["/analytics.js", "/_vercel/insights/script.js", "/_vercel/speed-insights/script.js"]
+  .map((src) => `<script defer src="${src}"></script>\n`)
+  .join("");
 
 export function renderEssayIndex(rows, { owner = false } = {}) {
   const list = rows.length
-    ? `<ul style="list-style:none;padding:0">\n${rows
+    ? `<ul class="rows">\n${rows
         .map(
           (row) =>
             `<li><a href="/essays/${esc(row.slug)}">${esc(row.title)}</a> <span class="m">${row.published_at ? monthYear.format(row.published_at) : "Draft"}</span></li>`
@@ -15,7 +20,15 @@ export function renderEssayIndex(rows, { owner = false } = {}) {
     : "<p>Nothing here yet.</p>";
   return page({
     title: "Essays",
-    head: `${feedLink}<link rel="canonical" href="${esc(site())}/essays">\n`,
+    head: `${feedLink}${analytics}<link rel="canonical" href="${esc(site())}/essays">
+<meta name="description" content="${esc(indexDescription)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Essays - Devendra Mulewa">
+<meta property="og:description" content="${esc(indexDescription)}">
+<meta property="og:url" content="${esc(site())}/essays">
+<meta property="og:image" content="${esc(site())}/images/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+`,
     body: `<h1>Essays</h1>\n${owner ? '<p class="m"><a href="/write.html">Write</a></p>\n' : ""}${list}`,
     index: true,
   });
@@ -24,7 +37,7 @@ export function renderEssayIndex(rows, { owner = false } = {}) {
 export function renderEssayPage(row) {
   const url = `${site()}/essays/${row.slug}`;
   const description = excerpt(row.body);
-  const head = `${feedLink}<link rel="canonical" href="${esc(url)}">
+  const head = `${feedLink}${analytics}<link rel="canonical" href="${esc(url)}">
 <meta name="description" content="${esc(description)}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(row.title)}">
@@ -48,7 +61,7 @@ export function renderFeed(rows) {
 <link>${esc(url)}</link>
 <guid isPermaLink="true">${esc(url)}</guid>
 <pubDate>${row.published_at.toUTCString()}</pubDate>
-<description>${esc(row.body)}</description>
+<description>${esc(renderBody(row.body))}</description>
 </item>`;
     })
     .join("\n");
