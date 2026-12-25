@@ -5,11 +5,13 @@ import * as Clipboard from "expo-clipboard";
 import { useAuth } from "../../auth";
 import Button from "../../components/Button";
 import Header from "../../components/Header";
-import { dayLabel, groupByDay } from "../../../../shared/days.js";
+import { dayLabel, groupByDay, todayOnly } from "../../../../shared/days.js";
 import { createShare, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../../gems";
 import { FILTERS } from "../../../../shared/filter.js";
 import { expiryLabel } from "../../../../shared/share.js";
 import { colors, fonts, link, row, space, type } from "../../theme";
+
+const todayIf = (rows, on) => (on ? todayOnly(rows) : rows);
 
 export default function Gems() {
   const { token, logout } = useAuth();
@@ -17,6 +19,7 @@ export default function Gems() {
   const [loaded, setLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [source, setSource] = useState("all");
+  const [today, setToday] = useState(false);
   const [error, setError] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -94,11 +97,11 @@ export default function Gems() {
 
   const sections = useMemo(
     () =>
-      groupByDay(rows.filter((r) => source === "all" || r.source === source)).map(([day, data]) => ({
+      groupByDay(todayIf(rows.filter((r) => source === "all" || r.source === source), today)).map(([day, data]) => ({
         title: dayLabel(day),
         data,
       })),
-    [rows, source],
+    [rows, source, today],
   );
 
   const publicCount = rows.filter((r) => r.is_public).length;
@@ -112,6 +115,7 @@ export default function Gems() {
         {FILTERS.map(({ value, label }) => (
           <Button key={value} label={label} onPress={() => setSource(value)} selected={source === value} />
         ))}
+        <Button label="Today" onPress={() => setToday((t) => !t)} selected={today} />
       </View>
       {error ? <Text style={styles.notice}>Something went wrong. Try again.</Text> : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
