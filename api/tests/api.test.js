@@ -219,6 +219,7 @@ describe("sharing", () => {
     expect(html).toContain('<a href="/work.html">Work</a>');
     expect(html).toContain('<a href="https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>');
     expect(html).toContain("<h1>Design check</h1>");
+    expect(html).not.toContain("<script");
   });
 
   test("the share page escapes a hostile title and url", async () => {
@@ -394,6 +395,18 @@ describe("public essay pages", () => {
     expect(html).toContain('<a href="https://github.com/dev-en-m"');
     expect(html).toContain("&copy; Devendra Mulewa");
     expect(html).toContain('<a href="/essays">All essays</a>');
+  });
+
+  test("the index and an essay load the analytics filter before the two Vercel scripts", async () => {
+    await publish({ title: "Counted Essay", body: "Body." });
+    for (const path of ["/essays", "/essays/counted-essay"]) {
+      const html = await (await call(path)).text();
+      expect([...html.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(([, src]) => src)).toEqual([
+        "/analytics.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+      ]);
+    }
   });
 
   test("the essay menu links to the books page after Things", async () => {
