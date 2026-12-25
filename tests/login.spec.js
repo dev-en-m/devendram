@@ -39,3 +39,13 @@ test("the button is disabled while the token is checked", async ({ page }) => {
   await button.click();
   await expect(button).toBeDisabled();
 });
+
+test("the token field and button have a 44 pixel hit area and a 4 pixel radius", async ({ page }) => {
+  await mockApi(page, [], []);
+  await page.goto("/login.html");
+  await expect(page.getByLabel("Token")).toHaveCSS("min-height", "44px");
+  await expect(page.getByLabel("Token")).toHaveCSS("border-top-left-radius", "4px");
+  const button = page.getByRole("button", { name: "Log in" });
+  await expect(button).toHaveCSS("min-height", "44px");
+  await expect(button).toHaveCSS("border-top-left-radius", "4px");
+});

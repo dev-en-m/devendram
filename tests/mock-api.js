@@ -8,7 +8,8 @@ const cors = (origin) => ({
 
 const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-async function mockApi(page, initial, initialEssays = [], initialCards = []) {
+async function mockApi(page, initial, initialEssays = [], initialCards = [], initialBooks = []) {
+  let books = initialBooks;
   let rows = initial;
   let cards = initialCards;
   let essays = initialEssays;
@@ -57,6 +58,36 @@ async function mockApi(page, initial, initialEssays = [], initialCards = []) {
       const next = { ...card, ...input };
       cards = cards.map((c) => (c.id === id ? next : c));
       return reply(200, next);
+    }
+    if (parts[2] === "books") {
+      const reply = (status, data) =>
+        route.fulfill({ status, headers, body: data === undefined ? "" : JSON.stringify(data) });
+      const method = request.method();
+      if (!parts[3] && method === "GET") return reply(200, bearer ? books : books.filter((b) => b.published_at));
+      if (parts[4] === "cover" && method === "GET") return route.fulfill({ path: "tests/cover.jpg", contentType: "image/jpeg" });
+      if (!bearer) return reply(401, {});
+      const input = parts[4] || method === "DELETE" ? {} : request.postDataJSON();
+      if (!parts[4] && method !== "DELETE" && !input.title.trim()) return reply(400, {});
+      if (!parts[3]) {
+        const slug = input.slug ?? slugOf(input.title);
+        if (books.some((b) => b.slug === slug)) return reply(409, {});
+        const created = { id: nextId++, slug, title: input.title, summary: input.summary, pages: null, has_pdf: false, published_at: null };
+        books = [created, ...books];
+        return reply(201, created);
+      }
+      const book = books.find((b) => b.id === id);
+      if (!book) return reply(404, {});
+      const save = (fields) => {
+        books = books.map((b) => (b.id === id ? { ...b, ...fields } : b));
+        return reply(200, { ...book, ...fields });
+      };
+      if (parts[4] === "pdf") return save({ has_pdf: true, pages: Number(new URL(request.url()).searchParams.get("pages")) });
+      if (parts[4] === "cover") return save({});
+      if (parts[4] === "publish" && method === "DELETE") return save({ published_at: null });
+      if (parts[4] === "publish") return book.has_pdf && book.summary ? save({ published_at: book.published_at ?? new Date().toISOString() }) : reply(400, {});
+      if (method === "PATCH") return save(input);
+      books = books.filter((b) => b.id !== id);
+      return reply(204);
     }
     if (parts[2] === "essays") {
       const reply = (status, data) =>

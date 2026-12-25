@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
+  bookPdf,
   clearToken,
+  confirmReader,
   createCard,
   createShare,
+  deleteBook,
   deleteCard,
   deleteEssay,
   endSession,
@@ -11,16 +14,23 @@ import {
   getToken,
   listBoard,
   listBookmarks,
+  listBooks,
   listPublicBookmarks,
   moveCard,
   listEssays,
+  publicBooks,
+  publishBook,
   publishEssay,
   removeBookmark,
+  saveBook,
+  saveBookFiles,
   saveEssay,
+  saveReader,
   setPublic,
   setToken,
   startSession,
   stopShare,
+  unpublishBook,
   unpublishEssay,
   updateCard,
 } from "../../lib/api.js";
@@ -113,6 +123,57 @@ describe("share calls", () => {
     expect(calls[0].init.method).toBe("DELETE");
     responses.push({ ok: false, status: 404 });
     expect(await stopShare("tok", 8)).toBe(false);
+  });
+});
+
+describe("book calls", () => {
+  const ok = (data) => ({ ok: true, status: 200, json: async () => data });
+  const sent = () => calls.map(({ url, init }) => [init.method, url.replace("https://api.devendram.com/api/books", ""), init.body]);
+
+  test("list, publish, unpublish, and delete use the token", async () => {
+    responses.push(ok([{ id: 1 }]), ok({ id: 1 }), ok({ id: 1 }), ok());
+    expect(await listBooks("tok")).toEqual([{ id: 1 }]);
+    await publishBook("tok", 1);
+    await unpublishBook("tok", 1);
+    await deleteBook("tok", 1);
+    expect(sent()).toEqual([["GET", "", undefined], ["POST", "/1/publish", undefined], ["DELETE", "/1/publish", undefined], ["DELETE", "/1", undefined]]);
+    expect(calls.every((c) => c.init.headers.authorization === "Bearer tok")).toBe(true);
+  });
+
+  test("publicBooks adds the cover address, and gives null when the API does not answer", async () => {
+    responses.push(ok([{ slug: "one", updated_at: "2026-12-01T00:00:00Z" }]), { ok: false, status: 404 });
+    expect(await publicBooks()).toEqual([
+      { slug: "one", updated_at: "2026-12-01T00:00:00Z", cover: "https://api.devendram.com/api/books/one/cover?v=1796083200000" },
+    ]);
+    expect(calls[0].init.headers.authorization).toBeUndefined();
+    expect(await publicBooks()).toBeNull();
+  });
+
+  test("bookPdf gives the address of the PDF for a reader", () => {
+    expect(bookPdf("1.2.a b")).toBe("https://api.devendram.com/api/books/pdf?token=1.2.a%20b");
+  });
+
+  test("saveBook sends the slug only for a new book that has one", async () => {
+    const book = { title: "T", summary: "S", slug: "t" };
+    await saveBook("tok", book);
+    await saveBook("tok", { ...book, slug: "" });
+    await saveBook("tok", { ...book, id: 5 });
+    const text = { title: "T", summary: "S" };
+    expect(sent()).toEqual([["POST", "", JSON.stringify(book)], ["POST", "", JSON.stringify(text)], ["PATCH", "/5", JSON.stringify(text)]]);
+  });
+
+  test("saveBookFiles sends the PDF, then the cover", async () => {
+    responses.push(ok({ id: 5 }), ok({ id: 5, pages: 3 }));
+    expect(await saveBookFiles("tok", 5, { file: "pdf", pages: 3, cover: "jpg" })).toEqual({ id: 5, pages: 3 });
+    expect(sent()).toEqual([["POST", "/5/pdf?pages=3", "pdf"], ["POST", "/5/cover", "jpg"]]);
+    expect(calls.map((c) => c.init.headers["content-type"])).toEqual(["application/pdf", "image/jpeg"]);
+  });
+
+  test("a refused file and a book that is not ready have their own errors", async () => {
+    responses.push({ ok: false, status: 400 }, { ok: false, status: 400 }, { ok: false, status: 409 });
+    await expect(saveBookFiles("tok", 5, {})).rejects.toThrow("bad file");
+    await expect(publishBook("tok", 5)).rejects.toThrow("not ready");
+    await expect(saveBook("tok", {})).rejects.toThrow("slug taken");
   });
 });
 
@@ -293,5 +354,40 @@ describe("board calls", () => {
     responses.push({ ok: false, status: 401 }, { ok: false, status: 404 });
     await expect(listBoard("tok")).rejects.toThrow("unauthorized");
     await expect(deleteCard("tok", 9)).rejects.toThrow("not found");
+  });
+});
+
+describe("saveReader", () => {
+  test("posts the email and the book without a token, with a time limit", async () => {
+    await saveReader("a@example.com", "lead-flow");
+    const { url, init } = calls[0];
+    expect(url).toBe("https://api.devendram.com/api/books/readers");
+    expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({ "content-type": "application/json" });
+    expect(JSON.parse(init.body)).toEqual({ email: "a@example.com", book: "lead-flow" });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  test("reports a refused email, a limit, and an email that did not go out", async () => {
+    for (const [status, message] of [[400, "invalid"], [429, "limit"], [502, "failed"]]) {
+      responses = [{ ok: false, status }];
+      await expect(saveReader("a@b", "lead-flow")).rejects.toThrow(message);
+    }
+  });
+});
+
+describe("confirmReader", () => {
+  test("posts the token and gives the book", async () => {
+    responses = [{ ok: true, status: 200, json: async () => ({ book: "lead-flow" }) }];
+    expect(await confirmReader("1.2.abc")).toEqual({ book: "lead-flow" });
+    const { url, init } = calls[0];
+    expect(url).toBe("https://api.devendram.com/api/books/readers/confirm");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({ token: "1.2.abc" });
+  });
+
+  test("reports a link that the API refuses", async () => {
+    responses = [{ ok: false, status: 400 }];
+    await expect(confirmReader("x")).rejects.toThrow("invalid");
   });
 });

@@ -113,11 +113,22 @@ test("login sends the owner back to the write page, and ignores other targets", 
   await page.goto("/login.html?next=/write.html");
   await page.getByLabel("Token").fill("e2e-token");
   await page.getByRole("button", { name: "Log in" }).click();
-  await page.waitForURL("**/write.html");
+  await page.waitForURL("/write.html");
 
   await page.evaluate(() => localStorage.clear());
   await page.goto("/login.html?next=https://evil.test");
   await page.getByLabel("Token").fill("e2e-token");
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL("**/gems.html");
+});
+
+test("New essay is an outlined 44 pixel button", async ({ page }) => {
+  await mockApi(page, [], []);
+  await owner(page);
+  await page.goto("/write.html");
+  const button = page.getByRole("button", { name: "New essay" });
+  await expect(button).toHaveCSS("min-height", "44px");
+  await expect(button).toHaveCSS("border-top-width", "1px");
+  await expect(button).toHaveCSS("border-top-left-radius", "4px");
+  await expect(button).toHaveCSS("font-size", "14px");
 });
