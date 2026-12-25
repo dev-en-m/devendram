@@ -97,6 +97,13 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 - `vercel.json` sets a Content-Security-Policy. `connect-src` and `img-src` allow only the site and `https://api.devendram.com`. Change it if the API host changes or a new third-party script is added.
 - `tests/csp.spec.js` applies the same policy in Playwright and checks for violations.
 
+## Analytics
+
+- The site uses Vercel Web Analytics and Speed Insights with plain script tags in `app/layout.js`, in production builds only. There is no npm package.
+- `public/analytics.js` must load before the two `/_vercel/` scripts. It removes the query and the hash from each URL, because the hash of `/books/confirm.html` holds a reader token. It also drops the visits of the logged in owner.
+- The `/_vercel/` files exist only on Vercel. They return 404 on a local server.
+- Do not add the scripts to `/gems/<hash>`, because the path is a private share link.
+
 ## Git workflow
 
 - Never push directly to `main`. All work targets the `develop` branch.

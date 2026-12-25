@@ -25,6 +25,8 @@ export const socials = [
   ["GitHub", "https://github.com/dev-en-m"],
 ];
 
+const analyticsScripts = ["/analytics.js", "/_vercel/insights/script.js", "/_vercel/speed-insights/script.js"];
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${serif.variable}`}>
@@ -54,6 +56,7 @@ export default function RootLayout({ children }) {
             ))}
           </ul>
         </footer>
+        {process.env.NODE_ENV === "production" && analyticsScripts.map((src) => <script key={src} src={src} defer />)}
       </body>
     </html>
   );
