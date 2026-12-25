@@ -7,6 +7,7 @@ const BAR_HEIGHT = 60;
 const tabs = [
   { name: "index", title: "Gems", icon: "bookmark" },
   { name: "essays", title: "Essays", icon: "file-text" },
+  { name: "books", title: "Books", icon: "book" },
   { name: "board", title: "Board", icon: "columns" },
 ];
 

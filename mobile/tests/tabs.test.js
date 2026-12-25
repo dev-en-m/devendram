@@ -23,10 +23,10 @@ jest.mock("expo-router", () => {
   return { Tabs };
 });
 
-test("the bottom bar has a button with an icon for Gems, Essays, and Board", async () => {
+test("the bottom bar has a button with an icon for Gems, Essays, Books, and Board", async () => {
   await render(<TabsLayout />);
-  expect(screen.getAllByText(/:/).map((node) => node.props.children)).toEqual(["index:Gems", "essays:Essays", "board:Board"]);
-  expect(screen.getAllByText(/^icon-/)).toHaveLength(3);
+  expect(screen.getAllByText(/:/).map((node) => node.props.children)).toEqual(["index:Gems", "essays:Essays", "books:Books", "board:Board"]);
+  expect(screen.getAllByText(/^icon-/)).toHaveLength(4);
   expect(screen.getByText("icon-bookmark")).toHaveStyle({ color: "red" });
 });
 

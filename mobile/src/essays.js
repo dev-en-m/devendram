@@ -2,7 +2,7 @@ import { request } from "./api";
 
 const NAMES = { 401: "unauthorized", 404: "not found", 400: "invalid", 409: "slug taken" };
 
-async function check(res, overrides = {}) {
+export async function check(res, overrides = {}) {
   if (res.ok) return res.json();
   throw new Error({ ...NAMES, ...overrides }[res.status] ?? "failed");
 }
