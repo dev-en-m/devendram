@@ -6,3 +6,13 @@ appId: com.devendram.gemsessays
 - assertVisible: "Chrome"
 - assertVisible: "X"
 - tapOn: "X"
+- tapOn: "All"
+- tapOn:
+    text: "Share"
+    index: 0
+- assertVisible: "Link copied"
+- assertVisible: "Expires in 7 days"
+- tapOn:
+    text: "Stop sharing"
+    index: 0
+- assertNotVisible: "Expires in 7 days"

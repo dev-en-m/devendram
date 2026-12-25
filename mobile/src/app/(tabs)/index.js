@@ -8,6 +8,7 @@ import Header from "../../components/Header";
 import { dayLabel, groupByDay } from "../../../../shared/days.js";
 import { createShare, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../../gems";
 import { FILTERS } from "../../../../shared/filter.js";
+import { expiryLabel } from "../../../../shared/share.js";
 import { colors, fonts, link, row, space, type } from "../../theme";
 
 export default function Gems() {
@@ -66,13 +67,13 @@ export default function Gems() {
     g.share_id
       ? act(
           () => stopShare(token, g.id),
-          () => update(g.id, { share_id: null }),
+          () => update(g.id, { share_id: null, share_expires_at: null }),
         )
       : act(
           () => createShare(token, g.id),
           async (share) => {
             await Clipboard.setStringAsync(shareUrl(share.share_id));
-            update(g.id, { share_id: share.share_id });
+            update(g.id, { share_id: share.share_id, share_expires_at: share.share_expires_at });
             setNotice("Link copied");
           },
         );
@@ -136,6 +137,7 @@ export default function Gems() {
             <View style={styles.actions}>
               <Button label={g.is_public ? "Make private" : "Make public"} onPress={() => togglePublic(g)} />
               <Button label={g.share_id ? "Stop sharing" : "Share"} onPress={() => toggleShare(g)} />
+              {g.share_id ? <Text style={styles.expiry}>{expiryLabel(g.share_expires_at)}</Text> : null}
               <Button label="Delete" kind="danger" onPress={() => confirmDelete(g)} />
             </View>
           </View>
@@ -160,5 +162,6 @@ const styles = StyleSheet.create({
   },
   item: { ...row, paddingBottom: 0 },
   link: { ...type.body, ...link },
+  expiry: { ...type.small, alignSelf: "center" },
   actions: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
 });
