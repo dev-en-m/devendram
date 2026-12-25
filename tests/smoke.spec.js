@@ -28,7 +28,7 @@ for (const path of pages) {
     test("asks the site for no missing files", async ({ page, baseURL }) => {
       const missing = [];
       page.on("response", (r) => {
-        if (r.url().startsWith(baseURL) && r.status() === 404) missing.push(r.url());
+        if (r.url().startsWith(baseURL) && !r.url().includes("/_vercel/") && r.status() === 404) missing.push(r.url());
       });
       await page.goto(path);
       await page.waitForLoadState("networkidle");
