@@ -20,6 +20,7 @@ export default function Gems() {
   const [refreshing, setRefreshing] = useState(false);
   const [source, setSource] = useState("all");
   const [today, setToday] = useState(false);
+  const [shared, setShared] = useState(false);
   const [error, setError] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -97,11 +98,16 @@ export default function Gems() {
 
   const sections = useMemo(
     () =>
-      groupByDay(todayIf(rows.filter((r) => source === "all" || r.source === source), today)).map(([day, data]) => ({
+      groupByDay(
+        todayIf(
+          rows.filter((r) => (source === "all" || r.source === source) && (!shared || r.share_id)),
+          today,
+        ),
+      ).map(([day, data]) => ({
         title: dayLabel(day),
         data,
       })),
-    [rows, source, today],
+    [rows, source, today, shared],
   );
 
   const publicCount = rows.filter((r) => r.is_public).length;
@@ -116,6 +122,7 @@ export default function Gems() {
           <Button key={value} label={label} onPress={() => setSource(value)} selected={source === value} />
         ))}
         <Button label="Today" onPress={() => setToday((t) => !t)} selected={today} />
+        <Button label="Shared" onPress={() => setShared((s) => !s)} selected={shared} />
       </View>
       {error ? <Text style={styles.notice}>Something went wrong. Try again.</Text> : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
@@ -155,7 +162,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, paddingTop: space.top },
   content: { paddingHorizontal: space.gutter, paddingBottom: space.bottom },
   count: { ...type.small, marginTop: 4 },
-  filters: { flexDirection: "row", gap: 16, marginBottom: 12 },
+  filters: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, marginBottom: 12 },
   notice: { ...type.small, marginBottom: 12 },
   day: {
     ...type.small,
