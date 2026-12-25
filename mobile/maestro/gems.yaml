@@ -12,6 +12,9 @@ appId: com.devendram.gemsessays
     index: 0
 - assertVisible: "Link copied"
 - assertVisible: "Expires in 7 days"
+- tapOn: "Shared"
+- assertVisible: "Expires in 7 days"
+- tapOn: "Shared"
 - tapOn:
     text: "Stop sharing"
     index: 0

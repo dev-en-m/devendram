@@ -201,14 +201,36 @@ test("Today shows only gems saved today, with the source filter", async () => {
   listBookmarks.mockResolvedValue([...rows(), gem(4, "Delta", "x", { created_at: now }), gem(5, "Echo", "chrome", { created_at: now })]);
   await render(<Gems />);
   await screen.findByText("Alpha");
-  fireEvent.press(screen.getByText("Today"));
+  await fireEvent.press(screen.getByText("Today"));
   await waitFor(() => expect(screen.queryByText("Alpha")).toBeNull());
   expect(screen.getByText("Delta")).toBeTruthy();
   expect(screen.getByText("Echo")).toBeTruthy();
-  fireEvent.press(screen.getByText("X"));
+  await fireEvent.press(screen.getByText("X"));
   await waitFor(() => expect(screen.queryByText("Echo")).toBeNull());
   expect(screen.getByText("Delta")).toBeTruthy();
-  fireEvent.press(screen.getByText("Today"));
-  fireEvent.press(screen.getByText("All"));
+  await fireEvent.press(screen.getByText("Today"));
+  await fireEvent.press(screen.getByText("All"));
   expect(await screen.findByText("Alpha")).toBeTruthy();
+});
+
+test("Shared shows only gems with a share link, with the source filter", async () => {
+  await open();
+  await fireEvent.press(screen.getByText("Shared"));
+  expect(screen.getByRole("button", { name: "Shared", selected: true })).toBeTruthy();
+  expect(screen.getByText("Beta")).toBeTruthy();
+  expect(screen.queryByText("Alpha")).toBeNull();
+  expect(screen.queryByText("Gamma")).toBeNull();
+  await fireEvent.press(screen.getByText("Chrome"));
+  expect(screen.getByText("Nothing here yet.")).toBeTruthy();
+  await fireEvent.press(screen.getByText("All"));
+  await fireEvent.press(screen.getByText("Shared"));
+  expect(screen.getByText("Alpha")).toBeTruthy();
+});
+
+test("a gem leaves the Shared list when sharing stops", async () => {
+  stopShare.mockResolvedValue(true);
+  await open();
+  await fireEvent.press(screen.getByText("Shared"));
+  await fireEvent.press(screen.getByText("Stop sharing"));
+  await waitFor(() => expect(screen.queryByText("Beta")).toBeNull());
 });
