@@ -1,212 +1,97 @@
 import { pageMeta } from "../../lib/og";
 import { itemList } from "../../lib/schema";
 
-export const metadata = pageMeta("/work.html", 'Work by Devendra Mulewa, Software Engineer and Builder', 'Selected work by Devendra Mulewa, a software engineer. See developer tools, AI products, API tooling, QA and cross-platform apps, and a healthcare web app.');
+export const metadata = pageMeta("/work.html", 'Work History of Devendra Mulewa, Senior Software Engineer', 'Work history of Devendra Mulewa, a senior software engineer in Bengaluru. See AI products, agent harnesses, API test automation, and team leadership roles.');
 
-const items = ["AI Operator, Confidential Client", "Pre-Release QA, Confidential Client", "Daintree", "Kluff", "Slurp AI", "Bruno", "NOWAQ - AI-enabled Quality Assurance Solution", "Doctor Appointment Platform"];
+const roles = [
+  {
+    title: "IC Lead Software Engineer",
+    org: "Independent",
+    when: "Jan 2026 – Present · Bengaluru, India",
+    points: [
+      "Kluff: Owned the memory ontology, product workflows, integrations and proofs of concept. Replaced the separate memory files of each agent with Cognee, a shared organizational memory layer. Built tool integrations with Nango and Composio, and helped move them to PicoClaw, an agent runtime in Go.",
+      "Slurp AI: Owned the Microsoft Teams integration end to end on the Microsoft Bot Framework, for this Kluff product that answers code repository questions in Slack and Microsoft Teams.",
+      "Daintree (SiteOrigin): Owned the Linux and Windows platforms for this open-source Electron app that runs artificial intelligence coding agents side by side. Filed 73 bug reports on native modules, packaging and code signing, and opened 15 pull requests (10 merged).",
+      "MachineCert (LogMeOnce): Tested the Go backend and its host agent on Ubuntu and Windows before launch, and reported weak points in agent configuration and certificate discovery with proposed fixes.",
+      "Software Factory Platform: Ran artificial intelligence coding agents on a live operations platform and resolved more than 1,000 tickets, checking every change against the app, the git diffs and the data. Fixed recurring issues at the root cause and found the causes of 32 failing release tests.",
+      "Legal Document Suite: Turned the pain points of lawyers into user journeys, and delivered the product design and user experience as the product engineer.",
+    ],
+    links: [
+      { name: "Kluff", url: "https://kluff.com" },
+      { name: "Slurp AI", url: "https://slurpai.com/engineering" },
+      { name: "Daintree", url: "https://daintree.org" },
+      { name: "MachineCert", url: "https://machinecert.com" },
+    ],
+  },
+  {
+    title: "Tech Lead",
+    org: "Emeelan Private Limited",
+    when: "Oct 2023 – Dec 2025 · Bengaluru, India",
+    points: [
+      "Led the architectural design and development of an innovative API test automation platform, leveraging AI to automatically generate and evaluate test cases from uploaded Swagger specifications. Generated test cases for a full specification in minutes instead of weeks, and made API test writing approximately 3–5 times faster, including review.",
+      "Engineered a comprehensive testing ecosystem incorporating performance testing automation through k6, OWASP security testing and test data generation, with real-time monitoring and analytics using ELK stack and InfluxDB.",
+      "Architected and implemented a full-stack solution using Python, Flask, PostgreSQL, and Electron, ensuring seamless integration between back-end services and front-end applications.",
+      "Developed advanced AI evaluation systems using GPT models and methods like RAG and custom prompt engineering to provide automated test case quality and coverage feedback.",
+      "Designed and implemented a scalable cloud infrastructure utilizing AWS S3 for efficient storage and data management, supporting enterprise-level testing requirements.",
+      "Built a modern content management system for AUT using Strapi and Refine frameworks, enabling efficient platform administration and user management.",
+      "Established and maintained the technical roadmap while leading development initiatives, demonstrating both technical expertise and strategic leadership abilities.",
+    ],
+  },
+  {
+    title: "Lead Software Development Engineer",
+    org: "HPH Technology LLP",
+    when: "Oct 2023 – Mar 2024 · Bengaluru, India",
+    points: [
+      "Collaborated with cross-functional teams, including UX designers and stakeholders, to define project requirements and deliver user-friendly solutions.",
+      "Managed a team of three interns, coordinated project milestones, and ensured timely delivery.",
+      "Led the integration of client systems with DigiLocker, streamlining document management processes and enhancing user convenience.",
+      "Contributed to developing a Learning Management System (LMS) for HPH. Designed the schema for the LMS to optimize data organization and management and worked on client-side logic.",
+      "On the server side, utilized Strapi to develop robust backend services, ensuring a comprehensive and efficient end-to-end solution.",
+    ],
+  },
+  {
+    title: "Student Mentor",
+    org: "Microverse Inc.",
+    when: "Jun 2023 – Jan 2024 · San Francisco, CA (Remote)",
+    points: [
+      "Mentored junior web developers, providing technical support through code reviews at a YC-backed startup.",
+      "Proposed improvements to code organization to improve code quality and overall performance.",
+    ],
+  },
+];
+
+const heading = (role) => `${role.title}, ${role.org}`;
 
 export default function Page() {
   return (
     <>
-<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList("/work.html", "Work", items)) }} />
+<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList("/work.html", "Work", roles.map((role) => (role.links ? { name: heading(role), url: role.links[0].url } : heading(role))))) }} />
 <section id="work-items" aria-labelledby="work-heading">
                 <h1 id="work-heading" className="page-head">Work</h1>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Contract · Oct – Nov 2026</p>
-                        <h2>AI Operator, Confidential Client</h2>
-                        <p>
-                            I ran AI coding agents on a live operations platform for service businesses. I checked every change against the live app, git diffs and data. I fixed root causes instead of clearing tickets by hand.
-                        </p>
-                        <ul className="work-tags" aria-label="AI Operator, Confidential Client tags">
-                            <li>AI Coding Agents</li>
-                            <li>Root-Cause Fixes</li>
-                            <li>PostgreSQL</li>
-                            <li>JavaScript</li>
-                            <li>Python</li>
-                        </ul>
+                {roles.map((role) => (
+                    <div className="work-item" key={role.org}>
+                        <div className="work-item-data">
+                            <p className="thing-date">{role.when}</p>
+                            <h2>{heading(role)}</h2>
+                            <ul className="work-points">
+                                {role.points.map((point) => <li key={point}>{point}</li>)}
+                            </ul>
+                            {role.tags && (
+                                <ul className="work-tags" aria-label={`${role.org} skills`}>
+                                    {role.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                                </ul>
+                            )}
+                            {role.links && (
+                                <p className="work-links">
+                                    {role.links.map((link) => (
+                                        <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.name}</a>
+                                    ))}
+                                </p>
+                            )}
+                        </div>
                     </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Contract · Aug – Sep 2026</p>
-                        <h2>Pre-Release QA, Confidential Client</h2>
-                        <p>
-                            I tested a Go and PostgreSQL backend product and its host agent on Ubuntu and Windows before launch. I delivered a structured test report on the blocking issues.
-                        </p>
-                        <ul className="work-tags" aria-label="Pre-Release QA, Confidential Client tags">
-                            <li>QA</li>
-                            <li>Go</li>
-                            <li>PostgreSQL</li>
-                            <li>Ubuntu</li>
-                            <li>Windows</li>
-                        </ul>
-                    </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">QA &amp; Cross-Platform Engineer · Mar – Jun 2026</p>
-                        <h2>Daintree
-                        </h2>
-                        <p>
-                            A desktop habitat for parallel AI coding agents. Run Claude Code, Codex, and more agent CLIs side by side, each in its own Git worktree, with a review-first workflow.
-                        </p>
-                        <p>
-                            I owned Windows and Ubuntu support for a macOS-first app. I filed 73 bug reports and opened 15 pull requests, 10 of them merged.
-                        </p>
-                        <ul className="work-tags" aria-label="Daintree tags">
-                            <li>Electron App</li>
-                            <li>AI agents</li>
-                            <li>Developer tools</li>
-                            <li>Open source</li>
-                            <li>Worktrees</li>
-                            <li>Git</li>
-                        </ul>
-                        <p className="work-links">
-                            <a href="https://daintree.org" target="_blank" rel="noopener noreferrer">
-                                Official website
-                            </a>
-                            <a href="https://github.com/daintreehq/daintree" target="_blank" rel="noopener noreferrer">
-                                GitHub · 86 stars
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Full-Stack Developer · Feb – Jun 2026</p>
-                        <h2>Kluff
-                        </h2>
-                        <p>
-                            A collaborative workspace where employees and AI agents share context, build on each other's work, and contribute to a growing organizational memory.
-                        </p>
-                        <p>
-                            I added Cognee as the shared memory layer for the AI agents. I also built third-party tool integrations with Nango and Composio.
-                        </p>
-                        <ul className="work-tags" aria-label="Kluff tags">
-                            <li>Organizational Memory</li>
-                            <li>AI Agents</li>
-                            <li>Agentic Collaboration</li>
-                            <li>AI Workflows</li>
-                            <li>Agentic Memory System</li>
-                        </ul>
-                        <p className="work-links">
-                            <a href="https://kluff.com" target="_blank" rel="noopener noreferrer">
-                                Official website
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Full-Stack Developer · Feb – Jun 2026</p>
-                        <h2>Slurp AI
-                        </h2>
-                        <p>
-                            An AI agent that helps teams understand their project repositories by answering codebase questions directly in Slack or Microsoft Teams.
-                        </p>
-                        <p>
-                            I owned the Microsoft Teams integration, built on the Microsoft Bot Framework.
-                        </p>
-                        <ul className="work-tags" aria-label="Slurp AI tags">
-                            <li>Slack Bot</li>
-                            <li>AI Agents</li>
-                            <li>Retrieval Augmented Generative AI</li>
-                            <li>Agentic Collaboration</li>
-                            <li>Microsoft Teams Bot</li>
-                            <li>Agentic Memory System</li>
-                        </ul>
-                        <p className="work-links">
-                            <a href="https://slurpai.com/engineering" target="_blank" rel="noopener noreferrer">
-                                Official website
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Software Development Engineer II · 2025</p>
-                        <h2>Bruno
-                        </h2>
-                        <p>
-                            Opensource IDE For Exploring and Testing API's (lightweight alternative to Postman/Insomnia)
-                        </p>
-                        <p>
-                            I built the autocompletion API for test scripts and the first MVP of the VS Code extension. I also fixed the secret-manager integrations for AWS, Azure and HashiCorp Vault.
-                        </p>
-                        <ul className="work-tags" aria-label="Bruno tags">
-                            <li>Electron App</li>
-                            <li>API Client</li>
-                            <li>Developer tools</li>
-                            <li>Open source</li>
-                            <li>Git Native</li>
-                        </ul>
-                        <p className="work-links">
-                            <a href="https://www.usebruno.com" target="_blank" rel="noopener noreferrer">
-                                Official website
-                            </a>
-                            <a href="https://github.com/usebruno/bruno" target="_blank" rel="noopener noreferrer">
-                                GitHub · 48.4k stars
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Lead Engineer · Oct 2023 – Mar 2025</p>
-                        <h2>NOWAQ - AI-enabled Quality Assurance Solution
-                        </h2>
-                        <p>
-                            An AI-assisted API testing desktop app. It has an extensive report matrix and an intelligent API test system.
-                        </p>
-                        <p>
-                            I co-developed it from April 2024. It is a fork of Bruno with test-case generation from OpenAPI specs using a local Llama 3 model, plus OWASP security tests and k6 performance tests.
-                        </p>
-                        <ul className="work-tags" aria-label="AI-enabled Quality Assurance Solution tags">
-                            <li>LLM Inference</li>
-                            <li>Quality Assurance</li>
-                            <li>Electron App</li>
-                            <li>OWASP</li>
-                            <li>Performance Testing</li>
-                            <li>Agentic Test Generation and Evaluation</li>
-                            <li>API Workflow &amp; E2E testing</li>
-                        </ul>
-                        <p className="work-links">
-                            <a href="https://app.storylane.io/share/qzhsnafqdmor" target="_blank" rel="noopener noreferrer">
-                                Live demo
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <div className="work-item">
-                    <div className="work-item-data">
-                        <p className="thing-date">Freelance Developer · Co-developed</p>
-                        <h2>Doctor Appointment Platform
-                        </h2>
-                        <p>
-                            A platform for scheduling doctor appointments at Motherland Hospital.
-                        </p>
-                        <p>
-                            I worked on the single-page app, the scheduling system and the database schema.
-                        </p>
-                        <ul className="work-tags" aria-label="Hospital Appointment Platform tags">
-                            <li>Web Application</li>
-                            <li>SPA</li>
-                            <li>Database & Schema Design</li>
-                            <li>Appointment & Scheduling System</li>
-                            <li>HealthCare</li>
-                        </ul>
-                        <p className="work-links">
-                            <a href="https://appointment.motherlandhospital.com/" target="_blank" rel="noopener noreferrer">
-                                Official website
-                            </a>
-                        </p>
-                    </div>
-                </div>
+                ))}
             </section>
-            <p className="archive-link">
-                <a href="archive.html">View older projects in the archive</a>
-            </p>
     </>
   );
 }

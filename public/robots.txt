@@ -1,7 +1,5 @@
 User-agent: *
-Disallow: /login.html
-Disallow: /write.html
-Disallow: /board.html
+Allow: /
 
 Sitemap: https://devendram.com/sitemap.xml
 Sitemap: https://devendram.com/essays/sitemap.xml

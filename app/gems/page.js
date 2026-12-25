@@ -11,7 +11,7 @@ export default async function Page() {
 <h1 className="page-head">Gems</h1>
             <p>Small, useful corners of the internet worth keeping close.</p>
             <section className="gems-section" aria-labelledby="resources-heading">
-            <h2 id="resources-heading" className="visually-hidden">Resources</h2>
+            <h2 id="resources-heading">Resources</h2>
             <ul>
                 <li>
                     <a href="https://www.youtube.com/playlist?list=PLui3EUkuMTPgZcV0QhQrOcwMPcBCcd_Q1" target="_blank" rel="noopener noreferrer">
@@ -31,11 +31,6 @@ export default async function Page() {
                 <li>
                     <a href="https://paths.grasp.study/" target="_blank" rel="noopener noreferrer">
                         Grasp Study Paths
-                    </a>
-                </li>
-                <li>
-                    <a href="https://www.youtube.com/@AutoManus" target="_blank" rel="noopener noreferrer">
-                        AutoManus
                     </a>
                 </li>
                 <li>

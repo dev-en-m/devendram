@@ -1,4 +1,9 @@
-import { Figtree_400Regular, Figtree_600SemiBold, useFonts } from "@expo-google-fonts/figtree";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { PTSerif_400Regular } from "@expo-google-fonts/pt-serif/400Regular";
+import { PTSerif_700Bold } from "@expo-google-fonts/pt-serif/700Bold";
+import { useFonts } from "expo-font";
 import { Redirect, Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
@@ -23,7 +28,13 @@ function Guarded() {
 }
 
 export default function Layout() {
-  const [loaded, error] = useFonts({ Figtree_400Regular, Figtree_600SemiBold });
+  const [loaded, error] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_700Bold,
+    PTSerif_400Regular,
+    PTSerif_700Bold,
+  });
   const ready = loaded || Boolean(error);
 
   useEffect(() => {

@@ -3,13 +3,13 @@ import Essay from "../src/app/essays/[id]";
 import { deleteEssay, getEssay } from "../src/essays";
 import { useAuth } from "../src/auth";
 
-const mockReplace = jest.fn();
+const mockDismissTo = jest.fn();
 jest.mock("expo-router", () => {
   const { Text } = require("react-native");
   return {
     Link: ({ children, href }) => <Text accessibilityHint={JSON.stringify(href)}>{children}</Text>,
     useLocalSearchParams: () => ({ id: "7" }),
-    useRouter: () => ({ replace: mockReplace }),
+    useRouter: () => ({ dismissTo: mockDismissTo }),
   };
 });
 jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
@@ -73,7 +73,7 @@ test("confirmed delete removes the essay and goes back", async () => {
   await render(<Essay />);
   await fireEvent.press(await screen.findByText("Delete"));
   await fireEvent.press(screen.getByText("Yes, delete"));
-  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/essays"));
+  await waitFor(() => expect(mockDismissTo).toHaveBeenCalledWith("/essays"));
   expect(deleteEssay).toHaveBeenCalledWith("t", "7");
 });
 

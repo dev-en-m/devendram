@@ -204,6 +204,24 @@ describe("sharing", () => {
     expect(html).toMatch(/This link expires on [A-Z][a-z]+ \d{1,2}, \d{4}/);
   });
 
+  test("the share page uses the site design", async () => {
+    const row = await save({ url: "https://a.com/design", title: "Design check" });
+    const { share_id } = await (await share(row.id)).json();
+    const html = await (await call(`/share/${share_id}`)).text();
+    expect(html).toContain("Inter");
+    expect(html).toContain("PT Serif");
+    expect(html).toContain("#15803d");
+    expect(html).toContain("max-width:624px");
+    expect(html).not.toContain("Figtree");
+    expect(html).not.toMatch(/https?:\/\/fonts\./);
+    expect(html).toContain('aria-label="DM, Devendra Mulewa, home"');
+    expect(html).toContain("&copy; Devendra Mulewa");
+    expect(html).toContain('<a href="/work.html">Work</a>');
+    expect(html).toContain('<a href="https://drive.google.com/file/d/1UA_P0h3RzOFDW6-6Bz0_c33vS2OEr2xJ/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>');
+    expect(html).toContain("<h1>Design check</h1>");
+    expect(html).not.toContain("<script");
+  });
+
   test("the share page escapes a hostile title and url", async () => {
     const title = `<script>alert(1)</script>"'<img src=x onerror=alert(2)>`;
     const row = await save({ url: 'https://a.com/"onmouseover="alert(3)', title });
@@ -338,6 +356,16 @@ describe("public essay pages", () => {
     expect(await res.text()).toContain("Nothing here yet.");
   });
 
+  test("the index has a description and social tags", async () => {
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('<meta name="description" content="Essays by Devendra Mulewa');
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain('<meta property="og:title" content="Essays - Devendra Mulewa">');
+    expect(html).toContain('<meta property="og:url" content="https://devendram.com/essays">');
+    expect(html).toContain('<meta property="og:image" content="https://devendram.com/images/share-card.png">');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+  });
+
   test("the index lists published essays newest first with month and year, and no drafts", async () => {
     await publish({ title: "Older essay", body: "a" });
     await new Promise((r) => setTimeout(r, 5));
@@ -354,6 +382,44 @@ describe("public essay pages", () => {
     expect(res.headers.get("x-robots-tag")).toBeNull();
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
+  });
+
+  test("an essay page uses the site design and keeps its footer links", async () => {
+    await publish({ title: "Design Essay", body: "Body." });
+    const html = await (await call("/essays/design-essay")).text();
+    expect(html).toContain("PT Serif");
+    expect(html).toContain("#15803d");
+    expect(html).not.toContain("Figtree");
+    expect(html).toContain('aria-label="DM, Devendra Mulewa, home"');
+    expect(html).toContain('<a href="/essays">Essays</a>');
+    expect(html).toContain('<a href="https://github.com/dev-en-m"');
+    expect(html).toContain("&copy; Devendra Mulewa");
+    expect(html).toContain('<a href="/essays">All essays</a>');
+  });
+
+  test("the index and an essay load the analytics filter before the two Vercel scripts", async () => {
+    await publish({ title: "Counted Essay", body: "Body." });
+    for (const path of ["/essays", "/essays/counted-essay"]) {
+      const html = await (await call(path)).text();
+      expect([...html.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(([, src]) => src)).toEqual([
+        "/analytics.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+      ]);
+    }
+  });
+
+  test("the essay menu links to the books page after Things", async () => {
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('<li><a href="/things.html">Things</a></li>\n<li><a href="/books.html">Books</a></li>');
+  });
+
+  test("the essay index uses a plain list with the month and year on the right", async () => {
+    await publish({ title: "Index Essay", body: "Body." });
+    const html = await (await call("/essays")).text();
+    expect(html).toContain('class="rows"');
+    expect(html).toContain("justify-content:space-between");
+    expect(html).toContain("<h1>Essays</h1>");
   });
 
   test("an essay page shows the title, month and year, text, and preview tags", async () => {
@@ -415,7 +481,7 @@ describe("public essay pages", () => {
     expect(xml).toContain("<link>https://devendram.com/essays/feed-one</link>");
     expect(xml).toContain('<guid isPermaLink="true">https://devendram.com/essays/feed-one</guid>');
     expect(xml).toMatch(/<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} /);
-    expect(xml).toContain("Body one &amp; more");
+    expect(xml).toContain("Body one &amp;amp; more");
     expect(xml).not.toContain("Draft");
   });
 
@@ -450,6 +516,14 @@ describe("public essay pages", () => {
     await call("/api/essays", { method: "POST", headers: auth, body: { title: "x", body: "y", slug: "sitemap" } });
     const res = await call("/essays/sitemap.xml");
     expect(res.headers.get("content-type")).toContain("application/xml");
+  });
+
+  test("the feed keeps the paragraphs, links, and literal tags of an essay", async () => {
+    await publish({ title: "Feed Format", body: "First.\n\nSee https://example.com/x and <div>." });
+    const xml = await (await call("/essays/feed.xml")).text();
+    expect(xml).toContain(
+      "<description>&lt;p&gt;First.&lt;/p&gt;\n&lt;p&gt;See &lt;a href=&quot;https://example.com/x&quot; rel=&quot;noopener noreferrer&quot;&gt;https://example.com/x&lt;/a&gt; and &amp;lt;div&amp;gt;.&lt;/p&gt;</description>"
+    );
   });
 
   test("an empty feed is still valid", async () => {

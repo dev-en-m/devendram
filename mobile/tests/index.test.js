@@ -3,17 +3,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import * as Clipboard from "expo-clipboard";
 import { useAuth } from "../src/auth";
 import { createShare, listBookmarks, removeBookmark, setPublic, stopShare } from "../src/gems";
-import Gems from "../src/app/index";
+import Gems from "../src/app/(tabs)/index";
 
+jest.mock("expo-router", () => ({ useFocusEffect: (effect) => require("react").useEffect(effect, [effect]) }));
 jest.mock("../src/api", () => ({ request: jest.fn() }));
 jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
-jest.mock(
-  "../src/components/Header",
-  () => {
-    const { Text } = require("react-native");
-    return { __esModule: true, default: ({ current }) => <Text>{`header:${current}`}</Text> };
-  }
-);
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 jest.mock("../src/gems", () => ({
   ...jest.requireActual("../src/gems"),
@@ -54,7 +48,7 @@ const open = async () => {
 
 test("shows header, title, counts, filters and groups by day", async () => {
   await open();
-  expect(screen.getByText("header:gems")).toBeTruthy();
+  expect(screen.getByText("Devendra Mulewa")).toBeTruthy();
   expect(screen.getByText("Gems")).toBeTruthy();
   expect(screen.getByText("3 saved · 1 public")).toBeTruthy();
   expect(screen.getByText("December 2, 2026")).toBeTruthy();

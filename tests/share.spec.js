@@ -12,19 +12,19 @@ test.beforeEach(async ({ context, page }) => {
   await page.addInitScript(() => localStorage.setItem("gems_token", "e2e-token"));
 });
 
-test("the owner shares a private gem, copies the link, and stops sharing", async ({ page }) => {
+test("the owner shares a private gem, copies the link, and stops sharing", async ({ page, baseURL }) => {
   await page.goto("/gems.html");
   const item = page.locator("li", { hasText: "One" });
   await item.getByRole("button", { name: "Share" }).click();
   await expect(item.getByText("Link copied")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("http://localhost:4173/gems/abcDEF123456");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/gems/abcDEF123456`);
   await expect(item.getByRole("button", { name: "Copy link" })).toBeVisible();
   await expect(item.getByText("Expires in 7 days")).toBeVisible();
   await expect(item.getByRole("button", { name: "Stop sharing" })).toBeVisible();
 
   await page.evaluate(() => navigator.clipboard.writeText("x"));
   await item.getByRole("button", { name: "Copy link" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("http://localhost:4173/gems/abcDEF123456");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/gems/abcDEF123456`);
 
   await item.getByRole("button", { name: "Stop sharing" }).click();
   await expect(item.getByRole("button", { name: "Share" })).toBeVisible();

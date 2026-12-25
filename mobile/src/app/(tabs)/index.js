@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
 import { Alert, Linking, Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { useAuth } from "../auth";
-import Header from "../components/Header";
-import { dayLabel, groupByDay } from "../../../shared/days.js";
-import { createShare, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../gems";
-import { FILTERS } from "../../../shared/filter.js";
-import { colors, fonts, space, type } from "../theme";
+import { useAuth } from "../../auth";
+import Button from "../../components/Button";
+import Header from "../../components/Header";
+import { dayLabel, groupByDay } from "../../../../shared/days.js";
+import { createShare, listBookmarks, removeBookmark, setPublic, shareUrl, stopShare } from "../../gems";
+import { FILTERS } from "../../../../shared/filter.js";
+import { colors, fonts, link, row, space, type } from "../../theme";
 
 export default function Gems() {
   const { token, logout } = useAuth();
@@ -31,9 +33,11 @@ export default function Gems() {
     setLoaded(true);
   }, [token]);
 
-  useEffect(() => {
-    if (token) load();
-  }, [token, load]);
+  useFocusEffect(
+    useCallback(() => {
+      if (token) load();
+    }, [token, load])
+  );
 
   const update = (id, patch) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
@@ -100,46 +104,39 @@ export default function Gems() {
 
   const top = (
     <View>
-      <Text style={styles.title}>Gems</Text>
+      <Header />
+      <Text style={type.title}>Gems</Text>
       <Text style={styles.count}>{`${rows.length} saved · ${publicCount} public`}</Text>
       <View style={styles.filters}>
         {FILTERS.map(({ value, label }) => (
-          <Pressable key={value} onPress={() => setSource(value)} accessibilityState={{ selected: source === value }}>
-            <Text style={[styles.filter, source === value && styles.filterOn]}>{label}</Text>
-          </Pressable>
+          <Button key={value} label={label} onPress={() => setSource(value)} selected={source === value} />
         ))}
       </View>
-      {error ? <Text style={styles.muted}>Something went wrong. Try again.</Text> : null}
-      {notice ? <Text style={styles.muted}>{notice}</Text> : null}
+      {error ? <Text style={styles.notice}>Something went wrong. Try again.</Text> : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
     </View>
   );
 
   return (
     <View style={styles.screen}>
-      <Header current="gems" />
       <SectionList
         testID="list"
+        contentContainerStyle={styles.content}
         sections={sections}
         keyExtractor={(g) => String(g.id)}
         ListHeaderComponent={top}
-        ListEmptyComponent={loaded ? <Text style={styles.muted}>Nothing here yet.</Text> : null}
+        ListEmptyComponent={loaded ? <Text style={styles.notice}>Nothing here yet.</Text> : null}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
         renderSectionHeader={({ section }) => <Text style={styles.day}>{section.title}</Text>}
         renderItem={({ item: g }) => (
           <View style={styles.item}>
-            <Pressable onPress={() => Linking.openURL(g.url)}>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(g.url)}>
               <Text style={styles.link}>{g.title || g.url}</Text>
             </Pressable>
             <View style={styles.actions}>
-              <Pressable onPress={() => togglePublic(g)}>
-                <Text style={styles.action}>{g.is_public ? "Make private" : "Make public"}</Text>
-              </Pressable>
-              <Pressable onPress={() => toggleShare(g)}>
-                <Text style={styles.action}>{g.share_id ? "Stop sharing" : "Share"}</Text>
-              </Pressable>
-              <Pressable onPress={() => confirmDelete(g)}>
-                <Text style={[styles.action, styles.danger]}>Delete</Text>
-              </Pressable>
+              <Button label={g.is_public ? "Make private" : "Make public"} onPress={() => togglePublic(g)} />
+              <Button label={g.share_id ? "Stop sharing" : "Share"} onPress={() => toggleShare(g)} />
+              <Button label="Delete" kind="danger" onPress={() => confirmDelete(g)} />
             </View>
           </View>
         )}
@@ -149,31 +146,19 @@ export default function Gems() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-    paddingTop: space.top,
-    paddingHorizontal: space.gutter,
-  },
-  title: { ...type.title, color: colors.text, marginTop: 40, marginBottom: 6 },
-  count: { ...type.small, fontSize: 15, color: colors.muted, marginBottom: 22 },
-  filters: { flexDirection: "row", gap: 20, marginBottom: 26 },
-  filter: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
-  filterOn: { color: colors.text, textDecorationLine: "underline" },
-  muted: { ...type.small, fontSize: 15, color: colors.muted, marginBottom: 12 },
+  screen: { flex: 1, backgroundColor: colors.background, paddingTop: space.top },
+  content: { paddingHorizontal: space.gutter, paddingBottom: space.bottom },
+  count: { ...type.small, marginTop: 4 },
+  filters: { flexDirection: "row", gap: 16, marginBottom: 12 },
+  notice: { ...type.small, marginBottom: 12 },
   day: {
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-    color: colors.muted,
+    ...type.small,
+    fontFamily: fonts.medium,
     backgroundColor: colors.background,
-    marginTop: 12,
-    marginBottom: 8,
+    paddingTop: 12,
+    paddingBottom: 8,
   },
-  item: { marginBottom: 12 },
-  link: { ...type.body, color: colors.text, textDecorationLine: "underline", textDecorationColor: colors.line },
-  actions: { flexDirection: "row", gap: 16 },
-  action: { ...type.small, color: colors.muted },
-  danger: { color: colors.danger },
+  item: { ...row, paddingBottom: 0 },
+  link: { ...type.body, ...link },
+  actions: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
 });

@@ -43,7 +43,7 @@ export default function Login() {
             />
           </label>
         </p>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="action" disabled={busy}>
           Log in
         </button>
         {failed && (

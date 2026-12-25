@@ -1,18 +1,12 @@
 import { Linking } from "react-native";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import Board from "../src/app/board";
+import Board from "../src/app/(tabs)/board";
 import { createCard, deleteCard, listBoard, moveCard, updateCard } from "../src/board";
 import { useAuth } from "../src/auth";
 
+jest.mock("expo-router", () => ({ useFocusEffect: (effect) => require("react").useEffect(effect, [effect]) }));
 jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
 jest.mock("../src/api", () => ({ request: jest.fn() }));
-jest.mock(
-  "../src/components/Header",
-  () => {
-    const { Text } = require("react-native");
-    return { __esModule: true, default: ({ current }) => <Text>header-{current}</Text> };
-  }
-);
 jest.mock("../src/board", () => ({
   ...jest.requireActual("../src/board"),
   listBoard: jest.fn(),
@@ -45,7 +39,7 @@ test("shows the first column and header", async () => {
   expect(await screen.findByText("Idea one")).toBeTruthy();
   expect(screen.getByText(/a note/)).toBeTruthy();
   expect(screen.getByText("x · y")).toBeTruthy();
-  expect(screen.getByText("header-board")).toBeTruthy();
+  expect(screen.getByText("Devendra Mulewa")).toBeTruthy();
   expect(screen.queryByText("Todo one")).toBeNull();
   expect(screen.queryByText("Move to Ideas")).toBeNull();
   expect(screen.getByText("Move to To do")).toBeTruthy();
