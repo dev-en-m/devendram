@@ -1,0 +1,11 @@
+appId: com.devendram.gemsessays
+---
+- launchApp
+- tapOn: "Books"
+- assertVisible: "Add a book"
+- tapOn:
+    text: "Edit"
+    index: 0
+- assertVisible: "Summary"
+- tapOn: "Cancel"
+- assertVisible: "Add a book"
