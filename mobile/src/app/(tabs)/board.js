@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Linking, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../../auth";
 import {
   COLUMNS,
@@ -9,13 +9,14 @@ import {
   describeError,
   listBoard,
   moveCard,
+  splitLinks,
   tagsToText,
   textToTags,
   updateCard,
 } from "../../board";
 import Button from "../../components/Button";
 import Header from "../../components/Header";
-import { colors, fonts, input, space, type } from "../../theme";
+import { colors, fonts, input, link, space, type } from "../../theme";
 
 export default function Board() {
   const { token, logout } = useAuth();
@@ -125,7 +126,19 @@ export default function Board() {
     return (
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{item.title}</Text>
-        {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
+        {item.note ? (
+          <Text style={styles.note}>
+            {splitLinks(item.note).map((part, i) =>
+              part.url ? (
+                <Text key={i} accessibilityRole="link" style={link} onPress={() => Linking.openURL(part.url)}>
+                  {part.text}
+                </Text>
+              ) : (
+                part.text
+              )
+            )}
+          </Text>
+        ) : null}
         {item.tags.length ? <Text style={type.small}>{tagsToText(item.tags)}</Text> : null}
         <View style={styles.actions}>
           <Button label="Edit" onPress={() => open(item)} />
