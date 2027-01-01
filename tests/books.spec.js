@@ -34,6 +34,13 @@ const confirmed = JSON.stringify({ book: "lead-flow", title: "Lead Flow: Durable
 const form = (page, answer = reply(204)) => open(page, "/books.html", "/api/books/readers", answer);
 const link = (page, answer = reply(200, confirmed), hash = "#1.2.abc") =>
   open(page, `/books/confirm.html${hash}`, "/api/books/readers/confirm", answer);
+const cover = (page, title = "Lead Flow: Durable n8n Workflows") => page.getByRole("button", { name: `Get ${title}` });
+const modal = (page) => page.getByRole("dialog");
+async function pick(page, answer) {
+  const opened = await form(page, answer);
+  await cover(page).click();
+  return opened;
+}
 const ask = (page) => page.getByRole("button", { name: "Email me the link" });
 const confirm = (page) => page.getByRole("button", { name: "Confirm and download" });
 const alert = (page) => page.locator("main").getByRole("alert");
@@ -43,7 +50,8 @@ test("the books page lists each book with its page count", async ({ page }) => {
   await expect(page.locator("main article h2")).toHaveText(["The Speed Limit Is Memory", "Lead Flow: Durable n8n Workflows"]);
   await expect(page.locator("main article").first()).toContainText("33 pages");
   await expect(page.locator("main article").last()).toContainText("33 pages");
-  await expect(page.locator("main")).toContainText("I will also email you when I publish a new book. You can unsubscribe at any time.");
+  await expect(page.locator("main")).toContainText("Select a cover to get the book by email.");
+  await expect(page.getByLabel("Email")).toHaveCount(0);
   await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
 });
 
@@ -64,11 +72,52 @@ test("each book shows its cover, small and without a layout shift", async ({ pag
   }
 });
 
+test("a cover opens a modal for that book, with the focus on the email", async ({ page }) => {
+  await form(page);
+  for (const { title } of books) {
+    await cover(page, title).click();
+    await expect(modal(page)).toHaveAccessibleName(title);
+    await expect(modal(page)).toContainText("I will also email you when I publish a new book. You can unsubscribe at any time.");
+    await expect(page.getByLabel("Email")).toBeFocused();
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(modal(page)).toHaveCount(0);
+  }
+});
+
+test("the keyboard opens and closes the modal, and the focus goes back to the cover", async ({ page }) => {
+  await form(page);
+  await cover(page).focus();
+  await page.keyboard.press("Enter");
+  await page.getByLabel("Email").fill("reader@example.com");
+  await page.keyboard.press("Escape");
+  await expect(modal(page)).toHaveCount(0);
+  await expect(cover(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Email")).toHaveValue("");
+});
+
+test("a click outside the modal closes it, and a click inside does not", async ({ page }) => {
+  await pick(page);
+  await modal(page).click({ position: { x: 8, y: 8 } });
+  await expect(modal(page)).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(modal(page)).toHaveCount(0);
+});
+
+test("the modal fits a phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await pick(page);
+  const { x, y, width, height } = await modal(page).boundingBox();
+  expect(x).toBeGreaterThanOrEqual(0);
+  expect(y).toBeGreaterThanOrEqual(0);
+  expect(x + width).toBeLessThanOrEqual(320);
+  expect(y + height).toBeLessThanOrEqual(568);
+});
+
 test("a reader asks for a book and must check the inbox, with no download", async ({ page }) => {
-  const { sent } = await form(page);
+  const { sent } = await pick(page);
   let downloads = 0;
   page.on("download", () => downloads++);
-  await page.getByRole("combobox", { name: "Book" }).selectOption({ label: "Lead Flow: Durable n8n Workflows" });
   await page.getByLabel("Email").fill("reader@example.com");
   await ask(page).click();
   await expect(page.getByRole("status")).toHaveText("Check your inbox. I sent a link to reader@example.com. It works for 24 hours.");
@@ -78,7 +127,7 @@ test("a reader asks for a book and must check the inbox, with no download", asyn
 });
 
 test("the form needs an email", async ({ page }) => {
-  const { sent } = await form(page);
+  const { sent } = await pick(page);
   await ask(page).click();
   await page.getByLabel("Email").fill("no-at-sign");
   await ask(page).click();
@@ -88,7 +137,7 @@ test("the form needs an email", async ({ page }) => {
 });
 
 test("an email that the API refuses shows an error on the field", async ({ page }) => {
-  await form(page, reply(400));
+  await pick(page, reply(400));
   await page.getByLabel("Email").fill("reader@gmial.con");
   await ask(page).click();
   await expect(alert(page)).toHaveText("Check the email address");
@@ -104,7 +153,7 @@ for (const [name, answer, message] of [
   ["is down", (route) => route.abort(), "The email was not sent. Try again later."],
 ]) {
   test(`the form shows a message when the API ${name}, and works again`, async ({ page }) => {
-    const { box } = await form(page, answer);
+    const { box } = await pick(page, answer);
     await page.getByLabel("Email").fill("reader@example.com");
     await ask(page).click();
     await expect(alert(page)).toHaveText(message);
@@ -174,15 +223,15 @@ test("the home page and the books page show only published books, and draft book
   await page.goto("/books.html");
   await expect(page.locator("main article h2")).toHaveText(books.map(({ title }) => title));
   await expect(page.locator("main article img").first()).toHaveAttribute("src", `${api}/api/books/the-speed-limit-is-memory/cover?v=${Date.parse(books[0].updated_at)}`);
-  await expect(page.getByRole("combobox", { name: "Book" }).locator("option")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /^Get / })).toHaveCount(2);
   await page.goto("/");
   const links = page.getByRole("region", { name: "Books" }).getByRole("link");
   await expect(links).toHaveText(books.map(({ title }) => title));
 });
 
-test("the books page shows a message and no form when the API is down", async ({ page }) => {
+test("the books page shows a message and no cover when the API is down", async ({ page }) => {
   await page.route(`${api}/**`, (route) => route.abort());
   await page.goto("/books.html");
   await expect(page.locator("main")).toContainText("The books are not available now. Try again later.");
-  await expect(page.getByRole("form", { name: "Get a book" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Get / })).toHaveCount(0);
 });

@@ -33,7 +33,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Books
 
-- `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
+- `/books.html` lists the free PDF books. A cover opens a modal (`<dialog>`) that asks for the email of the reader. The header menu links to the page. The home page lists the three newest books.
 - The owner publishes books on `/upload.html`. The repo has no book files and no list of books.
 - The build reads the list from `GET /api/books`, and the browser reads it again (`app/books/useBooks.js`), so a new book shows without a deploy.
 - The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
