@@ -33,7 +33,7 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 
 ## Books
 
-- `/books.html` lists the free PDF books and has one download form. The header menu links to it. The home page lists the three newest books.
+- `/books.html` lists the free PDF books. A cover opens a modal (`<dialog>`) that asks for the email of the reader. The header menu links to the page. The home page lists the three newest books.
 - The owner publishes books on `/upload.html`. The repo has no book files and no list of books.
 - The build reads the list from `GET /api/books`, and the browser reads it again (`app/books/useBooks.js`), so a new book shows without a deploy.
 - The form asks the API to email a link (`POST /api/books/readers`). The link opens `/books/confirm.html#<token>`. The reader selects "Confirm and download", the API confirms the reader, and the PDF starts.
@@ -83,7 +83,9 @@ Personal brand and writing site (https://devendram.com/). Built with Next.js (Ap
 ## Mobile app
 
 - `mobile/` is an Android app for the owner only (Expo SDK 58, Expo Router, JavaScript, bun). It has no visitor mode.
-- Screens: Login (API token), Gems, Essays, Essay, Write. The design is the "Gems & Essays app screens" artifact. It uses the same colors and Figtree font as the site (`mobile/src/theme.js`).
+- Screens: Login (API token), Gems, Essays, Books, Board, Essay, Write. Gems, Essays, Books, and Board are buttons in the bottom bar (`mobile/src/app/(tabs)/_layout.js`).
+- The design follows the site: the same colors, Inter and PT Serif, the DM monogram, and the uppercase site name (`mobile/src/theme.js`). `mobile/tests/theme.test.js` compares the colors with `app/globals.css`, so change both together.
+- The Books screen shows, edits, publishes, and deletes books. "Add a book" opens `/upload.html` in the browser, because a PDF picker is a native module and needs a new APK.
 - The app calls the REST API with `Authorization: Bearer <API_TOKEN>`. It does not use the `/api/session` cookie. The token goes in `expo-secure-store`.
 - Install packages with `bunx expo install`, so versions match the SDK.
 - `cd mobile && bun run test`: Jest unit tests with a 100% coverage threshold.

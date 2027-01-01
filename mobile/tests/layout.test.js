@@ -1,16 +1,13 @@
 import { render, screen } from "@testing-library/react-native";
-import { useFonts } from "@expo-google-fonts/figtree";
+import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useSegments } from "expo-router";
 import Layout from "../src/app/_layout";
 import { useAuth } from "../src/auth";
+import { fonts } from "../src/theme";
 import { applyUpdate } from "../src/updates";
 
-jest.mock("@expo-google-fonts/figtree", () => ({
-  useFonts: jest.fn(),
-  Figtree_400Regular: "Figtree_400Regular",
-  Figtree_600SemiBold: "Figtree_600SemiBold",
-}));
+jest.mock("expo-font", () => ({ useFonts: jest.fn() }));
 
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: jest.fn(),
@@ -50,6 +47,7 @@ test("renders the stack and hides the splash screen when fonts load", async () =
   useFonts.mockReturnValue([true, null]);
   await render(<Layout />);
   expect(screen.getByText("stack")).toBeTruthy();
+  expect(Object.keys(useFonts.mock.calls[0][0]).sort()).toEqual(Object.values(fonts).sort());
   expect(screen.queryByText(/redirect/)).toBeNull();
   expect(SplashScreen.hideAsync).toHaveBeenCalledTimes(1);
 });

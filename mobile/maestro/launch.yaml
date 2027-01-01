@@ -2,4 +2,4 @@ appId: com.devendram.gemsessays
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Devendra"
+- assertVisible: "Devendra Mulewa"

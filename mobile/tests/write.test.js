@@ -4,10 +4,10 @@ import { getEssay, publishEssay, saveEssay, unpublishEssay } from "../src/essays
 import { useAuth } from "../src/auth";
 
 let mockParams = {};
-const mockReplace = jest.fn();
+const mockDismissTo = jest.fn();
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ replace: mockReplace }),
+  useRouter: () => ({ dismissTo: mockDismissTo }),
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
@@ -174,7 +174,7 @@ test("Done leaves at once when nothing changed", async () => {
   await render(<Write />);
   await press("Done");
   expect(saveEssay).not.toHaveBeenCalled();
-  expect(mockReplace).toHaveBeenCalledWith("/essays");
+  expect(mockDismissTo).toHaveBeenCalledWith("/essays");
 });
 
 test("Done saves first, then leaves", async () => {
@@ -183,14 +183,14 @@ test("Done saves first, then leaves", async () => {
   await type("Title", "Hello");
   await press("Done");
   expect(saveEssay).toHaveBeenCalledTimes(1);
-  expect(mockReplace).toHaveBeenCalledWith("/essays");
+  expect(mockDismissTo).toHaveBeenCalledWith("/essays");
 });
 
 test("Done stays when the save fails", async () => {
   await render(<Write />);
   await type("Text", "Only text");
   await press("Done");
-  expect(mockReplace).not.toHaveBeenCalled();
+  expect(mockDismissTo).not.toHaveBeenCalled();
   expect(screen.getByText("Add a title to save.")).toBeTruthy();
 });
 

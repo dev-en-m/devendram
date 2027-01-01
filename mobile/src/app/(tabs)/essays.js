@@ -1,11 +1,11 @@
-import { Link } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { FlatList,StyleSheet, Text, View } from "react-native";
+import { Link, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../../auth";
 import Header from "../../components/Header";
 import { describeError, statusLabel } from "../../../../shared/essays.js";
 import { listEssays } from "../../essays";
-import { colors, space, type } from "../../theme";
+import { colors, link, row, space, type } from "../../theme";
 
 export default function Essays() {
   const { token, logout } = useAuth();
@@ -23,9 +23,11 @@ export default function Essays() {
     }
   }, [token, logout]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   const refresh = async () => {
     setRefreshing(true);
@@ -43,23 +45,23 @@ export default function Essays() {
         onRefresh={refresh}
         ListHeaderComponent={
           <View>
-            <Header current="essays" />
+            <Header />
             <View style={styles.titleRow}>
-              <Text style={styles.title}>Essays</Text>
+              <Text style={type.title}>Essays</Text>
               <Link href="/write" style={styles.write}>
                 Write
               </Link>
             </View>
-            {error ? <Text style={styles.muted}>{error}</Text> : null}
+            {error ? <Text style={type.body}>{error}</Text> : null}
           </View>
         }
-        ListEmptyComponent={essays && !error ? <Text style={styles.muted}>Nothing here yet.</Text> : null}
+        ListEmptyComponent={essays && !error ? <Text style={type.body}>Nothing here yet.</Text> : null}
         renderItem={({ item }) => (
           <View style={styles.item}>
             <Link href={`/essays/${item.id}`} style={styles.link}>
               {item.title}
             </Link>
-            <Text style={styles.small}>{statusLabel(item)}</Text>
+            <Text style={type.small}>{statusLabel(item)}</Text>
           </View>
         )}
         ListFooterComponent={<Text style={styles.footer}>Plain text. Drafts are visible only to you.</Text>}
@@ -72,24 +74,9 @@ export default function Essays() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingTop: space.top, paddingHorizontal: space.gutter, paddingBottom: space.bottom },
-  titleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    marginTop: 40,
-    marginBottom: 22,
-  },
-  title: { ...type.title, color: colors.text },
-  write: {
-    ...type.small,
-    fontSize: 15,
-    color: colors.text,
-    textDecorationLine: "underline",
-    textDecorationColor: colors.line,
-  },
-  muted: { ...type.body, color: colors.muted },
-  item: { marginBottom: 18 },
-  link: { ...type.body, color: colors.text, textDecorationLine: "underline", textDecorationColor: colors.line },
-  small: { ...type.small, color: colors.muted },
-  footer: { ...type.small, color: colors.muted, marginTop: 32 },
+  titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: -9, marginBottom: 12 },
+  write: { ...type.small, ...link, paddingVertical: 12, paddingLeft: 16 },
+  item: row,
+  link: { ...type.body, ...link },
+  footer: { ...type.small, marginTop: 32 },
 });

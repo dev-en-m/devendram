@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../auth";
+import Button from "../components/Button";
 import { describeError, statusLabel } from "../../../shared/essays.js";
 import { getEssay, publishEssay, saveEssay, unpublishEssay } from "../essays";
-import { colors, fonts, space, type } from "../theme";
+import { colors, space, type } from "../theme";
 
 const blank = { id: null, title: "", body: "", slug: "", published_at: null };
 const SAVE_DELAY = 1500;
@@ -80,7 +81,7 @@ export default function Write() {
 
   const done = async () => {
     if (dirty && !(await save())) return;
-    router.replace("/essays");
+    router.dismissTo("/essays");
   };
 
   const status = message || (dirty ? "Unsaved changes" : draft.id ? "Saved" : "");
@@ -88,19 +89,19 @@ export default function Write() {
   return (
     <View style={styles.screen}>
       <View style={styles.bar}>
-        <Pressable onPress={done}>
-          <Text style={styles.done}>Done</Text>
-        </Pressable>
-        <Text style={styles.small}>{status}</Text>
+        <Button label="Done" onPress={done} />
+        <Text style={type.small}>{status}</Text>
       </View>
       <TextInput
         accessibilityLabel="Title"
+        placeholder="Title"
+        placeholderTextColor={colors.muted}
         value={draft.title}
         onChangeText={change("title")}
         style={styles.title}
       />
       <View style={styles.slugRow}>
-        <Text style={styles.small}>devendram.com/essays/</Text>
+        <Text style={type.small}>devendram.com/essays/</Text>
         <TextInput
           accessibilityLabel="Slug"
           autoCapitalize="none"
@@ -113,6 +114,8 @@ export default function Write() {
       <View style={styles.rule} />
       <TextInput
         accessibilityLabel="Text"
+        placeholder="Text"
+        placeholderTextColor={colors.muted}
         multiline
         textAlignVertical="top"
         value={draft.body}
@@ -120,10 +123,12 @@ export default function Write() {
         style={styles.body}
       />
       <View style={styles.footer}>
-        <Text style={styles.footerStatus}>{statusLabel(draft)}</Text>
-        <Pressable onPress={draft.published_at ? unpublish : publish}>
-          <Text style={styles.action}>{draft.published_at ? "Unpublish" : "Publish"}</Text>
-        </Pressable>
+        <Text style={type.small}>{statusLabel(draft)}</Text>
+        <Button
+          label={draft.published_at ? "Unpublish" : "Publish"}
+          kind="outline"
+          onPress={draft.published_at ? unpublish : publish}
+        />
       </View>
     </View>
   );
@@ -137,28 +142,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.gutter,
     paddingBottom: space.bottom,
   },
-  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  done: { ...type.small, fontSize: 15, color: colors.muted },
-  small: { ...type.small, color: colors.muted },
-  title: { ...type.title, color: colors.text, marginTop: 36, marginBottom: 8, padding: 0 },
-  slugRow: { flexDirection: "row", alignItems: "baseline" },
-  slug: { ...type.small, color: colors.muted, padding: 0, flex: 1 },
-  rule: { borderTopWidth: 1, borderTopColor: colors.rule, marginVertical: 20 },
-  body: { ...type.body, color: colors.text, flex: 1, padding: 0 },
+  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 },
+  title: { ...type.title, minHeight: 44, padding: 0 },
+  slugRow: { flexDirection: "row", alignItems: "center" },
+  slug: { ...type.small, minHeight: 44, padding: 0, flex: 1 },
+  rule: { borderTopWidth: 1, borderTopColor: colors.rule, marginBottom: 20 },
+  body: { ...type.body, flex: 1, padding: 0 },
   footer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "baseline",
-    paddingTop: 16,
+    alignItems: "center",
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: colors.rule,
-  },
-  footerStatus: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
-  action: {
-    fontFamily: fonts.regular,
-    fontSize: 15,
-    color: colors.text,
-    textDecorationLine: "underline",
-    textDecorationColor: colors.line,
   },
 });

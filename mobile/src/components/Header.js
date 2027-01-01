@@ -1,31 +1,34 @@
-import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
-import { colors, fonts, type } from "../theme";
+import { colors, fonts } from "../theme";
 
-const links = [
-  { key: "gems", href: "/", label: "Gems" },
-  { key: "essays", href: "/essays", label: "Essays" },
-  { key: "board", href: "/board", label: "Board" },
-];
-
-export default function Header({ current }) {
+export default function Header() {
   return (
     <View style={styles.row}>
-      <Text style={styles.brand}>Devendra</Text>
-      <View style={styles.nav}>
-        {links.map(({ key, href, label }) => (
-          <Link key={key} href={href} style={[styles.link, { color: key === current ? colors.text : colors.muted }]}>
-            {label}
-          </Link>
-        ))}
+      <View style={styles.monogram} accessible={false} importantForAccessibility="no-hide-descendants">
+        <Text style={styles.initials}>DM</Text>
       </View>
+      <Text style={styles.name}>Devendra Mulewa</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
-  brand: { ...type.body, fontFamily: fonts.semibold, color: colors.text },
-  nav: { flexDirection: "row", gap: 22 },
-  link: type.body,
+  row: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 32 },
+  monogram: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.mark,
+  },
+  initials: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 0.5, color: colors.onMark },
+  name: {
+    fontFamily: fonts.bold,
+    fontSize: 17,
+    lineHeight: 26,
+    letterSpacing: 0.425,
+    textTransform: "uppercase",
+    color: colors.text,
+  },
 });

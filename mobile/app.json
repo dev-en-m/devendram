@@ -7,11 +7,11 @@
     "scheme": "gems-essays",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#fbfaf7",
+    "backgroundColor": "#ffffff",
     "android": {
       "package": "com.devendram.gemsessays",
       "adaptiveIcon": {
-        "backgroundColor": "#fbfaf7",
+        "backgroundColor": "#15803d",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -23,7 +23,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#fbfaf7"
+          "backgroundColor": "#ffffff"
         }
       ],
       "expo-secure-store",

@@ -3,17 +3,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import * as Clipboard from "expo-clipboard";
 import { useAuth } from "../src/auth";
 import { createShare, listBookmarks, removeBookmark, setPublic, stopShare } from "../src/gems";
-import Gems from "../src/app/index";
+import Gems from "../src/app/(tabs)/index";
 
+jest.mock("expo-router", () => ({ useFocusEffect: (effect) => require("react").useEffect(effect, [effect]) }));
 jest.mock("../src/api", () => ({ request: jest.fn() }));
 jest.mock("../src/auth", () => ({ useAuth: jest.fn() }));
-jest.mock(
-  "../src/components/Header",
-  () => {
-    const { Text } = require("react-native");
-    return { __esModule: true, default: ({ current }) => <Text>{`header:${current}`}</Text> };
-  }
-);
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 jest.mock("../src/gems", () => ({
   ...jest.requireActual("../src/gems"),
@@ -37,7 +31,7 @@ const gem = (id, title, source, extra = {}) => ({
 });
 const rows = () => [
   gem(1, "Alpha", "chrome", { is_public: true, created_at: "2026-12-02T10:00:00Z" }),
-  gem(2, "Beta", "x", { share_id: "abc" }),
+  gem(2, "Beta", "x", { share_id: "abc", share_expires_at: new Date(Date.now() + 2 * 86400000 - 60000).toISOString() }),
   gem(3, "Gamma", "chrome", { created_at: "2026-11-30T10:00:00Z" }),
 ];
 
@@ -54,7 +48,7 @@ const open = async () => {
 
 test("shows header, title, counts, filters and groups by day", async () => {
   await open();
-  expect(screen.getByText("header:gems")).toBeTruthy();
+  expect(screen.getByText("Devendra Mulewa")).toBeTruthy();
   expect(screen.getByText("Gems")).toBeTruthy();
   expect(screen.getByText("3 saved · 1 public")).toBeTruthy();
   expect(screen.getByText("December 2, 2026")).toBeTruthy();
@@ -152,10 +146,13 @@ test("shows an error when making public fails", async () => {
 });
 
 test("shares a gem, copies the link and shows the notice", async () => {
-  createShare.mockResolvedValue({ share_id: "zzz" });
+  createShare.mockResolvedValue({ share_id: "zzz", share_expires_at: new Date(Date.now() + 7 * 86400000 - 60000).toISOString() });
   await open();
+  expect(screen.getAllByText(/^Expires in/)).toHaveLength(1);
+  expect(screen.getByText("Expires in 2 days")).toBeTruthy();
   fireEvent.press(screen.getAllByText("Share")[0]);
   expect(await screen.findByText("Link copied")).toBeTruthy();
+  expect(screen.getByText("Expires in 7 days")).toBeTruthy();
   expect(Clipboard.setStringAsync).toHaveBeenCalledWith("https://devendram.com/gems/zzz");
   expect(createShare).toHaveBeenCalledWith("tok", 1);
   expect(screen.queryAllByText("Share")).toHaveLength(1);
@@ -197,4 +194,43 @@ test("keeps the gem when the user cancels", async () => {
   fireEvent.press(screen.getAllByText("Delete")[0]);
   expect(spy.mock.calls[0][2].find((b) => b.text === "Cancel").style).toBe("cancel");
   expect(screen.getByText("Alpha")).toBeTruthy();
+});
+
+test("Today shows only gems saved today, with the source filter", async () => {
+  const now = new Date().toISOString();
+  listBookmarks.mockResolvedValue([...rows(), gem(4, "Delta", "x", { created_at: now }), gem(5, "Echo", "chrome", { created_at: now })]);
+  await render(<Gems />);
+  await screen.findByText("Alpha");
+  await fireEvent.press(screen.getByText("Today"));
+  await waitFor(() => expect(screen.queryByText("Alpha")).toBeNull());
+  expect(screen.getByText("Delta")).toBeTruthy();
+  expect(screen.getByText("Echo")).toBeTruthy();
+  await fireEvent.press(screen.getByText("X"));
+  await waitFor(() => expect(screen.queryByText("Echo")).toBeNull());
+  expect(screen.getByText("Delta")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Today"));
+  await fireEvent.press(screen.getByText("All"));
+  expect(await screen.findByText("Alpha")).toBeTruthy();
+});
+
+test("Shared shows only gems with a share link, with the source filter", async () => {
+  await open();
+  await fireEvent.press(screen.getByText("Shared"));
+  expect(screen.getByRole("button", { name: "Shared", selected: true })).toBeTruthy();
+  expect(screen.getByText("Beta")).toBeTruthy();
+  expect(screen.queryByText("Alpha")).toBeNull();
+  expect(screen.queryByText("Gamma")).toBeNull();
+  await fireEvent.press(screen.getByText("Chrome"));
+  expect(screen.getByText("Nothing here yet.")).toBeTruthy();
+  await fireEvent.press(screen.getByText("All"));
+  await fireEvent.press(screen.getByText("Shared"));
+  expect(screen.getByText("Alpha")).toBeTruthy();
+});
+
+test("a gem leaves the Shared list when sharing stops", async () => {
+  stopShare.mockResolvedValue(true);
+  await open();
+  await fireEvent.press(screen.getByText("Shared"));
+  await fireEvent.press(screen.getByText("Stop sharing"));
+  await waitFor(() => expect(screen.queryByText("Beta")).toBeNull());
 });

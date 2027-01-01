@@ -17,7 +17,7 @@ beforeEach(() => {
 
 test("shows the design texts", async () => {
   await render(<Login />);
-  expect(screen.getByText("Devendra")).toBeTruthy();
+  expect(screen.getByText("Devendra Mulewa")).toBeTruthy();
   expect(screen.getByText("Log in")).toBeTruthy();
   expect(screen.getByText("API token")).toBeTruthy();
   expect(screen.getByText("Continue")).toBeTruthy();
