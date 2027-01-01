@@ -9,7 +9,7 @@ const messages = {
   failed: "The email was not sent. Try again later.",
 };
 
-export default function AskForm({ books }) {
+export default function AskForm({ book }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [sentTo, setSentTo] = useState(null);
@@ -18,13 +18,12 @@ export default function AskForm({ books }) {
 
   async function submit(event) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const email = form.get("email");
+    const email = field.current.value;
     setBusy(true);
     setProblem(null);
     setSentTo(null);
     try {
-      await saveReader(email, form.get("book"));
+      await saveReader(email, book.slug);
       setSentTo(email);
     } catch ({ message }) {
       setProblem(message in messages ? message : "failed");
@@ -34,17 +33,8 @@ export default function AskForm({ books }) {
   }
 
   return (
-    <form className="book-form" aria-label="Get a book" onSubmit={submit}>
-      <label>
-        Book
-        <select name="book">
-          {books.map(({ slug, title }) => (
-            <option key={slug} value={slug}>
-              {title}
-            </option>
-          ))}
-        </select>
-      </label>
+    <form className="book-form" aria-labelledby="book-title" onSubmit={submit}>
+      <h2 id="book-title">{book.title}</h2>
       <label>
         Email
         <input
@@ -68,9 +58,14 @@ export default function AskForm({ books }) {
         I will email you a link to the book. I will also email you when I publish a new book. You can unsubscribe at any
         time.
       </p>
-      <button type="submit" className="action" disabled={busy}>
-        Email me the link
-      </button>
+      <div className="board-row">
+        <button type="submit" className="action" disabled={busy}>
+          Email me the link
+        </button>
+        <button type="button" onClick={(event) => event.currentTarget.closest("dialog").close()}>
+          Close
+        </button>
+      </div>
       <p role="status">{sentTo && `Check your inbox. I sent a link to ${sentTo}. It works for 24 hours.`}</p>
     </form>
   );
